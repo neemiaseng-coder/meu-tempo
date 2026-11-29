@@ -1,0 +1,105 @@
+/* Mesma estrutura do Meu Financeiro: tamanhos de fonte, ícones, enquadramento e ocupação da tela. Só apresentação. */
+.top-greet{display:none}
+
+@media (max-width:620px){
+  /* Cabeçalho: foto, saudação e ícones redondos; busca na segunda linha */
+  html body .app[data-ui-theme] :is(.topbar,.aw-header){height:auto!important;min-height:0!important;padding:14px 16px 16px!important;border-radius:0 0 26px 26px!important}
+  html body .app[data-ui-theme] .topbar{display:grid;grid-template-columns:48px minmax(0,1fr) 42px;column-gap:12px;row-gap:14px;align-items:center}
+  html body .app[data-ui-theme] .topbar :is(.top-left,.top-actions){display:contents}
+  html body .app[data-ui-theme] .topbar :is(.home-button,.top-left>b,.social-search-toggle){display:none}
+  html body .app[data-ui-theme] .top-greet{display:block;min-width:0;text-align:left;color:var(--nav-strong)}
+  html body .app[data-ui-theme] .topbar .top-greet{grid-area:1/2}
+  html body .app[data-ui-theme] .top-greet strong{display:block;font-size:19px;font-weight:750;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
+  html body .app[data-ui-theme] .top-greet small{display:block;font-size:12.5px;line-height:1.3;opacity:.9}
+  html body .app[data-ui-theme] .top-greet small::first-letter{text-transform:uppercase}
+  html body .app[data-ui-theme] .topbar .header-pop:has(.avatar-button){grid-area:1/1}
+  html body .app[data-ui-theme] .topbar .header-pop:not(:has(.avatar-button)){grid-area:1/3}
+  html body .app[data-ui-theme] :is(.avatar-button,.aw-header .aw-avatar){width:48px!important;height:48px!important;min-height:48px!important;padding:0;border:0!important;border-radius:50%!important;font-size:19px;font-weight:700;display:grid;place-items:center}
+  html body .app[data-ui-theme] .avatar-button img,html body .app[data-ui-theme] .aw-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+  html body .app[data-ui-theme] :is(.aw-notification-trigger,.top-actions>.header-pop>.icon-btn){position:relative;display:flex!important;align-items:center;justify-content:center;width:42px!important;height:42px!important;min-height:42px!important;padding:0;border:0;border-radius:50%!important;line-height:0}
+  html body .app[data-ui-theme] :is(.aw-notification-trigger,.top-actions>.header-pop>.icon-btn)>svg{width:21px;height:21px}
+  html body .app[data-ui-theme] .topbar .search-live{display:flex!important;grid-area:2/1/3/4;position:relative;inset:auto;width:100%;height:42px;align-items:center;gap:8px;padding:0 14px!important;border:0;border-radius:999px!important}
+  html body .app[data-ui-theme] .topbar .search-live input{display:block;flex:1;min-width:0;font-size:16px!important;height:42px}
+  html body .app[data-ui-theme] .topbar .search-live .search-results{position:absolute;top:calc(100% + 6px);left:0;right:0;width:100%;max-height:55dvh;overflow:auto}
+  html body .app[data-ui-theme="google"] .topbar .search-live{background:#f1f3f4}
+  html body .app[data-ui-theme] .topbar .profile-dropdown{left:0;right:auto;max-height:70dvh;overflow:auto}
+  html body .app[data-ui-theme] .topbar .notification-dropdown{right:0;left:auto}
+  html body .app[data-ui-theme] .aw-header{display:grid!important;grid-template-columns:48px minmax(0,1fr) auto!important;column-gap:12px;align-items:center}
+  html body .app[data-ui-theme] .aw-header .aw-brand{display:none}
+  html body .app[data-ui-theme] .aw-header .aw-header-actions{display:contents}
+  html body .app[data-ui-theme] .aw-header .aw-avatar{grid-area:1/1}
+  html body .app[data-ui-theme] .aw-header .top-greet{grid-area:1/2}
+  html body .app[data-ui-theme] .aw-header .aw-notification-trigger{grid-area:1/3}
+  html body .app[data-ui-theme] .aw-greeting-copy{display:none}
+  html body .app[data-ui-theme] .aw-greeting{background:none;border:0;box-shadow:none;padding:0}
+  html body .app[data-ui-theme] .aw-greeting .aw-view{width:100%}
+
+  /* Ocupação da tela */
+  html body .app[data-ui-theme] :is(.aw-layout,.neemias-layout){padding:16px 16px 20px}
+  html body .app[data-ui-theme] .welcome .eyebrow{display:none}
+  html body .app[data-ui-theme] :is(.welcome h1,.aw-heading h1){font-size:20px;margin:0}
+  html body .app[data-ui-theme] .welcome{margin-bottom:12px}
+  html body .app[data-ui-theme] :is(.agenda-view-switch,.aw-view){display:grid;grid-template-columns:1fr 1fr;width:100%;gap:4px;padding:4px;margin-bottom:14px;background:var(--ui-surface);border:0;border-radius:999px;box-shadow:0 2px 10px #10182814}
+  html body .app[data-ui-theme] :is(.agenda-view-switch,.aw-view) button{justify-content:center;min-height:40px;border:0;border-radius:999px;font-size:13px;font-weight:600}
+  html body .app[data-ui-theme] :is(.agenda-view-switch,.aw-view) button[aria-pressed=true]{background:var(--ui-accent);color:var(--ui-on-accent)}
+  html body .app[data-ui-theme] :is(.task-panel,.day-agenda,.process-card,.record-category){border:0!important;border-radius:18px!important;box-shadow:0 2px 10px #10182814!important}
+  html body .app[data-ui-theme] .panel-head{padding:18px 18px 14px}
+  html body .app[data-ui-theme] :is(.panel-head h2,.myday-list-head h2,.day-agenda h2,.no-work-banner h2){font-size:18px;margin:0 0 4px}
+  html body .app[data-ui-theme] .panel-head p{font-size:12.5px}
+  html body .app[data-ui-theme] details.task-panel>summary{font-size:15px;font-weight:600;min-height:52px}
+  html body .app[data-ui-theme] :is(.panel-head,.process-actions) :is(.primary,.secondary){min-height:40px;border-radius:999px!important;font-size:13px;padding:7px 16px}
+
+  /* Lista no formato de extrato: aberto sem fundo, concluído com fundo suave */
+  html body .app[data-ui-theme] :is(.myday-task,.anelisa-task,.task-row){min-height:54px;padding:8px 12px!important;background:transparent;box-shadow:none;border:0;border-bottom:1px solid var(--ui-line);border-radius:0}
+  html body .app[data-ui-theme] :is(.myday-task,.anelisa-task).is-done{background:color-mix(in srgb,#16a36a 12%,var(--ui-surface))}
+  html body .app[data-ui-theme] :is(.myday-task-copy b,.anelisa-task strong,.task-info b){font-size:14px!important;line-height:1.3}
+  html body .app[data-ui-theme] :is(.myday-task-copy small,.anelisa-task small,.task-info small){font-size:11.5px!important}
+
+  /* Barra inferior igual à do Meu Financeiro */
+  html body .app[data-ui-theme] .social-mobile-nav{gap:0;border:0;border-radius:22px 22px 0 0;box-shadow:0 -3px 18px #10182814;padding:8px 6px calc(8px + env(safe-area-inset-bottom))!important}
+  html body .app[data-ui-theme] .social-mobile-nav button{min-height:56px!important;gap:4px!important;padding:0;background:transparent!important;box-shadow:none!important;color:var(--ui-muted)}
+  html body .app[data-ui-theme] .social-mobile-nav svg{box-sizing:content-box;width:23px!important;height:23px!important;padding:3.5px 14.5px;border-radius:99px}
+  html body .app[data-ui-theme] .social-mobile-nav span{font-size:12px!important;font-weight:600}
+  html body .app[data-ui-theme] .social-mobile-nav button[aria-current=page]{color:var(--ui-accent)}
+  html body .app[data-ui-theme] .social-mobile-nav button[aria-current=page] svg{background:var(--ui-soft)}
+}
+@media (max-width:350px){
+  html body .app[data-ui-theme] .social-mobile-nav span{font-size:10.5px!important}
+}
+@media (max-width:620px){
+  html body .app[data-ui-theme] :is(.topbar,.aw-header) .top-greet :is(strong,small){color:var(--nav-strong)!important}
+  html body .app[data-ui-theme] :is(.myday-task,.anelisa-task,.task-row),html body .app[data-ui-theme] .myday-task:is(.is-done,.is-overdue){box-shadow:none!important}
+  html body .app[data-ui-theme] :is(.myday-task,.anelisa-task):not(.is-done){background:transparent!important}
+  html body .app[data-ui-theme] .myday-task:not(.is-overdue):not(.is-done) .myday-task-status{display:none}
+  html body .app[data-ui-theme] :is(.myday-task-status,.anelisa-task>span){background:transparent;padding:0;text-transform:none;letter-spacing:0;font-size:11.5px!important;font-weight:700}
+  html body .app[data-ui-theme] .myday-task .entry-actions button{border:0;background:transparent}
+  html body .app[data-ui-theme] .myday-count{border-radius:99px}
+}
+
+/* ===== Acesso: mesmo desenho nos dois apps ===== */
+html body .login{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-height:100dvh;padding:0;background:linear-gradient(160deg,#3d8bff 0%,#1b3fae 55%) fixed}
+html body .login .login-hero{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:calc(34px + env(safe-area-inset-top)) 20px 28px;color:#fff;text-align:center}
+html body .login .login-hero img{border-radius:24px;box-shadow:0 12px 30px #0004;margin-bottom:8px;border:1px solid #ffffff40}
+html body .login .login-hero strong{font-size:26px;font-weight:800;letter-spacing:-.02em}
+html body .login .login-hero span{font-size:14px;opacity:.9}
+html body .login .login-card{flex:1 0 auto;width:100%;max-width:none;margin:0;padding:28px 22px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:30px 30px 0 0;box-shadow:0 -10px 30px #0003;text-align:left}
+html body .login .login-card .eyebrow{display:none}
+html body .login .login-card h1{font-size:23px;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+html body .login .login-card h1 em{font-style:normal}
+html body .login .login-card .muted{font-size:13.5px;margin:0 0 20px}
+html body .login .login-card form{display:flex;flex-direction:column;gap:14px;margin:0}
+html body .login .login-card label{display:flex;flex-direction:column;gap:6px;margin:0;font-size:13px;font-weight:600}
+html body .login .login-card input{width:100%;min-height:52px;margin:0;padding:0 16px;font-size:16px;border:1.5px solid transparent;border-radius:14px;background:#f1f4f9}
+html body .login .login-card input:focus{background:#fff;border-color:#1d5fd6;outline:3px solid #1d5fd633}
+html body .login .login-card .login-password-toggle{align-self:flex-end;margin:-6px 0 0;min-height:32px;padding:4px 2px;font-size:13px;font-weight:600;text-decoration:none}
+html body .login .login-card .primary.full{min-height:52px;margin:0;border-radius:999px!important;font-size:15.5px;font-weight:700}
+html body .login .login-card>small{display:block;margin-top:20px;text-align:center;font-size:12px}
+@media (min-width:700px){
+  html body .login{justify-content:center;align-items:center;padding:32px 16px}
+  html body .login .login-hero{padding:0 0 22px}
+  html body .login .login-card{flex:none;max-width:420px;border-radius:26px;padding:34px 32px}
+}
+@media (max-width:620px){
+  html body .app[data-ui-theme] .topbar .header-pop{position:relative}
+  html body .app[data-ui-theme] .topbar .header-dropdown{position:absolute!important;top:calc(100% + 8px)!important;bottom:auto!important;width:min(320px,calc(100vw - 32px));max-height:calc(100dvh - 170px);overflow:auto;border-radius:18px;z-index:60}
+}

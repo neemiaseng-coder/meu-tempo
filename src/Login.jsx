@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Leaf } from 'lucide-react';
 
 export function loginError(error) {
   if (error?.message === 'Login timeout') {
@@ -46,8 +45,12 @@ export default function Login({ client, connectionError }) {
   }
 
   return <main className="login">
+    <div className="login-hero">
+      <img src={import.meta.env.BASE_URL + 'icons/app2-192.png'} alt="" width="84" height="84"/>
+      <strong>Meu Tempo</strong>
+      <span>Seu dia, organizado.</span>
+    </div>
     <div className="login-card">
-      <div className="brand-mark"><Leaf/></div>
       <p className="eyebrow">SEU ESPAÇO PESSOAL</p>
       <h1>Bem-vindo ao<br/><em>Meu Tempo.</em></h1>
       <p className="muted">Entre para organizar suas prioridades e cuidar do seu tempo.</p>

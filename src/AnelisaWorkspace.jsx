@@ -301,6 +301,7 @@ export default function AnelisaWorkspace({ tasks, date, isDone, toggle, onSaveAc
       <button className="aw-brand" aria-label="Início do Meu Tempo" onClick={goHome}>
         <span className="aw-logo"><Brand size={19}/></span> <span>Meu Tempo</span>
       </button>
+      <div className="top-greet"><strong>Olá, Anelisa</strong><small>{fullDate.format(toDate(date))}</small></div>
       <div className="aw-header-actions">
         <button className="aw-notification-trigger" aria-label={'Notificações e lembretes (' + notificationCount + ')'}
           aria-haspopup="dialog" onClick={() => notificationPanel.current.showModal()}>

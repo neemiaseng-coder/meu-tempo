@@ -1,190 +1,189 @@
 import React, { useState } from 'react';
-import { CalendarDays, Check, Plus, Sparkles } from 'lucide-react';
+import { CalendarDays, Check, Plus, Sparkles, Trash2 } from 'lucide-react';
 
 const formatDate = date => new Date(date + 'T12:00:00').toLocaleDateString('pt-BR');
-const newDraft = date => ({ meeting_date: date, title: '', agenda: '', participants: '', discussion_notes: '' });
+const hhmm = time => (time || '').slice(0, 5);
+const when = meeting => formatDate(meeting.meeting_date) + (meeting.meeting_time ? ' às ' + hhmm(meeting.meeting_time) : '');
+const newDraft = date => ({ meeting_date: date, meeting_time: '', notify_before_minutes: 15, title: '', agenda: '', participants: '', discussion_notes: '', organized_notes: [], action_items: [] });
+const reminders = [[0, 'No horário'], [5, '5 minutos antes'], [15, '15 minutos antes'], [30, '30 minutos antes'], [60, '1 hora antes'], [1440, '1 dia antes']];
 
-export default function Meetings({ client, userId, today, meetings, tasks, onMeeting, onTask, initialMeetingId, mode, canManage = false, onDeleteMeeting }) {
-  const [draft, setDraft] = useState(() => mode === 'start' ? newDraft(today) : null);
-  const [open, setOpen] = useState(initialMeetingId ?? null);
+export default function Meetings({ client, userId, today, meetings, tasks, onMeeting, onTask, initialMeetingId, mode, onDeleteMeeting }) {
+  const first = initialMeetingId ? meetings.find(meeting => meeting.id === initialMeetingId) : null;
+  const [draft, setDraft] = useState(() => first ? { ...first } : mode === 'start' ? newDraft(today) : null);
+  const [savedNotes, setSavedNotes] = useState(first?.discussion_notes ?? '');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
-  const selected = meetings.find(meeting => meeting.id === open);
-  const visibleMeetings = mode === 'history' ? meetings.filter(meeting => meeting.finalized_at)
-    : mode === 'start' ? meetings.filter(meeting => !meeting.finalized_at)
-    : mode === 'detail' ? [] : meetings;
-  const heading = mode === 'history' ? 'Reuniões realizadas' : mode === 'start' ? 'Iniciar reunião' : 'Reuniões';
+  const [notice, setNotice] = useState('');
+  const heading = mode === 'history' ? 'Reuniões realizadas' : 'Reuniões';
+  const sorted = [...meetings].sort((a, b) => (a.meeting_date + (a.meeting_time || '')).localeCompare(b.meeting_date + (b.meeting_time || '')));
+  const upcoming = mode === 'history' ? [] : sorted.filter(meeting => meeting.meeting_date >= today && !meeting.analyzed_at && !meeting.finalized_at);
+  const done = sorted.filter(meeting => !upcoming.includes(meeting)).reverse();
 
-  function edit(meeting) {
-    setError('');
-    setOpen(meeting?.id ?? null);
+  function open(meeting) {
+    setError(''); setNotice('');
     setDraft(meeting ? { ...meeting } : newDraft(today));
+    setSavedNotes(meeting?.discussion_notes ?? '');
+  }
+  const change = patch => setDraft(current => ({ ...current, ...patch }));
+  const analyzed = Boolean(draft?.analyzed_at || draft?.finalized_at);
+  const stale = analyzed && draft.discussion_notes !== savedNotes;
+
+  // Cria ou atualiza a tarefa da reunião para ela aparecer na agenda do dia.
+  async function syncTask(meeting) {
+    const existing = tasks.find(task => task.id === meeting.task_id);
+    const common = {
+      title: 'Reunião: ' + meeting.title, due_date: meeting.meeting_date, scheduled_date: meeting.meeting_date,
+      scheduled_time: meeting.meeting_time || null,
+      description: [meeting.participants && 'Participantes: ' + meeting.participants, meeting.agenda].filter(Boolean).join('\n'),
+    };
+    const table = client.from('tasks');
+    const write = existing
+      ? table.update(common).eq('id', meeting.task_id).eq('user_id', userId)
+      : table.upsert({ ...common, id: meeting.task_id, user_id: userId, task_type: 'demand', status: 'pending' }, { onConflict: 'id' });
+    const { data, error } = await write.select().single();
+    if (error) throw error;
+    onTask(data);
   }
 
-  async function save(event) {
-    event.preventDefault();
-    const finalize = event.nativeEvent.submitter?.value === 'finalize';
-    if (pending) return;
-    const { title, meeting_date, agenda, participants, discussion_notes } = draft;
-    if (!title.trim() || (finalize && !discussion_notes.trim())) {
-      setError('Preencha o título e, para finalizar, escreva o rascunho da reunião.');
-      return;
-    }
-    if (canManage && draft.id && !window.confirm('Salvar as alterações nesta reunião?')) return;
-    setPending(true);
-    setError('');
-    try {
-      const values = { title: title.trim(), meeting_date, agenda, participants, discussion_notes };
-      if (canManage && draft.finalized_at) {
-        values.organized_notes = draft.organized_notes;
-        values.action_items = draft.action_items;
-      }
-      const table = client.from('meetings');
-      let write = draft.id
-        ? table.update(values).eq('id', draft.id).eq('user_id', userId)
-        : table.insert({ ...values, user_id: userId });
-      if (draft.id && !canManage) write = write.is('finalized_at', null);
-      const { data, error } = await write.select().single();
-      if (error) throw error;
-      setDraft(data);
-      setOpen(data.id);
-      onMeeting(data);
-      if (finalize) {
-        const result = await client.functions.invoke('organize-meeting', { body: { id: data.id } });
-        if (result.error) {
-          const details = await result.error.context?.json?.().catch(() => null);
-          throw new Error(details?.error || 'A IA está indisponível. Seu rascunho foi salvo.');
-        }
-        onMeeting(result.data);
-      }
-      setDraft(null);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setPending(false);
-    }
+  async function persist() {
+    const { title, meeting_date, meeting_time, notify_before_minutes, agenda, participants, discussion_notes, action_items } = draft;
+    if (!title.trim() || !meeting_date) throw new Error('Informe o título e a data da reunião.');
+    const values = {
+      title: title.trim(), meeting_date, meeting_time: meeting_time || null, notify_before_minutes: Number(notify_before_minutes),
+      agenda, participants, discussion_notes, task_id: draft.task_id || crypto.randomUUID(),
+    };
+    if (draft.id) values.action_items = action_items;
+    const table = client.from('meetings');
+    const write = draft.id ? table.update(values).eq('id', draft.id).eq('user_id', userId) : table.insert({ ...values, user_id: userId });
+    const { data, error } = await write.select().single();
+    if (error) throw error;
+    await syncTask(data);
+    onMeeting(data);
+    setDraft(data);
+    setSavedNotes(data.discussion_notes);
+    if (data.meeting_time && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+    return data;
   }
 
-  async function schedule(event, action) {
-    event.preventDefault();
+  async function run(job) {
     if (pending) return;
+    setPending(true); setError(''); setNotice('');
+    try { await job(); } catch (err) { setError(err.message); } finally { setPending(false); }
+  }
+
+  const save = event => { event.preventDefault(); run(async () => { await persist(); setNotice('Reunião salva e agendada.'); }); };
+
+  const analyze = () => run(async () => {
+    if (!draft.discussion_notes.trim()) throw new Error('Escreva primeiro o que foi discutido na reunião.');
+    const saved = await persist();
+    const result = await client.functions.invoke('organize-meeting', { body: { id: saved.id } });
+    if (result.error) {
+      const details = await result.error.context?.json?.().catch(() => null);
+      throw new Error(details?.error || 'A IA está indisponível. Seu texto foi salvo.');
+    }
+    onMeeting(result.data);
+    setDraft(result.data);
+    setSavedNotes(result.data.discussion_notes);
+    setNotice('Análise pronta. Defina os prazos e adicione as demandas à agenda.');
+  });
+
+  const schedule = (event, action) => {
+    event.preventDefault();
     const date = new FormData(event.currentTarget).get('date');
     if (!date) return;
-    if (canManage && tasks.some(task => task.id === action.id) && !window.confirm('Alterar o prazo desta tarefa?')) return;
-    setPending(true);
-    setError('');
-    try {
+    run(async () => {
       const existing = tasks.find(task => task.id === action.id);
+      const description = [action.details, action.owner && 'Responsável: ' + action.owner, 'Reunião: ' + draft.title].filter(Boolean).join('\n');
+      const dates = { due_date: date, scheduled_date: date, description };
       const table = client.from('tasks');
-      const dates = { due_date: date, scheduled_date: date };
       const write = existing
-        ? table.update(dates).eq('id', action.id).eq('user_id', userId)
-        : table.upsert({ ...dates, id: action.id, user_id: userId, title: action.title,
-            description: [action.details, 'Reunião: ' + selected.title].filter(Boolean).join('\n') },
-            { onConflict: 'id' });
+        ? table.update({ ...dates, title: action.title }).eq('id', action.id).eq('user_id', userId)
+        : table.upsert({ ...dates, id: action.id, user_id: userId, title: action.title, task_type: 'demand', status: 'pending' }, { onConflict: 'id' });
       const { data, error } = await write.select().single();
       if (error) throw error;
       onTask(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setPending(false);
-    }
-  }
+      setNotice('Demanda adicionada à agenda.');
+    });
+  };
 
-  async function remove(meeting) {
-    if (pending || !window.confirm('Excluir a reunião “' + meeting.title + '”? As tarefas já criadas continuam na agenda.')) return;
-    setPending(true);
-    setError('');
-    try {
-      await onDeleteMeeting(meeting.id);
-      setDraft(null);
-      setOpen(null);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setPending(false);
-    }
-  }
+  const setOwner = (id, owner) => change({ action_items: draft.action_items.map(item => item.id === id ? { ...item, owner } : item) });
+
+  const remove = () => run(async () => {
+    if (!window.confirm('Excluir a reunião “' + draft.title + '”? As demandas já adicionadas à agenda continuam.')) return;
+    await onDeleteMeeting(draft.id, draft.task_id);
+    setDraft(null);
+  });
+
+  const item = meeting => <button type="button" key={meeting.id} className="meeting-list-item"
+    aria-pressed={draft?.id === meeting.id} disabled={pending} onClick={() => open(meeting)}>
+    <CalendarDays size={19}/><span><strong>{meeting.title}</strong><small>{when(meeting)}</small></span>
+    <small>{meeting.analyzed_at || meeting.finalized_at ? 'Analisada' : 'Agendada'}</small>
+  </button>;
 
   return <section className="task-panel meeting-workspace">
     <div className="panel-head">
-      <div><h2>{heading}</h2>{!mode && <p className="muted">Anote o alinhamento e acompanhe as tarefas combinadas.</p>}</div>
-      {(!mode || mode === 'start') && !draft && <button className="primary" disabled={pending} onClick={() => edit()}><Plus size={17}/> Nova reunião</button>}
+      <div><h2>{heading}</h2><p className="muted">Agende, anote o que foi decidido e deixe a IA organizar as demandas.</p></div>
+      {!draft && <button className="primary" disabled={pending} onClick={() => open()}><Plus size={17}/> Agendar reunião</button>}
     </div>
     {error && <p className="meeting-error" role="alert">{error}</p>}
+    {notice && <p className="meeting-notice" role="status">{notice}</p>}
     {draft && <form className="meeting-editor" onSubmit={save}>
-      <h3>{draft.finalized_at ? 'Editar reunião realizada' : 'Rascunho da reunião'}</h3>
+      <h3>{draft.id ? 'Reunião' : 'Nova reunião'}</h3>
       <fieldset disabled={pending}>
+        <div className="meeting-step"><b>1</b> Quando</div>
         <div className="form-grid">
-          <label>Título<input required value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })}/></label>
-          <label>Data<input required type="date" value={draft.meeting_date} onChange={e => setDraft({ ...draft, meeting_date: e.target.value })}/></label>
-          <label>Participantes<input value={draft.participants} onChange={e => setDraft({ ...draft, participants: e.target.value })}/></label>
-          <label>Pauta<input value={draft.agenda} onChange={e => setDraft({ ...draft, agenda: e.target.value })}/></label>
+          <label>Título<input required value={draft.title} onChange={e => change({ title: e.target.value })} placeholder="Ex.: Alinhamento semanal"/></label>
+          <label>Data<input required type="date" value={draft.meeting_date} onChange={e => change({ meeting_date: e.target.value })}/></label>
+          <label>Horário<input type="time" value={hhmm(draft.meeting_time)} onChange={e => change({ meeting_time: e.target.value })}/></label>
+          <label>Avisar<select value={draft.notify_before_minutes} onChange={e => change({ notify_before_minutes: e.target.value })}>
+            {reminders.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select></label>
+          <label>Participantes<input value={draft.participants} onChange={e => change({ participants: e.target.value })}/></label>
+          <label>Pauta<input value={draft.agenda} onChange={e => change({ agenda: e.target.value })}/></label>
         </div>
-        <label>Anotações<textarea rows={10} maxLength={24000} value={draft.discussion_notes}
-          onChange={e => setDraft({ ...draft, discussion_notes: e.target.value })} placeholder="Digite os assuntos, decisões e tarefas durante a reunião…"/></label>
-        {canManage && draft.finalized_at && <>
-          {(draft.organized_notes || []).map((topic, index) => <div key={index}>
-            <label>Assunto<input value={topic.title} onChange={event => setDraft({
-              ...draft, organized_notes: draft.organized_notes.map((item, i) => i === index ? { ...item, title: event.target.value } : item),
-            })}/></label>
-            <label>Tópicos, um por linha<textarea rows={4} value={topic.points.join('\n')} onChange={event => setDraft({
-              ...draft, organized_notes: draft.organized_notes.map((item, i) => i === index ? { ...item, points: event.target.value.split('\n') } : item),
-            })}/></label>
-          </div>)}
-        </>}
+        <div className="meeting-step"><b>2</b> O que foi discutido</div>
+        <label className="sr-only" htmlFor="meeting-notes">Informações discutidas</label>
+        <textarea id="meeting-notes" rows={10} maxLength={24000} value={draft.discussion_notes}
+          onChange={e => change({ discussion_notes: e.target.value })}
+          placeholder="Escreva livremente: o que precisa ser feito, alinhamentos, decisões, quem vai fazer cada coisa…"/>
         <div className="meeting-buttons">
-          <button className="secondary" type="button" onClick={() => {
-            if (window.confirm('Fechar o rascunho? As alterações desde o último salvamento serão descartadas.')) setDraft(null);
-          }}>Fechar</button>
-          <button className="secondary" type="submit" value="draft">{draft.finalized_at ? 'Salvar alterações' : 'Salvar rascunho'}</button>
-          {!draft.finalized_at && <button className="primary" type="submit" value="finalize"><Sparkles size={16}/> Finalizar alinhamento</button>}
+          <button className="secondary" type="button" onClick={() => setDraft(null)}>Fechar</button>
+          {draft.id && <button className="secondary" type="button" onClick={remove}><Trash2 size={15}/> Excluir</button>}
+          <button className="secondary" type="submit">Salvar e agendar</button>
+          <button className="primary" type="button" onClick={analyze}><Sparkles size={16}/> {analyzed ? 'Reanalisar com IA' : 'Analisar com IA'}</button>
         </div>
+        {stale && <p className="muted">O texto mudou depois da última análise. Use “Reanalisar com IA” para gerar tudo de novo.</p>}
       </fieldset>
-      {pending && <p role="status">Processando reunião…</p>}
-    </form>}
-    {!draft && selected && <article className="meeting-editor">
-      <span className="meeting-date">{formatDate(selected.meeting_date)}</span>
-      <h3>{selected.title}</h3>
-      {canManage && <div className="entry-actions">
-        <button className="secondary" disabled={pending} onClick={() => edit(selected)}>Editar reunião</button>
-        <button className="secondary" disabled={pending} onClick={() => remove(selected)}>Excluir reunião</button>
-      </div>}
-      {selected.participants && <p><b>Participantes</b> · {selected.participants}</p>}
-      {selected.agenda && <p><b>Pauta</b> · {selected.agenda}</p>}
-      {selected.finalized_at ? <>
-        {(selected.organized_notes || []).map((topic, index) => <div key={index}>
-          <h4>{topic.title}</h4><ul>{topic.points.map((point, i) => <li key={i}>{point}</li>)}</ul>
+      {pending && <p role="status">Processando…</p>}
+      {analyzed && <div className="meeting-analysis">
+        <div className="meeting-step"><b>3</b> Contexto e decisões</div>
+        {(draft.organized_notes || []).map((topic, index) => <div className="meeting-topic" key={index}>
+          <h4>{topic.title}</h4>
+          {topic.context && <p>{topic.context}</p>}
+          <ul>{(topic.points || []).map((point, i) => <li key={i}>{point}</li>)}</ul>
         </div>)}
-        <h4>Tarefas da reunião</h4>
-        {!selected.action_items?.length && <p className="muted">Nenhuma tarefa identificada.</p>}
-        {(selected.action_items || []).map(action => {
-          const task = tasks.find(item => item.id === action.id);
-          return <form className="meeting-action" key={action.id} onSubmit={e => schedule(e, action)}>
+        <div className="meeting-step"><b>4</b> Demandas e responsáveis</div>
+        {!draft.action_items?.length && <p className="muted">Nenhuma demanda identificada.</p>}
+        {(draft.action_items || []).map(action => {
+          const task = tasks.find(entry => entry.id === action.id);
+          return <div className="meeting-action" key={action.id}>
             <div><strong>{action.title}</strong>{action.details && <p>{action.details}</p>}
-              {task?.due_date && <small><Check size={14}/> Em Tarefas para {formatDate(task.due_date)}</small>}
+              {task?.due_date && <small><Check size={14}/> Na agenda para {formatDate(task.due_date)}</small>}
             </div>
-            <label>Prazo<input name="date" type="date" required defaultValue={task?.due_date ?? ''}/></label>
-            <button className="secondary" disabled={pending}>{task ? 'Atualizar prazo' : 'Adicionar à agenda'}</button>
-          </form>;
+            <label>Responsável<input value={action.owner || ''} onChange={e => setOwner(action.id, e.target.value)} placeholder="Quem vai fazer"/></label>
+            <form onSubmit={e => schedule(e, action)}>
+              <label>Prazo<input name="date" type="date" required defaultValue={task?.due_date ?? ''}/></label>
+              <button className="secondary" disabled={pending}>{task ? 'Atualizar' : 'Adicionar à agenda'}</button>
+            </form>
+          </div>;
         })}
-        <details><summary>Rascunho original</summary><p className="meeting-notes">{selected.discussion_notes}</p></details>
-      </> : <>
-        <p className="meeting-notes">{selected.discussion_notes}</p>
-        <button className="secondary" onClick={() => edit(selected)}>Continuar rascunho</button>
-      </>}
-    </article>}
-    {!visibleMeetings.length && !draft && !selected && <div className="empty">
-      {mode === 'history' ? 'Nenhuma reunião realizada.' : mode === 'start' ? 'Nenhum rascunho salvo.' : 'Nenhuma reunião cadastrada.'}
-    </div>}
-    <div className="meeting-history">
-      {visibleMeetings.map(meeting => <button type="button" key={meeting.id} className="meeting-list-item"
-        aria-pressed={open === meeting.id} disabled={pending || Boolean(draft)}
-        onClick={() => { setOpen(meeting.id); setError(''); }}>
-        <CalendarDays size={19}/><span><strong>{meeting.title}</strong><small>{formatDate(meeting.meeting_date)}</small></span>
-        <small>{meeting.finalized_at ? 'Finalizada' : 'Rascunho'}</small>
-      </button>)}
-    </div>
+        {Boolean(draft.action_items?.length) && <p className="muted">Se alterar o responsável, toque em “Salvar e agendar” para guardar.</p>}
+      </div>}
+    </form>}
+    {!draft && !meetings.length && <div className="empty">Nenhuma reunião cadastrada.</div>}
+    {!draft && <>
+      {Boolean(upcoming.length) && <><h4 className="meeting-group">Próximas</h4><div className="meeting-history">{upcoming.map(item)}</div></>}
+      {Boolean(done.length) && <><h4 className="meeting-group">{mode === 'history' ? 'Realizadas' : 'Anteriores'}</h4><div className="meeting-history">{done.map(item)}</div></>}
+    </>}
   </section>;
 }

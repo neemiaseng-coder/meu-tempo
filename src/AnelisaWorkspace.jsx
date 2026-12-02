@@ -83,7 +83,7 @@ export function AgendaCalendar({ date, tasks, meetings, onMeeting, onEdit, holid
       ...tasks.filter(task => isRoutine(task) ? routineRule(task, day) : taskDay(task) === day)
         .map(task => ({ ...task, kind: isRoutine(task) ? 'Rotina' : 'Tarefa' })),
       ...events.filter(event => occursOn(event, day)).map(event => ({ ...event, kind: event.event_type === 'other' ? 'Lembrete' : 'Evento' })),
-      ...meetings.filter(meeting => meeting.meeting_date === day).map(meeting => ({ ...meeting, kind: 'Reunião' })),
+      ...meetings.filter(meeting => meeting.meeting_date === day && !meeting.task_id).map(meeting => ({ ...meeting, kind: 'Reunião' })),
     ];
   }
 
@@ -199,7 +199,7 @@ export default function AnelisaWorkspace({ tasks, date, isDone, toggle, onSaveAc
   const completedWeek = plannedWeek.filter(({ task, day }) => isRoutine(task)
     ? isDone({...task,occurrenceDay:day}) : isDone(task)).length;
   const progress = plannedToday.length ? Math.round(completedToday / plannedToday.length * 100) : 0;
-  const todaysMeetings = meetings.filter(meeting => meeting.meeting_date === date);
+  const todaysMeetings = meetings.filter(meeting => meeting.meeting_date === date && !meeting.task_id);
   const lateRoutines = previousDays(date).flatMap(day => active
     .filter(task => routineRule(task, day) && !isDone({...task,occurrenceDay:day}))
     .map(task => ({ ...task, occurrenceDay: day })));

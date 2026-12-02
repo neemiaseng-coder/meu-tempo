@@ -18,6 +18,7 @@ import TaskDescription from './TaskDescription.jsx';
 import ActivityEditor from './ActivityEditor.jsx';
 import NeemiasEntryEditor, { EntryActions } from './NeemiasEntryEditor.jsx';
 import Meetings from './Meetings.jsx';
+import { meetingDue } from './meetingAlerts.js';
 import AnelisaWorkspace, { AgendaCalendar, routineOccurs } from './AnelisaWorkspace.jsx';
 import { AgendaSidebar, isDeadline, isReminder, isTimeOff, MiniCalendar, ReminderDialog } from './AgendaExtras.jsx';
 import './agenda-extras.css';
@@ -44,6 +45,8 @@ const monthThemes=['Janeiro Branco','Fevereiro Roxo / Laranja','Março Lilás','
 
 function App(){
  const dateToday=useCalendarDay();
+ const [clock,setClock]=useState(()=>Date.now());
+ useEffect(()=>{const t=setInterval(()=>setClock(Date.now()),30000);return()=>clearInterval(t)},[]);
  const [section,setSection]=useState('Meu Dia'),[taskRecords,setTasks]=useState([]),[occurrences,setOccurrences]=useState([]),[busy,setBusy]=useState(true),[user,setUser]=useState(null),[sessionReady,setSessionReady]=useState(false),[query,setQuery]=useState(''),[showAdd,setShowAdd]=useState(false),[title,setTitle]=useState(''),[taskType,setTaskType]=useState('demand'),[due,setDue]=useState(today()),[recurrence,setRecurrence]=useState('daily'),[recurrenceDays,setRecurrenceDays]=useState([new Date().getDay()]),[monthDay,setMonthDay]=useState(Number(today().slice(-2))),[toast,setToast]=useState(''),[mobile,setMobile]=useState(false),[templates,setTemplates]=useState([]),[records,setRecords]=useState([]),[templateTitle,setTemplateTitle]=useState(''),[templateBody,setTemplateBody]=useState(''),[templateHasDate,setTemplateHasDate]=useState(false),[selectedTemplateId,setSelectedTemplateId]=useState(null),[recipient,setRecipient]=useState(''),[sendDate,setSendDate]=useState(today()),[generated,setGenerated]=useState(''),[showTemplateForm,setShowTemplateForm]=useState(false),[showRecordForm,setShowRecordForm]=useState(false),[recordType,setRecordType]=useState('company'),[recordTitle,setRecordTitle]=useState(''),[recordDescription,setRecordDescription]=useState(''),[company,setCompany]=useState({razao:'',fantasia:'',cnpj:'',ie:'',cep:'',street:'',number:'',complement:'',district:'',city:'',state:'',phone:'',email:'',responsible:''}),[contact,setContact]=useState({phone:'',name:'',email:''}),[login,setLogin]=useState({username:'',password:'',other:''});
  const [theme,setTheme]=useAppearance(user?.id);
  const [mobileTools,setMobileTools]=useState(false);
@@ -142,7 +145,7 @@ function App(){
  const isWorkingDayToday=!calendarEnabled||workCalendar.isWorkday(dateToday);
  const todayTasks=isWorkingDayToday?dayActivities(tasks,dateToday,routineRule):[];
  const overdueTasks=todayTasks.filter(task=>task.task_type!=='routine'&&task.status!=='completed'&&activityDeadline(task)&&activityDeadline(task)<dateToday);
- const todayMeetings=meetings.filter(m=>m.meeting_date===dateToday);
+ const todayMeetings=meetings.filter(m=>m.meeting_date===dateToday&&!m.task_id);
  const todayEvents=deadlineEvents.filter(e=>isReminder(e)&&eventOccursOn(e,dateToday));
  const isDone=t=>t.recurrence_type && t.recurrence_type!=='none'
   ?occurrences.some(o=>o.task_id===t.id&&occurrenceDays(t,t.occurrenceDay||dateToday).includes(o.occurrence_date)&&o.status==='completed')
@@ -294,8 +297,9 @@ function App(){
  async function copyValue(value){try{await navigator.clipboard.writeText(value);notify('Copiado para a área de transferência')}catch{notify('Não foi possível copiar')}}
  const searchItems=useMemo(()=>[...tasks.map(x=>({label:x.title,detail:'Atividade',section:'Meu Dia',search:x.title+' '+(x.description||'')})),...meetings.map(x=>({label:x.title,detail:'Reunião',section:'Reuniões',search:x.title+' '+(x.agenda||'')})),...deadlineEvents.filter(x=>isReminder(x)).map(x=>({label:x.title,detail:'Calendário',section:'Meu Dia',search:x.title+' '+(x.description||'')})),...templates.map(x=>({label:x.title,detail:'Mensagem pronta',section:'Mensagens prontas',search:x.title+' '+x.body})),...records.filter(x=>!['profile_photo','credential_key'].includes(x.metadata?.kind)).map(x=>({label:x.title,detail:'Cadastro',section:'Cadastros',search:x.title+' '+(x.metadata?.description||'')})),...processes.map(x=>({label:x.person_name,detail:x.process_type==='admission'?'Admissão':'Rescisão',section:'Processos',search:x.person_name+' '+(x.role||'')+' '+(x.unit||'')})),...searchableSections.map(label=>({label,detail:'Seção',section:label,search:label}))].filter(x=>query.trim()&&x.search.toLowerCase().includes(query.toLowerCase())).slice(0,8),[query,tasks,meetings,deadlineEvents,templates,records,processes]);
  const overdueNotifications=[...overdueTasks.map(t=>({title:t.title,detail:'Atividade em atraso',date:t.due_date,section:'Meu Dia'})),...deadlineEvents.filter(e=>isReminder(e)&&e.event_date<dateToday).map(e=>({title:e.title,detail:'Lançamento do calendário em atraso',date:e.event_date,section:'Meu Dia'})),...processes.filter(p=>p.status!=='completed'&&p.due_date&&p.due_date<dateToday).map(p=>({title:p.person_name,detail:'Processo com prazo vencido',date:p.due_date,section:'Processos'}))];
- const meetingNotifications=meetings.filter(m=>m.meeting_date>=dateToday&&m.meeting_date<=new Date(Date.now()+86400000).toLocaleDateString('en-CA')).map(m=>({title:m.title,detail:'Lembrete de reunião',date:m.meeting_date,section:'Reuniões'}));
+ const meetingNotifications=meetings.filter(m=>meetingDue(m,clock,dateToday)).map(m=>({title:m.title,detail:'Reunião '+(m.meeting_time?'às '+m.meeting_time.slice(0,5):'hoje'),date:m.meeting_date,section:'Reuniões'}));
  const notifications=[...overdueNotifications,...meetingNotifications];
+ useEffect(()=>{if(!('Notification' in window)||Notification.permission!=='granted')return;for(const m of meetings){if(!m.meeting_time||!meetingDue(m,clock,dateToday))continue;const key='meeting-alert:'+m.id+':'+m.meeting_date+':'+m.meeting_time;try{if(localStorage.getItem(key))continue;localStorage.setItem(key,'1')}catch{}try{new Notification(m.title,{body:'Reunião às '+m.meeting_time.slice(0,5),icon:import.meta.env.BASE_URL+'icons/app2-192.png',tag:key})}catch{}}},[clock,meetings,dateToday]);
 
  const quotes=['Comece pelo que importa.','Um passo de cada vez também leva longe.','Constância transforma pequenos esforços em resultados.','Faça o possível hoje; o progresso vem da continuidade.','Organização abre espaço para boas escolhas.','O foco de hoje constrói o resultado de amanhã.','Avance no seu ritmo, sem perder a direção.'];
  const dailyQuote=quotes[Math.floor(new Date(dateToday+'T12:00:00').getTime()/86400000)%quotes.length];
@@ -348,10 +352,11 @@ function App(){
    meetings={meetings} tasks={tasks}
    onMeeting={meeting=>setMeetings(old=>[...old.filter(item=>item.id!==meeting.id),meeting]
      .sort((a,b)=>a.meeting_date.localeCompare(b.meeting_date)))}
-   canManage={!anelisa} onDeleteMeeting={async(id)=>{
+   canManage={!anelisa} onDeleteMeeting={async(id,taskId)=>{
     const {error}=await supabase.from('meetings').delete().eq('id',id).eq('user_id',user.id).select('id').single();
     if(error)throw error;
     setMeetings(old=>old.filter(meeting=>meeting.id!==id));
+    if(taskId){const gone=await supabase.from('tasks').delete().eq('id',taskId).eq('user_id',user.id);if(!gone.error)setTasks(old=>old.filter(task=>task.id!==taskId))}
    }}
    onTask={task=>setTasks(old=>[task,...old.filter(item=>item.id!==task.id)])}/>;
  const timeOffDialog=showTimeOff&&<TimeOffDialog events={eventRecords.filter(isTimeOff)} today={dateToday}

@@ -1,0 +1,63 @@
+# LUNEX — Contexto do projeto (passagem do chat para o Claude Code)
+
+Responda em português do Brasil, de forma técnica, objetiva e curta. Execute em vez de só explicar.
+Preserve dados e funcionalidades. Diferencie o que foi solicitado, implementado e testado.
+Interface moderna, minimalista, com cara de sistema de grande empresa (cartões, ícones), boa no computador e no celular.
+
+## Objetivo
+Ecossistema LUNEX: uma Central de Aplicativos que administra vários sistemas e libera acesso por cliente e por módulo (venda avulsa ou combo).
+
+## Supabase (plano gratuito, máximo 2 projetos ativos)
+| Projeto | ID | Papel |
+|---|---|---|
+| Meu-Financeiro | yzlvpbaobgermogwuypx | **LUNEX Core**: Central + todos os sistemas |
+| Meu-Tempo | jdkguhxkujaxtuxdwkqt | Origem do Meu Tempo. Será pausado após a migração (não excluir antes de validar) |
+| plano-cargos-salarios-dom-belloni | kchkjnkdffdlvbsbqdne | Pausado, sem uso |
+
+### Arquitetura do Core (um schema por sistema)
+- `auth`: login único para todos os apps
+- `central`: clientes, planos, assinaturas, módulos e liberações
+- `public`: tabelas atuais do Meu Financeiro (**não mover agora**, o app em produção usa)
+- `tempo`: Meu Tempo (migração em andamento)
+- `rh`: LUNEX RH (vazio)
+- `odonto`: LUNEX Odonto (vazio)
+
+### Já implementado no `central` (10/12/2026)
+- `modules`, `plan_modules`, `customer_members`, `entitlements`
+- `central.is_admin()`: admin = `auth.users.raw_app_meta_data->>'lunex_role' = 'admin'`
+- `central.my_customer_ids()`
+- `central.has_access(produto, modulo default null, cliente default null)`: usar no RLS de todas as tabelas de todos os sistemas
+- RPC `public.lunex_my_access()`: o que o usuário logado pode abrir (tela inicial da Central)
+- RPC `public.lunex_access_manage(action, payload)` (só admin): `list`, `product_save`, `module_save`, `member_add`, `member_remove`, `grant`, `set_status`. Tudo registrado em `central.activity_log`
+- O painel admin existente usa `public.lunex_manage` e `public.lunex_admin_overview`: **não alterar sem pedido**
+
+### Produtos e módulos cadastrados
+- `meu-tempo` (sistema completo), `meu-financeiro` (sistema completo)
+- `rh`: recrutamento, equipe, folha, ponto
+- `odonto`: agenda, pacientes, prontuario, financeiro (sugestão inicial, ajustável)
+
+Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
+
+## Migração do Meu Tempo → schema `tempo` (DADOS COPIADOS em 10/12/2026)
+- Estrutura criada em `tempo.*` com a mesma estrutura da origem + RLS: `auth.uid() = user_id` **e** `central.has_access('meu-tempo')`.
+- Usuários: os mesmos 2 logins existem nos dois projetos com IDs diferentes. `user_id` mapeado pelo e-mail.
+- Copiados e conferidos: `tasks` 45, `task_occurrences` 88, `vacancies` 6, `hr_processes` 4, `meetings` 3, `deadline_events` 16, `quick_records` 1 (empresa).
+- **Falta copiar:** o `quick_records` "Foto de perfil" (base64 de ~29 KB, `metadata.kind = profile_photo`). Na origem o `id` desse registro = `user_id` antigo; no Core usar `id` = `user_id` novo. Alternativa: refazer o upload da foto pelo app.
+- Tabelas vazias na origem: `day_logs`, `task_history`, `user_settings`, `message_templates`.
+- A Edge Function `organize-meeting` (pasta `supabase/functions`) está no projeto antigo: publicar no Core e ajustar para o schema `tempo`.
+- O app Meu Tempo ainda usa o projeto antigo (`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`). Antes de virar: sincronizar o que for lançado depois de 10/12 20:40 e conferir as contagens.
+
+## Próximos passos
+1. Concluir a cópia do Meu Tempo (preferir `pg_dump --data-only` da origem + `psql` no Core, mapeando o `user_id`). Validar contagens por tabela.
+2. Em Settings › API › Exposed schemas, o usuário precisa adicionar `tempo`, `rh` e `odonto` (feito manualmente no painel).
+3. Ajustar o front-end do Meu Tempo (`src/main.jsx`) para apontar para o Core: trocar as variáveis `VITE_SUPABASE_*` (inclusive no workflow do GitHub Pages) e criar o client com `db: { schema: 'tempo' }`. Testar login e dados dos 2 usuários.
+4. Pausar o projeto Meu-Tempo depois de validar.
+5. Painel admin (pasta `central-lunex/` deste repositório): tela Cliente › Sistemas liberados (Liberar / Suspender / Validade / Vincular usuário) usando `lunex_access_manage`.
+6. LUNEX RH: levar o sistema de recrutamento (hoje um artifact no Claude) para o schema `rh`, com `customer_id` e `central.has_access('rh','recrutamento')` no RLS.
+7. LUNEX Odonto (para a clínica da Anelisa) no schema `odonto`, no mesmo padrão.
+8. Antes de vender: ligar a proteção contra senhas vazadas (Auth) e planejar o Supabase Pro (o plano gratuito pausa por inatividade e não tem backup).
+
+## Repositórios (GitHub: neemiaseng-coder)
+- `meu-tempo`: Meu Tempo (`src/`) + painel da Central (`central-lunex/`), que já aponta para o Core
+- `teste-tarefas1`: Meu Financeiro (já usa o Core)
+- `central-aplicativos`: **não existe** no GitHub

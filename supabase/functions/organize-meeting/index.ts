@@ -75,6 +75,7 @@ Deno.serve(async request => {
   const authorization = request.headers.get("Authorization");
   if (!authorization?.startsWith("Bearer ")) return reply({ error: "Entre novamente." }, 401);
   const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    db: { schema: "tempo" },
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false },
   });

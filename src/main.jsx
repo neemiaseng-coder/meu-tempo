@@ -32,7 +32,7 @@ import './app-ui.css';
 import Login from './Login.jsx';
 const supabaseUrl=import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey=import.meta.env.VITE_SUPABASE_ANON_KEY;
-const supabase=supabaseUrl&&supabaseKey?createClient(supabaseUrl,supabaseKey):null;
+const supabase=supabaseUrl&&supabaseKey?createClient(supabaseUrl,supabaseKey,{db:{schema:'tempo'}}):null;
 const searchableSections=['Meu Dia','Processos','Mensagens prontas','Cadastros','Reuniões'];
 const today=()=>new Date().toLocaleDateString('en-CA');
 function weekStart(date){

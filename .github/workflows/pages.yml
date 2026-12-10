@@ -25,8 +25,8 @@ jobs:
       - name: Gerar aplicação
         run: npm run build
         env:
-          VITE_SUPABASE_URL: https://jdkguhxkujaxtuxdwkqt.supabase.co
-          VITE_SUPABASE_ANON_KEY: sb_publishable_1pwCq2GKCJDBh_QcNAEinA_KH97esl0
+          VITE_SUPABASE_URL: https://yzlvpbaobgermogwuypx.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_g9qdkBJEazsQDLGJ_SZQ1g_s14H6yNI
       - name: Incluir Central LUNEX
         run: |
           cp -R central-lunex dist/

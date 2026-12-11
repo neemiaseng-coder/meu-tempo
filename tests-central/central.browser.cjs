@@ -22,7 +22,7 @@ export function createClient(){return {auth:{getSession:async()=>({data:{session
  const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://x').pathname;const f=path.join(root,p==='/'?'index.html':p.split('?')[0]);try{res.setHeader('Content-Type',f.endsWith('.woff2')?'font/woff2':f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':f.endsWith('.webmanifest')?'application/manifest+json':'text/html');res.end(fs.readFileSync(f))}catch{res.statusCode=404;res.end()}});
  await new Promise(r=>server.listen(8791,'127.0.0.1',r));
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
- async function open(role,vw,theme){const c=await b.newContext({viewport:vw});if(theme)await c.addInitScript(t=>{try{localStorage.setItem('lunex-theme',t)}catch(e){}},theme);const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+ async function open(role,vw,theme){const c=await b.newContext({viewport:vw});if(theme)await c.addInitScript(t=>{try{localStorage.setItem('lunex-ds-v1','1');localStorage.setItem('lunex-theme',t)}catch(e){}},theme);const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
   await p.route(/esm\.sh/,r=>r.fulfill({contentType:'application/javascript',body:mod(role)}));await p.goto('http://127.0.0.1:8791/');await p.waitForFunction(()=>!document.getElementById('lunex-intro'),null,{timeout:8000});return {p,errors}}
  // cliente
  let {p,errors}=await open('client',{width:420,height:900},'light');
@@ -31,7 +31,13 @@ export function createClient(){return {auth:{getSession:async()=>({data:{session
  assert.equal(await p.locator('#bottomNav .nav').count(),1,'cliente sem menus de admin');
  await p.screenshot({path:out+'/central-cliente.png',fullPage:true});assert.deepEqual(errors,[]);
  // admin desktop
- ({p,errors}=await open('admin',{width:1360,height:900},'dark'));
+ ({p,errors}=await open('admin',{width:1440,height:900},'light'));
+ await p.locator('.kpis .kpi').first().waitFor();assert.equal(await p.locator('.kpis .kpi').count(),4);assert.ok(await p.locator('.chart').count());assert.match(await p.locator('#crumbs').innerText(),/Dashboard/);
+ assert.equal(await p.locator('#sideNav .nav-label').count(),5);await p.waitForTimeout(300);await p.screenshot({path:out+'/ds-dashboard-desktop.png'});
+ await p.click('[data-dfilter="paid"]');await p.click('[data-dgran="q"]');await p.click('[data-dmonths="12"]');
+ await p.keyboard.press('Control+k');await p.locator('#cmdkInput').waitFor();await p.keyboard.type('cli');await p.waitForTimeout(150);await p.screenshot({path:out+'/ds-cmdk.png'});await p.keyboard.press('Escape');
+ await p.click('#notifBtn');await p.locator('#notifPop:not([hidden])').waitFor();await p.screenshot({path:out+'/ds-notif.png'});await p.click('#notifBtn');
+ await p.click('#sideNav [data-view="apps"]');
  await p.locator('.app-card').first().waitFor();assert.equal(await p.locator('.app-card:not(.locked)').count(),2);
  await p.screenshot({path:out+'/central-admin-apps.png'});
  assert.equal(await p.locator('[data-install]').count(),2);assert.match(await p.locator('[data-install]').first().getAttribute('href'),/instalar=1/);
@@ -47,13 +53,22 @@ export function createClient(){return {auth:{getSession:async()=>({data:{session
  await p.screenshot({path:out+'/central-admin-cliente.png'});
  await p.locator('.sheet [data-close]').click();
  await p.click('#sideNav [data-view="systems"]');await p.locator('[data-system="p3"]').waitFor();await p.screenshot({path:out+'/central-admin-sistemas.png'});
- await p.click('#sideNav [data-view="finance"]');await p.locator('[data-pay="pay1"]').waitFor();await p.screenshot({path:out+'/central-financeiro.png'});
+ await p.click('#sideNav [data-view="finance:receivables"]');await p.locator('[data-pay="pay1"]').waitFor();await p.screenshot({path:out+'/central-financeiro.png'});
  await p.click('[data-tab="finance:subscriptions"]');await p.locator('text=Combo mensal').first().waitFor();await p.click('[data-tab="finance:plans"]');await p.locator('[data-price="pl1"]').waitFor();
  await p.click('#sideNav [data-view="updates"]');await p.locator('[data-release="r1"]').click();await p.locator('#rPub').waitFor();await p.locator('.sheet [data-close]').click();
  await p.click('#sideNav [data-view="support"]');await p.locator('[data-ticket="t1"]').click();await p.locator('#tSend').waitFor();await p.locator('.sheet [data-close]').click();
  await p.click('#sideNav [data-view="reports"]');await p.locator('.bars .bar').first().waitFor();await p.screenshot({path:out+'/central-relatorios.png',fullPage:true});
  await p.click('#sideNav [data-view="audit"]');await p.locator('.tl').first().waitFor();await p.locator('.tl details summary').first().click();await p.screenshot({path:out+'/central-auditoria.png'});
  await p.click('[data-tab="audit:access"]');await p.locator('text=Abriu aplicativo').waitFor();await p.click('[data-tab="audit:sessions"]');await p.locator('text=177.0.0.1').waitFor();
- await p.click('#sideNav [data-view="apps"]');await p.locator('.side [data-theme-toggle]').click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'light');await p.waitForTimeout(600);await p.screenshot({path:out+'/central-admin-claro.png'});
+ await p.screenshot({path:out+'/ds-auditoria.png'});await p.click('#sideNav [data-view="dashboard"]');await p.locator('.topbar [data-theme-toggle]').click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'dark');await p.waitForTimeout(400);await p.screenshot({path:out+'/ds-dashboard-escuro.png'});
+ await p.click('#sideNav [data-view="apps"]');await p.waitForTimeout(600);await p.screenshot({path:out+'/central-admin-claro.png'});
+ assert.deepEqual(errors,[]);
+ // admin celular
+ ({p,errors}=await open('admin',{width:390,height:844},'light'));
+ await p.locator('.kpis .kpi').first().waitFor();await p.waitForTimeout(300);await p.screenshot({path:out+'/ds-dashboard-mobile.png',fullPage:true});
+ assert.equal(await p.locator('#bottomNav .nav').count(),5);assert.ok(await p.locator('.m-list').isVisible());
+ await p.click('[data-drawer-open]');await p.waitForTimeout(300);await p.screenshot({path:out+'/ds-drawer-mobile.png'});await p.click('.side [data-view="finance:receivables"]');await p.locator('[data-pay="pay1"]').first().waitFor();await p.waitForTimeout(400);assert.ok(!(await p.locator('#appView.drawer-open').count()),'gaveta fecha ao navegar');
+ await p.screenshot({path:out+'/ds-financeiro-mobile.png',fullPage:true});
+ await p.click('#bottomNav [data-view="dashboard"]');await p.locator('#dashNew').click();await p.locator('.sheet').waitFor();await p.waitForTimeout(350);await p.screenshot({path:out+'/ds-sheet-mobile.png'});
  assert.deepEqual(errors,[]);await b.close();server.close();console.log('central.browser: ok');
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -2,7 +2,7 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.8';
 const sb=createClient('https://yzlvpbaobgermogwuypx.supabase.co','sb_publishable_g9qdkBJEazsQDLGJ_SZQ1g_s14H6yNI',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ICON={link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+const ICON={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',up:'<path d="m7 14 5-5 5 5"/>',down:'<path d="m7 10 5 5 5-5"/>',printer:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 11.5a3 3 0 1 0 0-6M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>',
  layers:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>',
  wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18M7 6V4h10v2"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -42,9 +42,10 @@ async function start(user){
  me=user;const r=await sb.rpc('lunex_my_access');if(r.error)return showAuth('Não foi possível carregar: '+r.error.message);access=r.data;
  $('authView').hidden=true;$('appView').hidden=false;
  const name=user.user_metadata?.full_name||user.email.split('@')[0];$('meName').textContent=name;$('meAvatar').textContent=name.charAt(0).toUpperCase();$('meRole').textContent=access.is_admin?'Administrador LUNEX':'Cliente';
- document.querySelector('.me [data-logout]').innerHTML=icon('logout');
+ document.querySelector('.me [data-logout]').innerHTML=icon('logout');$('meAvatarM').textContent=name.charAt(0).toUpperCase();
+ document.querySelector('[data-drawer-open]').innerHTML=icon('menu');document.querySelector('.side-close').innerHTML=icon('x');$('notifBtn').innerHTML=icon('bell');$('helpBtn').innerHTML=icon('help');document.querySelectorAll('.st-ic').forEach(x=>x.innerHTML=icon('search'));
  let first=false;try{first=!sessionStorage.getItem('lx-logged');sessionStorage.setItem('lx-logged','1')}catch(err){}log(first?'central_login':'central_visit');
- if(access.is_admin)await loadAdmin();buildNav();render();
+ if(access.is_admin){await loadAdmin();view='dashboard';loadBiz().then(paintNotif,()=>{})}else view='apps';buildNav();render();paintNotif();
 }
 async function loadAdmin(){const r=await sb.rpc('lunex_access_manage',{action:'list',payload:{}});if(r.error)throw r.error;admin=r.data}
 async function loadBiz(){const [a,b]=await Promise.all([sb.rpc('lunex_manage',{action:'list',payload:{}}),sb.rpc('lunex_workflow',{action:'list',payload:{}})]);if(a.error)throw a.error;if(b.error)throw b.error;biz={...a.data,...b.data}}
@@ -55,33 +56,180 @@ async function flow(action,payload){const r=await sb.rpc('lunex_workflow',{actio
 
 // ---------- tema e navegação ----------
 function paintTheme(){const t=document.documentElement.dataset.theme;document.querySelectorAll('[data-theme-toggle]').forEach(b=>{b.innerHTML=icon(t==='dark'?'sun':'moon');b.title=t==='dark'?'Usar tema claro':'Usar tema escuro'})}
-document.addEventListener('click',e=>{if(!e.target.closest('[data-theme-toggle]'))return;const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('lunex-theme',t)}catch(err){}paintTheme()});
-const NAV=[['apps','grid','Meus apps'],['clients','users','Clientes'],['finance','money','Financeiro'],['reports','chart','Relatórios'],['systems','layers','Sistemas'],['updates','rocket','Atualizações'],['support','chat','Suporte'],['audit','shield','Auditoria']];
-function navItems(){return access.is_admin?NAV:NAV.slice(0,1)}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-theme-toggle]'))return;const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;document.documentElement.classList.toggle('dark',t==='dark');try{localStorage.setItem('lunex-theme',t)}catch(err){}paintTheme();if(view==='dashboard')render()});
+const NAV=[
+ ['Geral',[['dashboard','dash','Dashboard',1],['apps','grid','Meus apps']]],
+ ['Operações',[['clients','users','Clientes',1],['systems','layers','Sistemas',1],['support','chat','Suporte',1]]],
+ ['Financeiro',[['finance:receivables','money','Contas a receber',1],['finance:subscriptions','wallet','Assinaturas',1],['finance:plans','briefcase','Planos e preços',1]]],
+ ['Análise',[['reports','chart','Relatórios',1],['audit','shield','Auditoria',1]]],
+ ['Sistema',[['updates','rocket','Atualizações',1]]]
+];
+const navGroups=()=>NAV.map(([g,items])=>[g,items.filter(i=>access.is_admin||!i[3])]).filter(([,i])=>i.length);
+function navItems(){return navGroups().flatMap(([,i])=>i)}
+const isActive=k=>{const [v,sb]=k.split(':');return v===view&&(!sb||sub[v]===sb)};
+const curItem=()=>{for(const [g,items] of navGroups())for(const it of items)if(isActive(it[0]))return [g,it];return ['Geral',navItems()[0]]};
+function navCount(k){if(!biz)return '';const today=new Date().toISOString().slice(0,10);
+ if(k==='support'){const n=biz.tickets.filter(t=>t.status==='open').length;return n?'<span class="count">'+n+'</span>':''}
+ if(k==='finance:receivables'){const n=biz.payments.filter(p=>p.status==='pending'&&p.due_date&&p.due_date<today).length;return n?'<span class="count">'+n+'</span>':''}return ''}
 function buildNav(){
- const items=navItems(),btn=([k,ic,t])=>'<button class="nav'+(view===k?' active':'')+'" data-view="'+k+'">'+icon(ic)+'<span>'+t+'</span></button>';
- $('sideNav').innerHTML=items.map(btn).join('');
- const bottom=items.length>5?items.slice(0,4).map(btn).join('')+'<button class="nav'+(items.slice(4).some(i=>i[0]===view)?' active':'')+'" data-more>'+icon('more')+'<span>Mais</span></button>':items.map(btn).join('');
- $('bottomNav').innerHTML=bottom;$('bottomNav').style.setProperty('--n',Math.min(items.length,5));$('bottomNav').hidden=items.length<2;
+ const btn=([k,ic,t])=>'<button class="nav'+(isActive(k)?' active':'')+'" data-view="'+k+'">'+icon(ic)+'<span>'+t+'</span>'+navCount(k)+'</button>';
+ $('sideNav').innerHTML=navGroups().map(([g,items])=>'<div class="nav-group"><span class="nav-label">'+g+'</span>'+items.map(btn).join('')+'</div>').join('');
+ const items=navItems(),main=access.is_admin?[['dashboard','dash','Dashboard'],['apps','grid','Apps'],['finance:receivables','money','Financeiro'],['clients','users','Clientes']]:items.slice(0,4);
+ const rest=items.filter(i=>!main.some(m=>m[0]===i[0]));
+ const bbtn=([k,ic,t])=>'<button class="nav'+(isActive(k)?' active':'')+'" data-view="'+k+'">'+icon(ic)+'<span>'+t+'</span></button>';
+ $('bottomNav').innerHTML=main.map(bbtn).join('')+(rest.length?'<button class="nav'+(rest.some(i=>isActive(i[0]))&&!main.some(m=>isActive(m[0]))?' active':'')+'" data-more>'+icon('more')+'<span>Mais</span></button>':'');
+ $('bottomNav').style.setProperty('--n',main.length+(rest.length?1:0));$('bottomNav').hidden=items.length<2;
+ const [g,it]=curItem();$('crumbs').innerHTML='<span>Lunex</span><i>/</i><span>'+g+'</span><i>/</i><b>'+esc(it[2])+'</b>';
+ document.title=it[2]+' · Central LUNEX';
 }
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-view]');if(!b)return;closeSheet();view=b.dataset.view;buildNav();await render();scrollTo(0,0)});
-document.addEventListener('click',e=>{if(!e.target.closest('[data-more]'))return;sheet('Mais opções','<div class="more-grid">'+navItems().slice(4).map(([k,ic,t])=>'<button class="nav" data-view="'+k+'">'+icon(ic)+'<span>'+t+'</span></button>').join('')+'</div>')});
-const mobileHead=()=>'<header class="mobile-head"><div class="brand brand-logo"><img class="mark" src="./brand/lunex-mark-128.png" alt=""><div><img class="word only-light" src="./brand/lunex-word-light.png" alt="LUNEX"><img class="word only-dark" src="./brand/lunex-word-dark.png" alt="LUNEX"></div></div><div class="actions"><button class="ghost" data-theme-toggle aria-label="Alternar tema"></button><button class="ghost" data-logout aria-label="Sair">'+icon('logout')+'</button></div></header>';
-const loading=()=>{$('main').innerHTML=mobileHead()+'<p class="muted">Carregando…</p>';paintTheme()};
+function go(k){const [v,s2]=k.split(':');view=v;if(s2)sub[v]=s2;closeSheet();closeDrawer();buildNav();return render().then(()=>scrollTo(0,0))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;go(b.dataset.view)});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-more]'))return;const main=['dashboard','apps','finance:receivables','clients'];sheet('Mais opções','<div class="more-grid">'+navItems().filter(i=>!access.is_admin||!main.includes(i[0])).map(([k,ic,t])=>'<button class="nav" data-view="'+k+'">'+icon(ic)+'<span>'+t+'</span></button>').join('')+'</div>')});
+// gaveta do menu (celular/tablet)
+const closeDrawer=()=>$('appView').classList.remove('drawer-open');
+document.addEventListener('click',e=>{if(e.target.closest('[data-drawer-open]'))$('appView').classList.add('drawer-open');else if(e.target.closest('[data-drawer-close]'))closeDrawer()});
+// notificações e ajuda
+function notifications(){if(!access?.is_admin||!biz)return [];const today=new Date().toISOString().slice(0,10),in7=new Date(Date.now()+7*864e5).toISOString(),out=[];
+ const late=biz.payments.filter(p=>p.status==='pending'&&p.due_date&&p.due_date<today);
+ if(late.length)out.push(['bad','alert',late.length+(late.length>1?' recebíveis vencidos':' recebível vencido'),brl(late.reduce((t,p)=>t+p.amount_cents,0))+' em atraso','finance:receivables']);
+ const exp=(admin?.entitlements||[]).filter(e=>e.status==='active'&&e.ends_at&&e.ends_at<in7&&e.ends_at>new Date().toISOString());
+ if(exp.length)out.push(['warn','clock',exp.length+(exp.length>1?' liberações vencem':' liberação vence')+' em 7 dias','Renove para o cliente não perder o acesso','clients']);
+ const open=biz.tickets.filter(t=>t.status==='open');
+ if(open.length)out.push(['info','chat',open.length+(open.length>1?' chamados abertos':' chamado aberto'),'Aguardando resposta no Suporte','support']);
+ return out}
+function paintNotif(){const n=notifications(),b=$('notifBtn');if(n.length)b.dataset.count=n.length;else delete b.dataset.count;
+ $('notifPop').innerHTML='<h4>Notificações</h4>'+(n.length?n.map(([c,ic,t,d,k])=>'<button class="pop-item" data-view="'+k+'"><span class="pi chip '+c+'" style="padding:0">'+icon(ic)+'</span><span><b>'+t+'</b><small>'+d+'</small></span></button>').join(''):'<div class="pop-empty">Nenhuma notificação no momento.</div>');
+ $('helpPop').innerHTML='<h4>Ajuda</h4><div class="pop-item"><span class="pi chip info" style="padding:0">'+icon('search')+'</span><span><b>Busca rápida</b><small>Ctrl+K (ou ⌘K) abre a busca de páginas, clientes e apps.</small></span></div><div class="pop-item"><span class="pi chip info" style="padding:0">'+icon('moon')+'</span><span><b>Tema claro/escuro</b><small>Use o botão ao lado para alternar.</small></span></div>'+(access?.is_admin?'<button class="pop-item" data-view="support"><span class="pi chip info" style="padding:0">'+icon('chat')+'</span><span><b>Suporte</b><small>Chamados dos clientes</small></span></button>':'')}
+function togglePop(btn,pop){const open=pop.hidden;document.querySelectorAll('.pop').forEach(p=>p.hidden=true);document.querySelectorAll('[aria-expanded]').forEach(b=>b.id&&b.setAttribute('aria-expanded','false'));if(open){paintNotif();pop.hidden=false;btn.setAttribute('aria-expanded','true')}}
+document.addEventListener('click',e=>{if(e.target.closest('#notifBtn'))return togglePop($('notifBtn'),$('notifPop'));if(e.target.closest('#helpBtn'))return togglePop($('helpBtn'),$('helpPop'));if(!e.target.closest('.pop')||e.target.closest('[data-view]'))document.querySelectorAll('.pop').forEach(p=>p.hidden=true)});
+// busca ⌘K
+let cmdSel=0,cmdItems=[];
+function cmdData(q){q=q.trim().toLowerCase();const m=t=>!q||t.toLowerCase().includes(q),out=[];
+ navItems().forEach(([k,ic,t])=>m(t)&&out.push(['Páginas',ic,t,'',()=>go(k)]));
+ (access.apps||[]).filter(a=>a.unlocked&&a.url).forEach(a=>m(a.name)&&out.push(['Aplicativos',a.icon,a.name,'Abrir',()=>{log('open_app',a.slug);open(a.url,'_blank','noopener')}]));
+ if(access.is_admin&&admin)admin.customers.filter(c=>m((c.full_name||'')+' '+c.email)).slice(0,8).forEach(c=>out.push(['Clientes','users',c.full_name||c.email,c.email,()=>go('clients').then(()=>openClient(c.id))]));
+ return out}
+function paintCmd(){const q=$('cmdkInput').value;cmdItems=cmdData(q);cmdSel=Math.min(cmdSel,Math.max(cmdItems.length-1,0));let last='';
+ $('cmdkList').innerHTML=cmdItems.length?cmdItems.map(([sec,ic,t,d],i)=>(sec!==last?'<div class="cmdk-sec">'+(last=sec)+'</div>':'')+'<button class="cmdk-item'+(i===cmdSel?' sel':'')+'" data-cmd="'+i+'" role="option">'+icon(ic)+'<span>'+esc(t)+'</span>'+(d?'<small>'+esc(d)+'</small>':'')+'</button>').join(''):'<div class="pop-empty">Nada encontrado para “'+esc(q)+'”.</div>'}
+function openCmd(){if(!access)return;$('cmdk').hidden=false;$('cmdkInput').value='';cmdSel=0;paintCmd();$('cmdkInput').focus()}
+const closeCmd=()=>{$('cmdk').hidden=true};
+function runCmd(i){const it=cmdItems[i];if(!it)return;closeCmd();it[4]()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cmdk]'))return openCmd();const c=e.target.closest('[data-cmd]');if(c)return runCmd(+c.dataset.cmd);if(e.target.id==='cmdk')closeCmd()});
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!$('appView').hidden){e.preventDefault();$('cmdk').hidden?openCmd():closeCmd();return}
+ if($('cmdk').hidden){if(e.key==='Escape'){document.querySelectorAll('.pop').forEach(p=>p.hidden=true);closeDrawer()}return}
+ if(e.key==='Escape')closeCmd();else if(e.key==='ArrowDown'){e.preventDefault();cmdSel=Math.min(cmdSel+1,cmdItems.length-1);paintCmd()}else if(e.key==='ArrowUp'){e.preventDefault();cmdSel=Math.max(cmdSel-1,0);paintCmd()}else if(e.key==='Enter'){e.preventDefault();runCmd(cmdSel)}});
+document.addEventListener('input',e=>{if(e.target.id==='cmdkInput'){cmdSel=0;paintCmd()}});
+const mobileHead=()=>'';
+const loading=()=>{$('main').innerHTML='<p class="muted">Carregando…</p>';paintTheme()};
 async function render(){
  try{
-  if(['finance','updates','support'].includes(view)&&!biz){loading();await loadBiz()}
+  if(['dashboard','finance','updates','support'].includes(view)&&!biz){loading();await loadBiz()}
   if(['reports','audit'].includes(view)&&!rep){loading();await loadRep()}
-  ({apps:renderApps,clients:renderClients,systems:renderSystems,finance:renderFinance,updates:renderUpdates,support:renderSupport,reports:renderReports,audit:renderAudit})[view]();
+  ({dashboard:renderDashboard,apps:renderApps,clients:renderClients,systems:renderSystems,finance:renderFinance,updates:renderUpdates,support:renderSupport,reports:renderReports,audit:renderAudit})[view]();
  }catch(err){$('main').innerHTML='<div class="empty">Não foi possível carregar: '+esc(err.message||err)+'</div>'}
- $('main').insertAdjacentHTML('afterbegin',mobileHead());paintTheme();
+ $('main').querySelectorAll('.tbl').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(hs[i]&&td.colSpan<2)td.dataset.label=hs[i]}))});
+ buildNav();paintNotif();paintTheme();
 }
-const top=(title,desc,action='')=>'<div class="top"><div><h1>'+title+'</h1><p class="muted">'+desc+'</p></div>'+action+'</div>';
+const top=(title,desc,action='')=>'<div class="top"><div><h1>'+title+'</h1><p class="muted">'+desc+'</p></div>'+(action?'<div class="top-tools">'+action+'</div>':'')+'</div>';
 const kpi=(label,value,ic,cls='')=>'<div class="kpi '+cls+'"><i>'+icon(ic)+'</i><small>'+label+'</small><b>'+value+'</b></div>';
 const tabs=(key,list)=>'<div class="tabs" role="tablist">'+list.map(([k,t])=>'<button class="tab'+(sub[key]===k?' active':'')+'" data-tab="'+key+':'+k+'">'+t+'</button>').join('')+'</div>';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const [k,v]=b.dataset.tab.split(':');sub[k]=v;render()});
 const custName=id=>{const c=(admin?.customers||biz?.customers||[]).find(x=>x.id===id);return c?(c.full_name||c.email):'—'};
 const prodName=id=>{const p=(admin?.products||biz?.products||[]).find(x=>x.id===id);return p?p.name:'—'};
+
+// ---------- dashboard executivo ----------
+let dashMonths=6,dashFilter='all',dashPage=0,dashGran='m';
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const ym=d=>String(d||'').slice(0,7);
+function monthsBack(n,fwd=0){const out=[],d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(n-1));for(let i=0;i<n+fwd;i++){out.push(d.toISOString().slice(0,7));d.setMonth(d.getMonth()+1)}return out}
+const mLabel=k=>MES[+k.slice(5,7)-1]+'/'+k.slice(2,4);
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function sparkSvg(vals,color){if(!vals.length||vals.every(v=>!v))return '<svg class="spark" viewBox="0 0 96 32"><path d="M0 26H96" stroke="'+cssv('--border-strong')+'" stroke-dasharray="3 3" fill="none"/></svg>';
+ const mx=Math.max(...vals,1),pts=vals.map((v,i)=>[i*(96/Math.max(vals.length-1,1)),28-(v/mx)*24]);
+ const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+ return '<svg class="spark" viewBox="0 0 96 32" aria-hidden="true"><path d="'+d+'L96 32L0 32Z" fill="'+color+'" opacity=".1"/><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
+function deltaBadge(cur,prev){if(!prev&&!cur)return '<span class="delta flat">0%</span>';if(!prev)return '<span class="delta up">'+icon('up')+'novo</span>';const p=Math.round((cur-prev)/prev*100);return '<span class="delta '+(p>0?'up':p<0?'down':'flat')+'">'+(p>0?icon('up'):p<0?icon('down'):'')+(p>0?'+':'')+p+'%</span>'}
+function kpiCard(label,value,ic,{cls='',foot='',spark=null,color}={}){return '<div class="kpi '+cls+'"><i>'+icon(ic)+'</i><small>'+label+'</small><b title="'+esc(value)+'">'+value+'</b><div class="kpi-foot">'+(foot||'<small></small>')+(spark?sparkSvg(spark,color||cssv('--primary-500')):'')+'</div></div>'}
+function lineChart(labels,series,{h=260}={}){
+ const mw=($('main').clientWidth||900)-32,desk=innerWidth>=1024,W=Math.round(Math.max(300,desk?mw*8/12-48:mw-32)),H=desk?h+40:220,L=48,R=28,T=14,B=28,all=series.flatMap(s=>s.vals.filter(v=>v!=null)),mx=Math.max(1,...all);
+ const raw=mx/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),nr=raw/mag,step=(nr<=1?1:nr<=2?2:nr<=2.5?2.5:nr<=5?5:10)*mag,top=step*4;
+ const x=i=>L+i*((W-L-R)/Math.max(labels.length-1,1)),y=v=>T+(1-v/top)*(H-T-B);
+ let g='';for(let k=0;k<=4;k++){const v=top*k/4,yy=y(v);g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end">'+(v>=1e5?(v/1e5).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':(v/100).toLocaleString('pt-BR',{maximumFractionDigits:2}))+'</text>'}
+ const every=Math.ceil(labels.length/Math.max(3,Math.floor((W-L-R)/58)));labels.forEach((l,i)=>{if(i%every===0||i===labels.length-1)g+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+l+'</text>'});
+ series.forEach(s=>{const pts=s.vals.map((v,i)=>v==null?null:[x(i),y(v)]);let d='',started=false;pts.forEach(p=>{if(!p){started=false;return}d+=(started?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);started=true});
+  if(s.area){const f=pts.filter(Boolean);if(f.length)g+='<path d="'+d+'L'+f[f.length-1][0]+' '+(H-B)+'L'+f[0][0]+' '+(H-B)+'Z" fill="'+s.color+'" opacity=".08"/>'}
+  g+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"'+(s.dash?' stroke-dasharray="5 4"':'')+'/>';
+  pts.forEach((p,i)=>{if(p)g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="'+cssv('--bg-surface')+'" stroke="'+s.color+'" stroke-width="1.5"><title>'+labels[i]+': '+brl(s.vals[i])+'</title></circle>'})});
+ return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Gráfico de receita">'+g+'</svg>'}
+function donutSvg(parts){const tot=parts.reduce((t,p)=>t+p.v,0)||1,r=52,c=2*Math.PI*r;let off=0,g='';
+ parts.forEach(p=>{const len=p.v/tot*c;g+='<circle r="'+r+'" cx="66" cy="66" fill="none" stroke="'+p.color+'" stroke-width="16" stroke-dasharray="'+len+' '+(c-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 66 66)"><title>'+esc(p.label)+': '+p.v+'</title></circle>';off+=len});
+ if(!parts.length)g='<circle r="'+r+'" cx="66" cy="66" fill="none" stroke="'+cssv('--bg-subtle')+'" stroke-width="16"/>';
+ return '<svg class="donut" viewBox="0 0 132 132">'+g+'<text x="66" y="68" text-anchor="middle">'+parts.reduce((t,p)=>t+p.v,0)+'</text><text class="dl" x="66" y="84" text-anchor="middle">liberações</text></svg>'}
+const PAL=['#4F46E5','#0EA5E9','#8B5CF6','#10B981','#F59E0B','#EC4899'];
+function renderDashboard(){
+ const today=new Date().toISOString().slice(0,10),thisM=today.slice(0,7),pays=biz.payments||[];
+ const months=monthsBack(dashMonths),fut=monthsBack(1,3).slice(1);
+ const paidBy=k=>pays.filter(p=>p.status==='paid'&&ym(p.paid_at)===k).reduce((t,p)=>t+p.amount_cents,0);
+ const dueBy=k=>pays.filter(p=>p.status==='pending'&&ym(p.due_date)===k).reduce((t,p)=>t+p.amount_cents,0);
+ const planOf2=id=>biz.plans.find(p=>p.id===id);
+ const activeSubs=biz.subscriptions.filter(s=>['active','pending'].includes(s.status));
+ const mrr=activeSubs.reduce((t,s)=>{const p=planOf2(s.plan_id);return t+(p?p.amount_cents/Math.max(p.interval_months||1,1):0)},0);
+ const recSeries=months.map(paidBy),recNow=paidBy(thisM),recPrev=paidBy(monthsBack(2)[0]);
+ const pend=pays.filter(p=>p.status==='pending'),late=pend.filter(p=>p.due_date&&p.due_date<today),toRec=pend.filter(p=>!p.due_date||p.due_date>=today);
+ const sum=a=>a.reduce((t,p)=>t+p.amount_cents,0);
+ // série do gráfico: realizado + projeção (recebíveis a vencer ou receita recorrente)
+ let labels=[...months,...fut],real=[...recSeries,null,null,null],proj=labels.map(()=>null);
+ proj[months.length-1]=recSeries[recSeries.length-1];fut.forEach((k,i)=>proj[months.length+i]=Math.max(dueBy(k),Math.round(mrr)));
+ if(dashGran==='q'){const qk=k=>k.slice(0,4)+'-T'+(Math.floor((+k.slice(5,7)-1)/3)+1),grp={};labels.forEach((k,i)=>{const q=qk(k);grp[q]=grp[q]||{r:null,p:null};if(real[i]!=null)grp[q].r=(grp[q].r||0)+real[i];if(proj[i]!=null&&real[i]==null)grp[q].p=(grp[q].p||0)+proj[i]});
+  const qs=Object.keys(grp);labels=qs.map(q=>q.slice(5)+'/'+q.slice(2,4));real=qs.map(q=>grp[q].r);proj=qs.map((q,i)=>grp[q].p!=null?(grp[q].p+(grp[q].r||0)):(i===qs.findLastIndex(x=>grp[x].r!=null)?grp[q].r:null))}
+ else labels=labels.map(mLabel);
+ // distribuição por sistema (liberações ativas)
+ const ents=(admin?.entitlements||[]).filter(e=>e.status==='active'&&(!e.ends_at||e.ends_at>new Date().toISOString()));
+ const parts=(admin?.products||[]).map((p,i)=>({label:p.name.replace(/^LUNEX\s+/,''),v:new Set(ents.filter(e=>e.product_id===p.id).map(e=>e.customer_id)).size,color:PAL[i%PAL.length]})).filter(p=>p.v);
+ const maxPart=Math.max(1,...parts.map(p=>p.v));
+ // alertas
+ const al=notifications().map(([c,ic,t,d,k])=>'<button class="alert '+c+'" data-view="'+k+'">'+icon(ic)+'<span><b>'+t+'</b>'+d+'</span></button>');
+ if(!al.length)al.push('<div class="alert ok">'+icon('check')+'<span><b>Tudo em dia</b>Nenhum recebível vencido, liberação vencendo ou chamado aberto.</span></div>');
+ // movimentações
+ const stOf=p=>p.status==='paid'?'paid':(p.due_date&&p.due_date<today?'late':'pending');
+ const counts={all:pays.length,paid:pays.filter(p=>stOf(p)==='paid').length,pending:pays.filter(p=>stOf(p)==='pending').length,late:late.length};
+ const rows=pays.filter(p=>dashFilter==='all'||stOf(p)===dashFilter).sort((a,b)=>String(b.paid_at||b.due_date||b.created_at||'').localeCompare(String(a.paid_at||a.due_date||a.created_at||'')));
+ const per=8,pages=Math.max(1,Math.ceil(rows.length/per));dashPage=Math.min(dashPage,pages-1);const pageRows=rows.slice(dashPage*per,dashPage*per+per);
+ const ST={paid:['ok','Pago'],pending:['warn','Pendente'],late:['off','Atrasado']};
+ const pid=p=>'#FT-'+String(p.id).replace(/-/g,'').slice(0,6).toUpperCase();
+ const subOf2=id=>biz.subscriptions.find(s=>s.id===id);
+ const cust=p=>{const s=subOf2(p.subscription_id);return s?custName(s.customer_id):'—'},plan=p=>{const s=subOf2(p.subscription_id);return s&&planOf2(s.plan_id)?planOf2(s.plan_id).name:'—'};
+ const first=(me.user_metadata?.full_name||'').split(' ')[0];
+ $('main').innerHTML=top('Dashboard Executivo'+(first?'':''),'Visão geral da operação LUNEX'+(first?' · olá, '+esc(first):'')+'.',
+  '<div class="tabs" style="margin:0" role="tablist" aria-label="Período">'+[[6,'6 meses'],[12,'12 meses']].map(([m,t])=>'<button class="tab'+(dashMonths===m?' active':'')+'" data-dmonths="'+m+'">'+t+'</button>').join('')+'</div>'+
+  '<button class="ghost" data-csv="payments">'+icon('download')+'<span class="label-d">Exportar CSV</span></button><button class="ghost" data-print>'+icon('printer')+'<span class="label-d">Exportar PDF</span></button><button id="dashNew">'+icon('plus')+'<span class="label-d">Novo lançamento</span><span class="label-m">Novo</span></button>')+
+ '<div class="kpis">'+
+  kpiCard('Receita recorrente (MRR)','<span class="money">'+brl(mrr)+'</span>','chart',{foot:'<small>'+activeSubs.length+(activeSubs.length===1?' assinatura ativa':' assinaturas ativas')+'</small>'})+
+  kpiCard('Recebido no mês','<span class="money">'+brl(recNow)+'</span>','check',{cls:'ok',foot:deltaBadge(recNow,recPrev),spark:recSeries,color:cssv('--ok-t')})+
+  kpiCard('A receber','<span class="money">'+brl(sum(toRec))+'</span>','money',{foot:'<small>'+toRec.length+(toRec.length===1?' recebível':' recebíveis')+'</small>',spark:fut.map(dueBy),color:cssv('--accent-500')})+
+  kpiCard('Vencido','<span class="money">'+brl(sum(late))+'</span>','alert',{cls:late.length?'bad':'',foot:late.length?'<span class="delta down">'+late.length+' em atraso</span>':'<span class="delta up">em dia</span>'})+
+ '</div>'+
+ '<div class="dash-grid">'+
+  '<div class="card"><div class="card-h"><div><h3>Evolução de Receita & Projeção</h3><p>Recebido por mês e projeção dos próximos 3 meses</p></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="legend"><span><i style="background:'+cssv('--primary-500')+'"></i>Recebido</span><span><i style="background:'+cssv('--accent-500')+'"></i>Projeção</span></div><div class="tabs" style="margin:0">'+[['m','Mensal'],['q','Trimestral']].map(([k,t])=>'<button class="tab'+(dashGran===k?' active':'')+'" data-dgran="'+k+'">'+t+'</button>').join('')+'</div></div></div>'+
+   lineChart(labels,[{vals:real,color:cssv('--primary-500'),area:true},{vals:proj,color:cssv('--accent-500'),dash:true}])+'</div>'+
+  '<div class="dash-side">'+
+   '<div class="card donut-card"><div class="card-h"><div><h3>Distribuição por sistema</h3><p>Clientes com acesso ativo</p></div></div><div class="donut-wrap">'+donutSvg(parts)+'<div class="donut-leg">'+(parts.length?parts.map(p=>'<div><i style="background:'+p.color+'"></i><span>'+esc(p.label)+'</span><b>'+p.v+'</b></div>').join(''):'<span class="muted">Nenhuma liberação ativa.</span>')+'</div></div></div>'+
+   '<div class="card cat-bars-card" style="display:none"><div class="card-h"><div><h3>Distribuição por sistema</h3><p>Clientes com acesso ativo</p></div></div><div class="hbars">'+(parts.length?parts.map(p=>'<div><div class="hbar-top"><span>'+esc(p.label)+'</span><b>'+p.v+'</b></div><div class="hbar"><i style="width:'+Math.round(p.v/maxPart*100)+'%;background:'+p.color+'"></i></div></div>').join(''):'<span class="muted small">Nenhuma liberação ativa.</span>')+'</div></div>'+
+   '<div class="card"><div class="card-h"><h3>Atenção</h3></div><div class="alerts">'+al.join('')+'</div></div>'+
+  '</div>'+
+ '</div>'+
+ '<div class="card"><div class="card-h"><div><h3>Últimas movimentações</h3><p>Recebíveis das assinaturas</p></div><div class="tabs" style="margin:0">'+[['all','Todos'],['paid','Pagos'],['pending','Pendentes'],['late','Atrasados']].map(([k,t])=>'<button class="tab'+(dashFilter===k?' active':'')+'" data-dfilter="'+k+'">'+t+'<span class="count">'+counts[k]+'</span></button>').join('')+'</div></div>'+
+  (pageRows.length?
+  '<div class="tbl-wrap d-only"><table class="tbl"><thead><tr><th>ID</th><th>Cliente</th><th>Plano</th><th>Vencimento</th><th>Status</th><th class="num">Valor</th><th></th></tr></thead><tbody>'+pageRows.map(p=>{const [c,l]=ST[stOf(p)];return '<tr><td class="mono" style="color:var(--text-secondary)">'+pid(p)+'</td><td><b>'+esc(cust(p))+'</b></td><td>'+esc(plan(p))+'</td><td class="mono">'+fmt(p.due_date)+'</td><td><span class="chip '+c+'">'+l+'</span></td><td class="num">'+brl(p.amount_cents)+'</td><td class="num">'+(p.status==='pending'&&p.provider==='manual'?'<button class="ghost btn-sm" data-pay="'+p.id+'">Dar baixa</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'+
+  '<div class="m-list list" style="margin:0 -16px;border-left:0;border-right:0;border-radius:0;box-shadow:none">'+pageRows.map(p=>{const [c,l]=ST[stOf(p)];return '<div class="row"><span class="grow"><b>'+esc(cust(p))+'</b><small>'+esc(plan(p))+'</small><small class="mono" style="margin-top:4px;color:var(--text-primary)">'+fmt(p.due_date)+' · <b style="display:inline">'+brl(p.amount_cents)+'</b></small></span><span class="chip '+c+'">'+l+'</span></div>'}).join('')+'</div>'+
+  '<div class="pager"><span>'+(dashPage*per+1)+'–'+Math.min(rows.length,dashPage*per+per)+' de '+rows.length+'</span><div><button class="ghost btn-sm" data-dpage="-1"'+(dashPage?'':' disabled')+'>Anterior</button><button class="ghost btn-sm" data-dpage="1"'+(dashPage<pages-1?'':' disabled')+'>Próxima</button></div></div>'
+  :'<div class="empty" style="margin-top:4px">Nenhuma movimentação'+(dashFilter==='all'?' lançada ainda.':' neste filtro.')+'</div>')+
+ '</div>';
+ $('dashNew').onclick=newPayment;
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dmonths],[data-dgran],[data-dfilter],[data-dpage],[data-print]');if(!t)return;
+ if(t.dataset.print!==undefined)return window.print();
+ if(t.dataset.dmonths)dashMonths=+t.dataset.dmonths;if(t.dataset.dgran)dashGran=t.dataset.dgran;if(t.dataset.dfilter){dashFilter=t.dataset.dfilter;dashPage=0}if(t.dataset.dpage)dashPage+=+t.dataset.dpage;render()});
 
 // ---------- meus apps ----------
 function appChip(a){
@@ -324,3 +472,4 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-csv]');if(
 paintTheme();
 sb.auth.getSession().then(({data})=>{if(data.session)start(data.session.user).catch(e=>showAuth(e.message));else showAuth('')});
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')showAuth('')});
+let rzT,rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<40)return;rzW=innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>{if(view==='dashboard'&&!$('appView').hidden)render()},250)});

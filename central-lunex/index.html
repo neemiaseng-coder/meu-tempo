@@ -25,12 +25,17 @@
   <div id="loginBox">
    <h1>Entrar</h1><p class="muted small">Acesse todos os seus aplicativos LUNEX com um único login.</p>
    <form id="loginForm"><label>E-mail<input id="email" type="email" required autocomplete="username"></label><label>Senha<input id="password" type="password" required autocomplete="current-password"></label><button id="loginBtn">Entrar</button></form>
+   <p class="auth-switch"><button type="button" class="link" id="forgotBtn">Esqueci minha senha</button></p>
    <p class="auth-switch">Ainda não tem conta? <button type="button" class="link" data-mode="signup">Criar conta</button></p>
   </div>
   <div id="signupBox" hidden>
    <h1>Criar conta</h1><p class="muted small">Depois de criar, os aplicativos contratados aparecem aqui automaticamente.</p>
    <form id="signupForm"><label>Seu nome<input id="suName" required maxlength="60" autocomplete="name"></label><label>E-mail<input id="suEmail" type="email" required autocomplete="email"></label><label>Senha<input id="suPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></label><button id="signupBtn">Criar conta</button></form>
    <p class="auth-switch">Já tem conta? <button type="button" class="link" data-mode="login">Entrar</button></p>
+  </div>
+  <div id="pwBox" hidden>
+   <h1 id="pwTitle">Crie sua senha</h1><p class="muted small" id="pwText">Defina a senha que você vai usar para entrar nos aplicativos LUNEX.</p>
+   <form id="pwForm"><label>E-mail<input id="pwEmail" type="email" readonly autocomplete="username"></label><label>Nova senha<input id="pwNew" type="password" minlength="8" required autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></label><label>Repita a senha<input id="pwNew2" type="password" minlength="8" required autocomplete="new-password"></label><button id="pwBtn">Salvar senha e entrar</button></form>
   </div>
   <p id="authMsg" class="msg" role="status"></p>
  </div>
@@ -62,6 +67,6 @@
  <nav class="bottom" id="bottomNav" aria-label="Navegação"></nav>
 </div>
 <div class="cmdk-bg" id="cmdk" hidden><div class="cmdk" role="dialog" aria-modal="true" aria-label="Busca"><div class="cmdk-in"><span class="st-ic"></span><input id="cmdkInput" placeholder="Buscar páginas, clientes e apps…" autocomplete="off"><kbd>Esc</kbd></div><div class="cmdk-list" id="cmdkList" role="listbox"></div></div></div>
-<script type="module" src="./app.js?v=11"></script>
+<script type="module" src="./app.js?v=12"></script>
 </body>
 </html>

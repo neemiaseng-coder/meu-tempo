@@ -11,7 +11,7 @@ const ICON={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" 
  open:'<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',app:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',logout:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',
  money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',rocket:'<path d="M5 15c-1 1-2 4-2 4s3-1 4-2M9 13l2 2M14 4c3 0 6 3 6 6l-7 7-5-5 6-8Z"/><circle cx="15" cy="9" r="1.5"/>',
- chat:'<path d="M4 5h16v11H9l-5 4V5Z"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4V5Z"/>',send:'<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
  more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',download:'<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>',check:'<path d="m5 12 5 5 9-10"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/>',
  alert:'<path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v5M12 18h.01"/>',login:'<path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H3"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
 const icon=(n,c='i')=>'<svg class="'+c+'" viewBox="0 0 24 24">'+(ICON[n]||ICON.app)+'</svg>';
@@ -37,6 +37,19 @@ $('signupForm').addEventListener('submit',async e=>{e.preventDefault();const pas
  if(error)return showAuth(/already|registered/i.test(error.message)?'Este e-mail já tem conta. Use Entrar.':error.message);
  if(data.session)return start(data.user);showAuth('Conta criada! Enviamos um e-mail de confirmação para '+$('suEmail').value.trim()+'. Confirme e entre.',true)});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]'))return;await sb.auth.signOut();me=null;admin=null;biz=null;rep=null;try{sessionStorage.removeItem('lx-logged')}catch(err){}showAuth('')});
+
+// ---------- primeiro acesso e redefinição de senha ----------
+const CENTRAL_URL=location.origin+location.pathname;
+function showPw(user,kind){showAuth('');$('loginBox').hidden=true;$('signupBox').hidden=true;$('pwBox').hidden=false;$('pwEmail').value=user?.email||'';
+ $('pwTitle').textContent=kind==='recovery'?'Redefinir senha':'Crie sua senha';$('pwText').textContent=kind==='recovery'?'Escolha uma nova senha. A senha antiga deixa de valer.':'Primeiro acesso: defina a senha que você vai usar para entrar nos aplicativos LUNEX.'}
+$('pwForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('pwNew').value,b=$('pwNew2').value;if(a.length<8)return showPw2('A senha precisa ter pelo menos 8 caracteres.');if(a!==b)return showPw2('As senhas não são iguais.');
+ $('pwBtn').disabled=true;const {data,error}=await sb.auth.updateUser({password:a});$('pwBtn').disabled=false;
+ if(error)return showPw2(/same|different/i.test(error.message)?'Use uma senha diferente da anterior.':'Não foi possível salvar: '+error.message);
+ history.replaceState(null,'',CENTRAL_URL);$('pwBox').hidden=true;$('loginBox').hidden=false;log('password_set');toast('Senha salva.');start(data.user)});
+function showPw2(m){$('authMsg').textContent=m;$('authMsg').className='msg err'}
+$('forgotBtn').addEventListener('click',async()=>{const em=$('email').value.trim();if(!em)return showAuth('Digite seu e-mail no campo acima e toque de novo em "Esqueci minha senha".');
+ $('forgotBtn').disabled=true;const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:CENTRAL_URL+'?acesso=recovery'});$('forgotBtn').disabled=false;
+ showAuth(error?(/rate|limit|seconds/i.test(error.message)?'Aguarde alguns minutos e tente de novo.':'Não foi possível enviar: '+error.message):'Se este e-mail tiver conta, enviamos um link para criar uma nova senha (veja também o spam).',!error)});
 
 async function start(user){
  me=user;const r=await sb.rpc('lunex_my_access');if(r.error)return showAuth('Não foi possível carregar: '+r.error.message);access=r.data;
@@ -326,7 +339,7 @@ function openClient(id){
  const bg=sheet(id?(c.full_name||c.email):'Novo cliente',
   '<div class="box"><h3>Dados do cliente</h3><div class="grid2"><label>Nome<input id="cName" value="'+esc(c.full_name||'')+'" placeholder="Nome ou empresa"></label><label>E-mail principal<input id="cEmail" type="email" value="'+esc(c.email)+'" placeholder="cliente@email.com"></label></div>'+
   (id?'<label style="margin-top:12px">Situação<select id="cStatus"><option value="active"'+(c.status==='active'?' selected':'')+'>Ativo</option><option value="inactive"'+(c.status!=='active'?' selected':'')+'>Inativo (bloqueia tudo)</option></select></label>':'')+
-  '<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button id="cSave">'+(id?'Salvar dados':'Criar cliente')+'</button></div>'+(id?'':'<p class="muted small">Se já existir login com esse e-mail, ele é vinculado na hora. Se não, a pessoa cria a conta na Central e o vínculo acontece no primeiro acesso.</p>')+'</div>'+
+  '<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">'+(id?'<button class="ghost" type="button" data-access="'+esc(c.email)+'" data-access-name="'+esc(c.full_name||'')+'">'+icon('link')+'Primeiro acesso / redefinir senha</button>':'')+'<button id="cSave">'+(id?'Salvar dados':'Criar cliente')+'</button></div>'+(id?'':'<p class="muted small">Se já existir login com esse e-mail, ele é vinculado na hora. Se não, a pessoa cria a conta na Central e o vínculo acontece no primeiro acesso.</p>')+'</div>'+
   (id?'<div class="box"><h3>'+icon('layers')+'Sistemas e módulos</h3>'+sysHtml+'</div>'+
   '<div class="box"><h3>'+icon('users')+'Logins com acesso</h3>'+(people.length?people.map(m=>'<div class="person"><span class="avatar">'+esc(m.email.charAt(0).toUpperCase())+'</span><span class="grow"><b style="font-size:13.5px">'+esc(m.email)+'</b><br><small class="muted">'+(m.role==='owner'?'Responsável':'Usuário')+(m.last_sign_in_at?' · último login '+fmt(m.last_sign_in_at):' · ainda não entrou')+'</small></span><button class="danger btn-sm" data-unlink="'+m.user_id+'">Remover</button></div>').join(''):'<p class="muted small">Nenhum login vinculado ainda.</p>')+
   '<div class="inline" style="margin-top:12px"><input id="newMember" type="email" placeholder="E-mail do login para vincular"><button id="addMember">Vincular</button></div></div>'+
@@ -340,6 +353,28 @@ function openClient(id){
  bg.querySelector('#addMember').onclick=async()=>{try{await act('member_add',{customer_id:id,email:bg.querySelector('#newMember').value,role:'member'});toast('Login vinculado.');render();openClient(id)}catch(e){}};
  bg.querySelectorAll('[data-unlink]').forEach(b=>b.onclick=async()=>{if(!confirm('Remover este login do cliente? A pessoa deixa de ver os aplicativos liberados para ele.'))return;await act('member_remove',{customer_id:id,user_id:b.dataset.unlink});toast('Login removido.');render();openClient(id)});
  bg.querySelector('#addNote').onclick=async()=>{const v=bg.querySelector('#newNote').value.trim();if(!v)return;await act('note_add',{customer_id:id,note:v});openClient(id)};
+}
+
+// ---------- acesso do cliente (primeiro acesso / redefinir senha) ----------
+document.addEventListener('click',e=>{const b=e.target.closest('[data-access]');if(b){e.preventDefault();openAccess(b.dataset.access,b.dataset.accessName||'')}});
+function openAccess(email,name){
+ const bg=document.createElement('div');bg.className='dlg-bg';
+ bg.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-label="Acesso do cliente"><div class="dlg-head"><span class="app-icon" style="--c:#5548E5">'+icon('users')+'</span><div><small class="muted">Primeiro acesso ou nova senha</small><h3>'+esc(email)+'</h3></div><button class="ghost icon-only" data-close aria-label="Fechar">'+icon('x')+'</button></div>'+
+  '<p class="muted small">Gera um link para a pessoa criar a própria senha. Se ela ainda não tem conta, o link faz o primeiro acesso; se já tem, a senha antiga deixa de valer quando ela salvar a nova. Ninguém vê a senha.</p>'+
+  '<div class="dlg-actions"><button id="aLink">'+icon('link')+'Gerar link</button><button class="ghost" id="aMail">'+icon('send')+'Enviar por e-mail</button></div><div id="aOut"></div></div>';
+ document.body.append(bg);
+ bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('[data-close]'))bg.remove()});
+ const call=async channel=>{const out=bg.querySelector('#aOut');out.innerHTML='<p class="muted small">Gerando…</p>';bg.querySelectorAll('#aLink,#aMail').forEach(b=>b.disabled=true);
+  const {data,error}=await sb.functions.invoke('lunex-admin-auth',{body:{email,name,channel}});bg.querySelectorAll('#aLink,#aMail').forEach(b=>b.disabled=false);
+  let msg=data?.error;if(error&&!msg){try{msg=(await error.context.json()).error}catch{msg=error.message}}
+  if(msg){out.innerHTML='<p class="msg err">'+esc(/rate|limit/i.test(msg)?'Limite de e-mails atingido. Aguarde e tente de novo ou use "Gerar link".':msg)+'</p>';return}
+  const what=data.kind==='invite'?'primeiro acesso':'nova senha';
+  if(channel==='email'){out.innerHTML='<p class="msg ok">E-mail de '+what+' enviado para '+esc(email)+'. Peça para olhar também o spam.</p>';return}
+  const text='Olá'+(name?', '+name.split(' ')[0]:'')+'! Este é o seu link de '+what+' na LUNEX. Abra, crie sua senha e entre com o e-mail '+email+': '+data.link;
+  out.innerHTML='<p class="muted small">Link de '+what+' pronto. Vale uma única vez e por tempo limitado (padrão do sistema: 1 hora).</p><div class="inline"><input readonly value="'+esc(data.link)+'" aria-label="Link de acesso"><button id="aCopy">'+icon('copy')+'Copiar</button></div><div class="dlg-actions"><a class="wa" href="https://wa.me/?text='+encodeURIComponent(text)+'" target="_blank" rel="noopener">'+icon('chat')+'Enviar no WhatsApp</a></div>';
+  out.querySelector('input').onfocus=e=>e.target.select();out.querySelector('#aCopy').onclick=async()=>toast(await copyText(data.link)?'Link copiado.':'Selecione e copie o link.');
+  loadAdmin().then(()=>{if(view==='clients')render()}).catch(()=>{})};
+ bg.querySelector('#aLink').onclick=()=>call('link');bg.querySelector('#aMail').onclick=()=>call('email');
 }
 
 // ---------- sistemas ----------
@@ -449,7 +484,7 @@ function openTicket(id){
 }
 
 // ---------- relatórios ----------
-const EVENT={central_login:'Entrou na Central',central_visit:'Abriu a Central',open_app:'Abriu aplicativo',install_app:'Baixou app',install_link:'Gerou link para baixar',app_login:'Entrou no aplicativo',app_visit:'Usou o aplicativo'};
+const EVENT={central_login:'Entrou na Central',central_visit:'Abriu a Central',open_app:'Abriu aplicativo',install_app:'Baixou app',install_link:'Gerou link para baixar',app_login:'Entrou no aplicativo',app_visit:'Usou o aplicativo',password_set:'Criou ou trocou a senha'};
 const APPN=s=>s==='central'||!s?'Central LUNEX':(admin?.products.find(p=>p.slug===s)?.name||s);
 function device(ua){ua=ua||'';return /iphone|ipad/i.test(ua)?'iPhone/iPad':/android/i.test(ua)?'Android':/windows/i.test(ua)?'Windows':/mac os/i.test(ua)?'Mac':/linux/i.test(ua)?'Linux':'—'}
 function renderReports(){
@@ -502,6 +537,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-csv]');if(
 
 // ---------- início ----------
 paintTheme();
-sb.auth.getSession().then(({data})=>{if(data.session)start(data.session.user).catch(e=>showAuth(e.message));else showAuth('')});
-sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')showAuth('')});
+const ACESSO=new URLSearchParams(location.search).get('acesso');
+(async()=>{
+ if(ACESSO==='invite'||ACESSO==='recovery'){
+  const t=new URLSearchParams(location.hash.slice(1)).get('t');
+  if(t){await sb.auth.signOut({scope:'local'}).catch(()=>{});const {data,error}=await sb.auth.verifyOtp({token_hash:t,type:ACESSO});history.replaceState(null,'',CENTRAL_URL+'?acesso='+ACESSO);
+   if(error){history.replaceState(null,'',CENTRAL_URL);return showAuth('Este link já foi usado ou venceu. Peça um novo link ao responsável pela LUNEX ou use "Esqueci minha senha".')}
+   return showPw(data.user,ACESSO)}
+  const {data}=await sb.auth.getSession();if(data.session)return showPw(data.session.user,ACESSO);
+  history.replaceState(null,'',CENTRAL_URL);return showAuth('Este link já foi usado ou venceu. Use "Esqueci minha senha" para receber outro.')}
+ const {data}=await sb.auth.getSession();if(data.session)start(data.session.user).catch(e=>showAuth(e.message));else showAuth('')})();
+sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT'&&$('pwBox').hidden)showAuth('');if(ev==='PASSWORD_RECOVERY'&&ses)showPw(ses.user,'recovery')});
 let rzT,rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<40)return;rzW=innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>{if(view==='dashboard'&&!$('appView').hidden)render()},250)});

@@ -8,7 +8,8 @@ let entitlements=[{id:'e1',customer_id:'c1',product_id:'p1',module_id:null,sourc
 const db={products,modules,customers:[{id:'c1',email:'anelisa@exemplo.com',full_name:'Anelisa (cliente de teste)',status:'active',created_at:'2026-12-10'}],members:[{customer_id:'c1',user_id:'u2',email:'anelisa@exemplo.com',role:'owner',last_sign_in_at:'2026-12-10'}],entitlements,notes:[]};
 const apps=()=>products.map(p=>({slug:p.slug,name:p.name,description:p.description,icon:p.icon,color:p.color,position:p.position,release_status:p.release_status,url:p.url,unlocked:isAdmin||entitlements.some(e=>e.product_id===p.id&&e.status==='active'),source:isAdmin?null:(entitlements.find(e=>e.product_id===p.id&&e.status==='active')||{}).source,ends_at:null,modules:modules.filter(m=>m.product_id===p.id).map(m=>({slug:m.slug,name:m.name,unlocked:isAdmin}))}));
 const ok=d=>Promise.resolve({data:d,error:null});
-export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:'u1',email:isAdmin?'neemias@exemplo.com':'anelisa@exemplo.com',user_metadata:{full_name:isAdmin?'Neemias Henrique':'Anelisa'}}}}}),onAuthStateChange(){},signOut:async()=>({})},
+export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:'u1',email:isAdmin?'neemias@exemplo.com':'anelisa@exemplo.com',user_metadata:{full_name:isAdmin?'Neemias Henrique':'Anelisa'}}}}}),onAuthStateChange(){},signOut:async()=>({}),resetPasswordForEmail:async()=>({error:null}),verifyOtp:async()=>({data:{user:{email:'novo@exemplo.com'}},error:null}),updateUser:async()=>({data:{user:{id:'u1',email:'novo@exemplo.com',user_metadata:{}}},error:null})},
+ functions:{invoke:async(n,o)=>{window.calls.push('fn:'+n+':'+o.body.channel);return o.body.channel==='email'?{data:{kind:'recovery',sent:true},error:null}:{data:{kind:'invite',link:'https://x/central-lunex/?acesso=invite#t=abc'},error:null}}},
  rpc(fn,a){window.calls.push(fn+':'+(a&&a.action||''));if(fn==='lunex_my_access')return ok({is_admin:isAdmin,customers:[],apps:apps()});
   if(fn==='lunex_log_access')return ok(null);
   if(fn==='lunex_manage')return ok({products,plans:[{id:'pl1',code:'combo-mensal',name:'Combo mensal',amount_cents:1490,currency:'BRL',interval_months:1,active:true}],customers:db.customers,subscriptions:[{id:'s1',customer_id:'c1',plan_id:'pl1',status:'active',current_period_end:'2027-01-10'}],releases:[{id:'r1',product_id:'p1',version:'19.2.0',title:'Nova abertura LUNEX',description:'',status:'draft',created_at:'2026-12-10'}],payments:[{id:'pay1',subscription_id:'s1',provider:'manual',amount_cents:1490,status:'pending',due_date:'2026-12-01',created_at:'2026-11-01'},{id:'pay2',subscription_id:'s1',provider:'manual',amount_cents:1490,status:'paid',due_date:'2026-11-01',paid_at:'2026-11-02',created_at:'2026-10-01'}],price_history:[]});
@@ -52,6 +53,11 @@ export function createClient(){return {auth:{getSession:async()=>({data:{session
  await p.locator('.sheet label.mod:has([data-mod="m1"])').click();await p.waitForTimeout(300);
  assert.ok(await p.locator('.sheet [data-mod="m1"]').isChecked(),'liberou módulo recrutamento');
  await p.screenshot({path:out+'/central-admin-cliente.png'});
+ // primeiro acesso / redefinir senha
+ await p.locator('.sheet [data-access="anelisa@exemplo.com"]').first().click();await p.locator('#aLink').click();await p.locator('#aOut input').waitFor();
+ assert.ok((await p.locator('#aOut input').inputValue()).includes('acesso=invite'),'gerou link de primeiro acesso');
+ assert.ok(await p.locator('#aOut a.wa').count(),'botão WhatsApp');await p.screenshot({path:out+'/central-acesso-link.png'});
+ await p.locator('#aMail').click();await p.locator('#aOut .msg.ok').waitFor();await p.locator('.dlg-bg [data-close]').click();
  await p.locator('.sheet [data-close]').click();
  await p.click('#sideNav [data-view="systems"]');await p.locator('[data-system="p3"]').waitFor();await p.screenshot({path:out+'/central-admin-sistemas.png'});
  await p.click('#sideNav [data-view="finance:receivables"]');await p.locator('[data-pay="pay1"]').waitFor();await p.screenshot({path:out+'/central-financeiro.png'});
@@ -71,5 +77,13 @@ export function createClient(){return {auth:{getSession:async()=>({data:{session
  await p.click('[data-drawer-open]');await p.waitForTimeout(300);await p.screenshot({path:out+'/ds-drawer-mobile.png'});await p.click('.side [data-view="finance:receivables"]');await p.locator('[data-pay="pay1"]').first().waitFor();await p.waitForTimeout(400);assert.ok(!(await p.locator('#appView.drawer-open').count()),'gaveta fecha ao navegar');
  await p.screenshot({path:out+'/ds-financeiro-mobile.png',fullPage:true});
  await p.click('#bottomNav [data-view="dashboard"]');await p.locator('#dashNew').click();await p.locator('.sheet').waitFor();await p.waitForTimeout(350);await p.screenshot({path:out+'/ds-sheet-mobile.png'});
- assert.deepEqual(errors,[]);await b.close();server.close();console.log('central.browser: ok');
+ assert.deepEqual(errors,[]);
+ // link de primeiro acesso: tela para criar a senha
+ {const c=await b.newContext({viewport:{width:390,height:844}});const q=await c.newPage();await q.route(/esm\.sh/,r=>r.fulfill({contentType:'application/javascript',body:mod('admin')}));
+  await q.goto('http://127.0.0.1:8791/?acesso=invite#t=abc');await q.waitForFunction(()=>!document.getElementById('lunex-intro'),null,{timeout:8000});
+  assert.ok(await q.locator('#pwBox').isVisible(),'tela criar senha');assert.equal(await q.locator('#pwEmail').inputValue(),'novo@exemplo.com');
+  await q.fill('#pwNew','senhaTeste1');await q.fill('#pwNew2','senhaTeste2');await q.click('#pwBtn');assert.ok((await q.locator('#authMsg').textContent()).includes('não são iguais'));
+  await q.screenshot({path:out+'/central-criar-senha.png'});
+  await q.fill('#pwNew2','senhaTeste1');await q.click('#pwBtn');await q.locator('#appView').waitFor();assert.ok(!q.url().includes('acesso='),'limpou o link');}
+ await b.close();server.close();console.log('central.browser: ok');
 })().catch(e=>{console.error(e);process.exit(1)});

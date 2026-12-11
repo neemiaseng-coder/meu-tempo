@@ -143,7 +143,7 @@ export function AgendaCalendar({ date, tasks, meetings, onMeeting, onEdit, holid
 }
 
 export default function AnelisaWorkspace({ tasks, date, isDone, toggle, onSaveActivity,
-  meetings, renderMeetings, signOut, userId, email, holidaysForMonth, events, occursOn, onReminder, reminderDialog, contacts, onSaveContact, onDeleteActivity, weekStart, occurrences, accountPhoto, onSavePhoto, workCalendar, routineRule = routineOccurs, workSchedule, onSaveWorkSchedule, onTimeOff, timeOffDialog, theme = 'facebook', onSelectTheme }) {
+  meetings, renderMeetings, signOut, userId, email, holidaysForMonth, events, occursOn, onReminder, reminderDialog, contacts, onSaveContact, onDeleteActivity, weekStart, occurrences, accountPhoto, onSavePhoto, workCalendar, routineRule = routineOccurs, workSchedule, onSaveWorkSchedule, onTimeOff, timeOffDialog, theme = 'lunex', onSelectTheme }) {
   const { Brand, Task, Routine, Meeting, Alert, Birthday, Date: CalendarIcon } = appearance[theme];
   const [mobileTools, setMobileTools] = useState(false);
 

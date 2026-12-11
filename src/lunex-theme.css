@@ -1,0 +1,25 @@
+/* Tema LUNEX (identidade visual da nova logo). Somente apresentação. */
+html .app[data-ui-theme="lunex"]{
+  --ui-page:#f3f5fb; --ui-surface:#fff; --ui-ink:#1e2a3b; --ui-muted:#56637b; --ui-line:#dfe4f0;
+  --ui-accent:#4f5fe0; --ui-on-accent:#fff; --ui-soft:#eef0fe; --ui-alt:#f3ecfe; --ui-alt-ink:#7442d8; --ui-third:#e5f5fd; --ui-third-ink:#0b74a8;
+  --ui-shadow:0 1px 2px #1e2a3b0d,0 6px 18px #4f5fe00f;
+  --nav-bg:linear-gradient(135deg,#0b1024 0%,#151b3d 100%); --nav-ink:#c3cbe6; --nav-strong:#fff; --nav-mark:#43bcf3;
+  --nav-hover:#ffffff12; --nav-line:#ffffff17; --nav-on:linear-gradient(90deg,#9463f659,#43bcf326);
+  --hero:linear-gradient(120deg,#7d5cf0 0%,#5b7ef0 50%,#36b2ee 100%); --hero-mark:#fff; --on-mark:#4f5fe0;
+}
+html body .app[data-ui-theme="lunex"] .primary,
+html body .app[data-ui-theme="lunex"] :is(.aw-primary,.aw-fab){ background:linear-gradient(100deg,#8b5cf6,#6c83eb 55%,#43bcf3)!important; color:#fff!important; border-color:transparent!important; }
+html .app[data-ui-theme="lunex"] :is(.avatar-button,.aw-header .aw-avatar){ background:linear-gradient(135deg,#9463f6,#43bcf3); color:#fff; }
+html .app[data-ui-theme="lunex"] .aw-logo{ background:transparent; box-shadow:none; }
+.lx-brand-mark{ display:inline-block; flex:none; object-fit:contain; vertical-align:middle; }
+html .app[data-ui-theme] :is(.home-button,.aw-brand,.theme-swatch) .lx-brand-mark{ width:22px; height:22px; }
+[data-theme-option=lunex] .theme-swatch .lx-brand-mark{ width:20px; height:20px; }
+
+/* Tela de login com a identidade LUNEX */
+html body .login{ background:radial-gradient(60% 45% at 10% 0%,#9463f640,transparent 70%),radial-gradient(60% 45% at 100% 100%,#43bcf333,transparent 70%),#070b18 fixed; }
+html body .login .login-hero img.lx-login-mark{ border:0; border-radius:0; box-shadow:none; filter:drop-shadow(0 10px 26px #6c83eb66); margin-bottom:2px; }
+html body .login .login-hero .lx-login-brand{ font-size:12px; font-weight:700; letter-spacing:.32em; color:#9fb4ff; margin-right:-.32em; }
+html body .login .login-card{ border-top:4px solid transparent; border-image:linear-gradient(90deg,#9463f6,#6c83eb,#43bcf3) 1; }
+@media (max-width:719px){ html body .login .login-card{ border-image:none; border-top:0; } }
+html body .login .login-card .primary.full{ background:linear-gradient(100deg,#8b5cf6,#6c83eb 55%,#43bcf3)!important; color:#fff!important; border:0!important; }
+html body .login .login-card input:focus{ border-color:#6c83eb; outline-color:#6c83eb33; }

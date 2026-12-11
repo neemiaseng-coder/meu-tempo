@@ -2,7 +2,7 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.8';
 const sb=createClient('https://yzlvpbaobgermogwuypx.supabase.co','sb_publishable_g9qdkBJEazsQDLGJ_SZQ1g_s14H6yNI',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ICON={grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+const ICON={link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 11.5a3 3 0 1 0 0-6M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>',
  layers:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>',
  wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18M7 6V4h10v2"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -95,9 +95,29 @@ function renderApps(){
  $('main').innerHTML='<div class="top"><div><h1>Olá'+(first?', <span class="grad-text">'+esc(first)+'</span>':'')+'</h1><p class="muted">'+(mine.length?'Seus aplicativos LUNEX em um só lugar.':'Nenhum aplicativo liberado ainda. Assim que a contratação for confirmada, ele aparece aqui.')+'</p></div></div>'+
  '<div class="apps">'+apps.map(a=>{const live=a.unlocked&&a.url;return '<article class="app-card'+(live?'':' locked')+'" style="--c:'+esc(a.color||'#4385f6')+'"><div class="app-head"><span class="app-icon">'+icon(a.icon)+'</span><div><h3>'+esc(a.name)+'</h3><div class="chips" style="margin-top:6px">'+appChip(a)+'</div></div></div><p>'+esc(a.description||'')+'</p>'+
   (a.modules?.length?'<div class="chips">'+a.modules.map(m=>'<span class="chip'+(m.unlocked?' ok':'')+'">'+esc(m.name)+'</span>').join('')+'</div>':'')+
-  '<a class="open" '+(live?'href="'+esc(a.url)+'" target="_blank" rel="noopener" data-open-app="'+esc(a.slug)+'"':'aria-disabled="true"')+'>'+(live?icon('open')+'Abrir aplicativo':(a.unlocked?'Em desenvolvimento':icon('lock')+'Indisponível'))+'</a></article>'}).join('')+'</div>';
+  '<a class="open" '+(live?'href="'+esc(a.url)+'" target="_blank" rel="noopener" data-open-app="'+esc(a.slug)+'"':'aria-disabled="true"')+'>'+(live?icon('open')+'Abrir aplicativo':(a.unlocked?'Em desenvolvimento':icon('lock')+'Indisponível'))+'</a>'+
+  (live?'<div class="app-install"><a href="'+esc(installUrl(a.url))+'" target="_blank" rel="noopener" data-install="'+esc(a.slug)+'">'+icon('download')+'Baixar app</a><button type="button" data-install-link="'+esc(a.slug)+'">'+icon('link')+'Enviar link</button></div>':'')+'</article>'}).join('')+'</div>';
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-open-app]');if(a)log('open_app',a.dataset.openApp)});
+// ---------- baixar / instalar app ----------
+function installUrl(u){try{const x=new URL(u,location.href);x.searchParams.set('instalar','1');return x.href}catch{return u}}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{const i=document.createElement('textarea');i.value=t;i.style.cssText='position:fixed;opacity:0';document.body.append(i);i.select();let ok=false;try{ok=document.execCommand('copy')}catch{}i.remove();return ok}}
+function openInstallLink(slug){
+ const a=(access.apps||[]).find(x=>x.slug===slug);if(!a?.url)return;
+ const link=installUrl(a.url),msg='Baixe o app '+a.name+': '+link;
+ const bg=document.createElement('div');bg.className='dlg-bg';
+ bg.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-label="Link para baixar"><div class="dlg-head"><span class="app-icon" style="--c:'+esc(a.color||'#4385f6')+'">'+icon(a.icon)+'</span><div><small class="muted">Link para baixar</small><h3>'+esc(a.name)+'</h3></div><button class="ghost icon-only" data-close aria-label="Fechar">'+icon('x')+'</button></div>'+
+  '<p class="muted small">Envie este link. Ao abrir no celular ou no computador, a pessoa vê como instalar o app. Para usar, ela precisa de login com acesso liberado na Central.</p>'+
+  '<div class="inline"><input readonly value="'+esc(link)+'" aria-label="Link de instalação"><button id="dCopy">'+icon('copy')+'Copiar</button></div>'+
+  '<div class="dlg-actions"><a class="wa" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">'+icon('chat')+'Enviar no WhatsApp</a>'+(navigator.share?'<button class="ghost" id="dShare">'+icon('share')+'Compartilhar</button>':'')+'</div></div>';
+ document.body.append(bg);
+ bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('[data-close]'))bg.remove()});
+ bg.querySelector('input').onfocus=e=>e.target.select();
+ bg.querySelector('#dCopy').onclick=async()=>toast(await copyText(link)?'Link copiado.':'Não foi possível copiar. Selecione e copie o link.');
+ const sh=bg.querySelector('#dShare');if(sh)sh.onclick=()=>navigator.share({title:a.name,text:'Baixe o app '+a.name,url:link}).catch(()=>{});
+ log('install_link',slug);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-install-link]');if(b){e.preventDefault();openInstallLink(b.dataset.installLink)}const i=e.target.closest('[data-install]');if(i)log('install_app',i.dataset.install)});
 
 // ---------- clientes ----------
 const ents=cid=>admin.entitlements.filter(e=>e.customer_id===cid);
@@ -248,7 +268,7 @@ function openTicket(id){
 }
 
 // ---------- relatórios ----------
-const EVENT={central_login:'Entrou na Central',central_visit:'Abriu a Central',open_app:'Abriu aplicativo',app_login:'Entrou no aplicativo',app_visit:'Usou o aplicativo'};
+const EVENT={central_login:'Entrou na Central',central_visit:'Abriu a Central',open_app:'Abriu aplicativo',install_app:'Baixou app',install_link:'Gerou link para baixar',app_login:'Entrou no aplicativo',app_visit:'Usou o aplicativo'};
 const APPN=s=>s==='central'||!s?'Central LUNEX':(admin?.products.find(p=>p.slug===s)?.name||s);
 function device(ua){ua=ua||'';return /iphone|ipad/i.test(ua)?'iPhone/iPad':/android/i.test(ua)?'Android':/windows/i.test(ua)?'Windows':/mac os/i.test(ua)?'Mac':/linux/i.test(ua)?'Linux':'—'}
 function renderReports(){

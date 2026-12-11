@@ -187,3 +187,18 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .auth-logo .sub{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);font-weight:600;padding-left:.32em}
 .auth h1{text-align:center}.auth h1+p{text-align:center}
 .mobile-head .brand-logo .mark{width:34px}.mobile-head .brand-logo .word{height:14px}
+
+/* Baixar / instalar app */
+.app-install{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;margin-top:-4px}
+.app-install :is(a,button){display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;font-family:inherit;text-decoration:none;cursor:pointer;box-shadow:none;margin:0;width:auto}
+.app-install :is(a,button):hover{border-color:var(--line2);background:var(--grad-soft)}
+.app-install .i{width:16px;height:16px}
+.dlg-bg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:#02061399;backdrop-filter:blur(3px);animation:fade .18s}
+.dlg{width:min(480px,100%);background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:var(--shadow)}
+.dlg-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}.dlg-head>div{flex:1;min-width:0}.dlg-head h3{margin:2px 0 0;font-size:17px}
+.dlg .inline input{min-width:0;font-size:13px}
+.dlg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dlg-actions .wa{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:12px;background:#1faa59;color:#fff;font-weight:800;text-decoration:none}
+.dlg-actions .i,.dlg .inline .i{width:16px;height:16px}
+@keyframes fade{from{opacity:0}}
+.dlg .inline button{display:inline-flex;align-items:center;gap:6px}

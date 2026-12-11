@@ -1,15 +1,24 @@
 import React, { useEffect, useId, useState } from 'react';
 import { Bell, BellRing, Cake, Calendar, CalendarCheck, CalendarDays, Camera, CirclePlus, ClipboardList, Grid2X2, House, ListTodo, MessageCircle, Music2, Repeat2, SquarePen, Video, VideoIcon } from 'lucide-react';
 
+export function LunexMark({ size = 24, ...rest }) {
+  return <img className="lx-brand-mark" src={import.meta.env.BASE_URL + 'brand/lunex-mark-128.png'} width={size} height={size} alt="" draggable="false" {...rest}/>;
+}
 export const appearances = {
+  lunex: { label: 'LUNEX', Brand: LunexMark, Task: ClipboardList, Routine: CalendarCheck, Meeting: CalendarDays, Alert: Bell, Birthday: Cake, Date: CalendarDays },
   facebook: { label: 'Facebook', Brand: House, Task: ClipboardList, Routine: CalendarCheck, Meeting: CalendarDays, Alert: Bell, Birthday: Cake, Date: CalendarDays },
   instagram: { label: 'Instagram', Brand: Camera, Task: SquarePen, Routine: Repeat2, Meeting: MessageCircle, Alert: BellRing, Birthday: Cake, Date: Calendar },
   tiktok: { label: 'TikTok', Brand: Music2, Task: CirclePlus, Routine: Repeat2, Meeting: Video, Alert: BellRing, Birthday: Cake, Date: CalendarCheck },
   google: { label: 'Google', Brand: Grid2X2, Task: ListTodo, Routine: Calendar, Meeting: VideoIcon, Alert: Bell, Birthday: Cake, Date: Calendar },
 };
+// Nova identidade LUNEX: aplicada uma vez como padrão; depois vale a escolha do usuário.
 const readTheme = id => {
-  try { const saved = localStorage.getItem('meu-tempo-theme-' + id); return Object.hasOwn(appearances, saved) ? saved : 'facebook'; }
-  catch { return 'facebook'; }
+  try {
+    const flag = 'meu-tempo-lunex-v1-' + id;
+    if (id && !localStorage.getItem(flag)) { localStorage.setItem(flag, '1'); localStorage.setItem('meu-tempo-theme-' + id, 'lunex'); return 'lunex'; }
+    const saved = localStorage.getItem('meu-tempo-theme-' + id); return Object.hasOwn(appearances, saved) ? saved : 'lunex';
+  }
+  catch { return 'lunex'; }
 };
 export function useAppearance(userId) {
   const [theme, setTheme] = useState(() => readTheme(userId));

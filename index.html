@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<meta name="theme-color" content="#1b3fae"/>
+<meta name="theme-color" content="#0b1024"/>
 <title>Meu Tempo</title>
 <link rel="manifest" href="/meu-tempo/manifest.webmanifest"/>
-<link rel="icon" type="image/png" sizes="192x192" href="/meu-tempo/icons/app2-192.png"/>
-<link rel="apple-touch-icon" href="/meu-tempo/icons/app2-apple-180.png"/>
+<meta name="application-name" content="Meu Tempo"/>
+<script src="/meu-tempo/lunex-install.js?v=1" defer></script>
+<link rel="icon" type="image/png" sizes="192x192" href="/meu-tempo/icons/lx-192.png"/>
+<link rel="apple-touch-icon" href="/meu-tempo/icons/lx-apple-180.png"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="Meu Tempo"/>
 <style>
@@ -38,6 +40,7 @@
 </head>
 <body>
 <div id="lunex-intro" aria-label="Abertura LUNEX" role="status"><i class="lx-orb a"></i><i class="lx-orb b"></i><i class="lx-grid"></i><div class="lx-stage"><img class="lx-mark" src="/meu-tempo/brand/lunex-mark-256.png" alt=""><div class="lx-word"><img class="lx-l" src="/meu-tempo/brand/word-L-dark.png" alt="L"><span class="lx-mid"><img src="/meu-tempo/brand/word-UNE-dark.png" alt="UNE"></span><img class="lx-x" src="/meu-tempo/brand/word-X-dark.png" alt="X"></div><div class="lx-tag">Sistemas · Tecnologia · Gestão</div></div></div>
+<div id="root"></div>
 <script>
 (function(){
  var intro=document.getElementById('lunex-intro');

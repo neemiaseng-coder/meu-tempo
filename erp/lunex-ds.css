@@ -114,7 +114,7 @@ dialog::backdrop { background: rgba(15,17,21,.35); backdrop-filter: blur(2px); }
 table th { font-size: 12px !important; letter-spacing: .05em !important; color: var(--x-faint) !important; }
 
 /* ---------- login ---------- */
-body.lx-locked > :not(#lx-auth):not(#lunex-intro):not(script):not(style) { visibility: hidden; }
+body.lx-locked > :not(#lx-auth):not(#lunex-intro):not(#lxi):not(script):not(style) { visibility: hidden; }
 .lx-auth[hidden] { display: none !important; }
 .lx-auth { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px 16px; background: var(--x-bg); }
 .lx-auth-card { width: min(400px, 100%); background: var(--x-surface); border: 1px solid var(--x-line); border-radius: 28px; box-shadow: var(--x-pop); padding: 36px 32px; }
@@ -203,3 +203,6 @@ html body .lx-me .lx-av.can-edit { cursor: pointer; position: relative; }
 html body .lx-me .lx-av.can-edit:hover { box-shadow: 0 0 0 3px var(--x-accent-soft, #EEF2FF), 0 0 0 4px var(--m, #5548E5); }
 .lx-mini-toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; padding: 12px 18px; border-radius: 9999px; background: #0F1115; color: #fff; font: 600 13px/1.3 'Plus Jakarta Sans', system-ui, sans-serif; box-shadow: 0 12px 32px rgba(15,17,21,.24); }
 .lx-mini-toast.bad { background: #DC2626; }
+/* janela de instalação e login sem caixa alta herdada dos estilos antigos */
+#lxi, #lxi *, .lx-auth, .lx-auth * { text-transform: none !important; }
+#lxi small { text-transform: uppercase !important; }

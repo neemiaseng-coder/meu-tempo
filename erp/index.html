@@ -14,8 +14,9 @@
 window.__lxReady=new Promise(function(r){window.__lxResolve=r});
 window.claude={use:function(n){return window.__lxReady.then(function(api){return api.use(n)})}};</script>
 <script src="./lunex-install.js?v=1" defer></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(){})});</script>
 <link rel="stylesheet" href="./topbar.css?v=1"><link rel="stylesheet" href="./app.css?v=1"><link rel="stylesheet" href="./lx.css?v=1"><link rel="stylesheet" href="./gg.css?v=1"><link rel="stylesheet" href="./tema.css?v=1">
-<link rel="stylesheet" href="./lunex-ds.css?v=2">
+<link rel="stylesheet" href="./lunex-ds.css?v=4">
 <style id="lunex-intro-styles">#lunex-intro{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:hidden;background:#070b18;transition:opacity .45s ease;pointer-events:all;--h:clamp(30px,6.4vw,58px)}
 #lunex-intro.lunex-done{opacity:0;pointer-events:none}
 #lunex-intro .lx-orb{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(70px);opacity:0;animation:lxOrb 3.5s ease-out both}

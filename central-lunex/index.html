@@ -3,19 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#060b16">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" type="image/png" href="./brand/favicon-64.png">
+<link rel="apple-touch-icon" href="./brand/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="LUNEX">
 <title>Central LUNEX</title>
 <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){var t;try{t=localStorage.getItem('lunex-theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t})()</script>
-<link rel="stylesheet" href="./styles.css?v=3">
+<link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
-<div id="lunex-intro" aria-label="Abertura LUNEX" role="status"><i class="lx-orb a"></i><i class="lx-orb b"></i><i class="lx-grid"></i><div class="lx-stage"><div class="lx-word"><span>L</span><span class="lx-mid">UNE</span><span>X</span></div><div class="lx-tag">Sistemas · Tecnologia · Gestão</div></div></div>
+<div id="lunex-intro" aria-label="Abertura LUNEX" role="status"><i class="lx-orb a"></i><i class="lx-orb b"></i><i class="lx-grid"></i><div class="lx-stage"><img class="lx-mark" src="./brand/lunex-mark-256.png" alt=""><div class="lx-word"><img class="lx-l" src="./brand/word-L-dark.png" alt="L"><span class="lx-mid"><img src="./brand/word-UNE-dark.png" alt="UNE"></span><img class="lx-x" src="./brand/word-X-dark.png" alt="X"></div><div class="lx-tag">Sistemas · Tecnologia · Gestão</div></div></div>
 <script>(function(){var i=document.getElementById('lunex-intro');setTimeout(function(){i.classList.add('lunex-done');setTimeout(function(){i.remove()},460)},3500)})()</script>
 
 <section id="authView" class="auth" hidden>
  <div class="auth-card"><button type="button" class="theme-btn" data-theme-toggle aria-label="Alternar tema claro/escuro"></button>
-  <div class="brand"><div class="brand-mark">LX</div><div><div class="brand-name">LUNEX</div><div class="brand-sub">Central de Aplicativos</div></div></div>
+  <div class="auth-logo"><img class="mark" src="./brand/lunex-mark-256.png" alt=""><img class="word only-light" src="./brand/lunex-word-light.png" alt="LUNEX"><img class="word only-dark" src="./brand/lunex-word-dark.png" alt="LUNEX"><span class="sub">Central de Aplicativos</span></div>
   <div id="loginBox">
    <h1>Entrar</h1><p class="muted small">Acesse todos os seus aplicativos LUNEX com um único login.</p>
    <form id="loginForm"><label>E-mail<input id="email" type="email" required autocomplete="username"></label><label>Senha<input id="password" type="password" required autocomplete="current-password"></label><button id="loginBtn">Entrar</button></form>
@@ -32,7 +36,7 @@
 
 <div id="appView" class="app" hidden>
  <aside class="side">
-  <div class="brand"><div class="brand-mark">LX</div><div><div class="brand-name">LUNEX</div><div class="brand-sub">Central de Aplicativos</div></div></div>
+  <div class="brand brand-logo"><img class="mark" src="./brand/lunex-mark-128.png" alt=""><div><img class="word only-light" src="./brand/lunex-word-light.png" alt="LUNEX"><img class="word only-dark" src="./brand/lunex-word-dark.png" alt="LUNEX"><span class="sub">Central de Aplicativos</span></div></div>
   <nav id="sideNav"></nav>
   <div class="spacer"></div>
   <div class="me"><span class="avatar" id="meAvatar">?</span><span class="who"><b id="meName"></b><small id="meRole"></small></span><button class="ghost" data-theme-toggle aria-label="Alternar tema claro/escuro"></button><button class="ghost" data-logout aria-label="Sair" title="Sair"></button></div>
@@ -40,6 +44,6 @@
  <main class="main" id="main"></main>
  <nav class="bottom" id="bottomNav"></nav>
 </div>
-<script type="module" src="./app.js?v=3"></script>
+<script type="module" src="./app.js?v=4"></script>
 </body>
 </html>

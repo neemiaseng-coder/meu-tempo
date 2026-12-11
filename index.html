@@ -13,31 +13,31 @@
 <style>
 @font-face{font-family:"Figtree";src:url("/meu-tempo/fonts/figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}
 @font-face{font-family:"Plus Jakarta Sans";src:url("/meu-tempo/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");font-weight:200 800;font-display:swap}
-#lunex-intro{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:hidden;background:#050a16;color:#eef6ff;font-family:"Plus Jakarta Sans","Figtree",Inter,system-ui,sans-serif;transition:opacity .45s ease;pointer-events:all}
+#lunex-intro{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:hidden;background:#070b18;transition:opacity .45s ease;pointer-events:all;--h:clamp(30px,6.4vw,58px)}
 #lunex-intro.lunex-done{opacity:0;pointer-events:none}
 #lunex-intro .lx-orb{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(70px);opacity:0;animation:lxOrb 3.5s ease-out both}
-#lunex-intro .lx-orb.a{left:-18vmax;top:-22vmax;background:radial-gradient(circle,#2563eb 0%,transparent 65%)}
-#lunex-intro .lx-orb.b{right:-20vmax;bottom:-24vmax;background:radial-gradient(circle,#06b6d4 0%,transparent 65%);animation-delay:.15s}
-#lunex-intro .lx-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:44px 44px;mask:radial-gradient(circle at 50% 50%,#000 0%,transparent 62%);-webkit-mask:radial-gradient(circle at 50% 50%,#000 0%,transparent 62%);opacity:0;animation:lxFade 3.5s ease both}
-#lunex-intro .lx-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px}
-#lunex-intro .lx-word{position:relative;display:flex;align-items:center;font-weight:800;font-size:clamp(64px,17vw,168px);line-height:1;letter-spacing:-.06em;animation:lxPop 3.5s cubic-bezier(.2,.8,.2,1) both}
-#lunex-intro .lx-word span{display:inline-block;background:linear-gradient(120deg,#60a5fa 0%,#3b82f6 30%,#22d3ee 70%,#a5f3fc 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:lxShine 3.5s ease-in-out both}
-#lunex-intro .lx-word .lx-mid{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;animation:lxMid 3.5s cubic-bezier(.65,0,.25,1) both,lxShine 3.5s ease-in-out both}
-#lunex-intro .lx-word::after{content:"";position:absolute;left:4%;right:4%;bottom:-14px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#3b82f6,#22d3ee,transparent);transform:scaleX(0);animation:lxLine 3.5s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 0 22px #22d3ee99}
-#lunex-intro .lx-tag{font-size:clamp(10px,1.6vw,13px);font-weight:600;letter-spacing:.42em;text-transform:uppercase;color:#9cc7ff;opacity:0;transform:translateY(8px);animation:lxTag 3.5s ease both;padding-left:.42em}
-@keyframes lxOrb{0%{opacity:0;transform:scale(.8)}30%{opacity:.55}100%{opacity:.45;transform:scale(1.08)}}
+#lunex-intro .lx-orb.a{left:-20vmax;top:-24vmax;background:radial-gradient(circle,#9463f6 0%,transparent 64%)}
+#lunex-intro .lx-orb.b{right:-22vmax;bottom:-26vmax;background:radial-gradient(circle,#43bcf3 0%,transparent 64%);animation-delay:.15s}
+#lunex-intro .lx-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:44px 44px;-webkit-mask:radial-gradient(circle at 50% 50%,#000 0%,transparent 62%);mask:radial-gradient(circle at 50% 50%,#000 0%,transparent 62%);opacity:0;animation:lxFade 3.5s ease both}
+#lunex-intro .lx-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--h)*.5)}
+#lunex-intro .lx-mark{width:calc(var(--h)*3.1);height:auto;filter:drop-shadow(0 12px 34px #6c83eb66);animation:lxMark 3.5s cubic-bezier(.2,.8,.2,1) both}
+#lunex-intro .lx-word{display:flex;align-items:center;height:var(--h)}
+#lunex-intro .lx-word img{height:var(--h);width:auto;display:block}
+#lunex-intro .lx-l,#lunex-intro .lx-x{animation:lxIn 3.5s ease both}
+#lunex-intro .lx-mid{display:block;overflow:hidden;max-width:0;opacity:0;padding:0 calc(var(--h)*.17);box-sizing:content-box;animation:lxMid 3.5s cubic-bezier(.65,0,.25,1) both}
+#lunex-intro .lx-mid img{margin:0 calc(var(--h)*.17)}
+#lunex-intro .lx-tag{font:600 clamp(10px,1.5vw,13px)/1.4 Inter,system-ui,sans-serif;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:#a9b8d8;opacity:0;transform:translateY(8px);animation:lxTag 3.5s ease both}
+@keyframes lxOrb{0%{opacity:0;transform:scale(.8)}30%{opacity:.5}100%{opacity:.42;transform:scale(1.08)}}
 @keyframes lxFade{0%,10%{opacity:0}40%,100%{opacity:1}}
-@keyframes lxPop{0%{opacity:0;transform:scale(.86);filter:blur(8px)}18%{opacity:1;transform:scale(1);filter:blur(0)}88%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1.02)}}
-@keyframes lxMid{0%,26%{max-width:0;opacity:0}52%,100%{max-width:2.6em;opacity:1}}
-@keyframes lxShine{0%,40%{background-position:100% 0}75%,100%{background-position:0 0}}
-@keyframes lxLine{0%,46%{transform:scaleX(0)}68%,100%{transform:scaleX(1)}}
-@keyframes lxTag{0%,58%{opacity:0;transform:translateY(8px)}76%,100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#lunex-intro *,#lunex-intro *::after{animation:none!important}#lunex-intro .lx-mid{max-width:2.6em;opacity:1}#lunex-intro .lx-tag,#lunex-intro .lx-grid{opacity:1;transform:none}#lunex-intro .lx-word::after{transform:none}#lunex-intro .lx-orb{opacity:.45}}
+@keyframes lxMark{0%{opacity:0;transform:scale(.72) rotate(-8deg);filter:blur(10px)}22%{opacity:1;transform:scale(1.04) rotate(0);filter:blur(0) drop-shadow(0 12px 34px #6c83eb66)}30%,100%{opacity:1;transform:scale(1)}}
+@keyframes lxIn{0%,18%{opacity:0;transform:translateY(10px)}30%,100%{opacity:1;transform:none}}
+@keyframes lxMid{0%,32%{max-width:0;opacity:0}56%,100%{max-width:calc(var(--h)*3.5);opacity:1}}
+@keyframes lxTag{0%,60%{opacity:0;transform:translateY(8px)}76%,100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#lunex-intro *{animation:none!important}#lunex-intro .lx-mid{max-width:calc(var(--h)*3.5);opacity:1}#lunex-intro .lx-tag,#lunex-intro .lx-grid{opacity:1;transform:none}#lunex-intro .lx-orb{opacity:.42}}
 </style>
 </head>
 <body>
-<div id="lunex-intro" aria-label="Abertura LUNEX" role="status"><i class="lx-orb a"></i><i class="lx-orb b"></i><i class="lx-grid"></i><div class="lx-stage"><div class="lx-word"><span>L</span><span class="lx-mid">UNE</span><span>X</span></div><div class="lx-tag">Sistemas · Tecnologia · Gestão</div></div></div>
-<div id="root"></div>
+<div id="lunex-intro" aria-label="Abertura LUNEX" role="status"><i class="lx-orb a"></i><i class="lx-orb b"></i><i class="lx-grid"></i><div class="lx-stage"><img class="lx-mark" src="/meu-tempo/brand/lunex-mark-256.png" alt=""><div class="lx-word"><img class="lx-l" src="/meu-tempo/brand/word-L-dark.png" alt="L"><span class="lx-mid"><img src="/meu-tempo/brand/word-UNE-dark.png" alt="UNE"></span><img class="lx-x" src="/meu-tempo/brand/word-X-dark.png" alt="X"></div><div class="lx-tag">Sistemas · Tecnologia · Gestão</div></div></div>
 <script>
 (function(){
  var intro=document.getElementById('lunex-intro');

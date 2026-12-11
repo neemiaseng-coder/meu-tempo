@@ -19,7 +19,7 @@ export function createClient(){return {auth:{getSession:async()=>({data:{session
    return ok(a.action==='list'?db:{ok:true,id:'c1'})}
   return ok(null)}}}`;
 (async()=>{
- const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://x').pathname;const f=path.join(root,p==='/'?'index.html':p.split('?')[0]);try{res.setHeader('Content-Type',f.endsWith('.woff2')?'font/woff2':f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':'text/html');res.end(fs.readFileSync(f))}catch{res.statusCode=404;res.end()}});
+ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://x').pathname;const f=path.join(root,p==='/'?'index.html':p.split('?')[0]);try{res.setHeader('Content-Type',f.endsWith('.woff2')?'font/woff2':f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':f.endsWith('.webmanifest')?'application/manifest+json':'text/html');res.end(fs.readFileSync(f))}catch{res.statusCode=404;res.end()}});
  await new Promise(r=>server.listen(8791,'127.0.0.1',r));
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  async function open(role,vw,theme){const c=await b.newContext({viewport:vw});if(theme)await c.addInitScript(t=>{try{localStorage.setItem('lunex-theme',t)}catch(e){}},theme);const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());

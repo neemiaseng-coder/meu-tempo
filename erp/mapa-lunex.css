@@ -1,0 +1,48 @@
+/* Mapa de Equipe no padrão LUNEX (Design System v2), por cima dos estilos originais do mapa */
+html body.lx-mapa, html body.lx-mapa * { text-transform: none; }
+html body.lx-mapa { font-family: var(--x-font, 'Plus Jakarta Sans', system-ui, sans-serif) !important; background: var(--g-bg) !important; color: var(--g-text) !important;
+  --green: var(--m); --green-light: var(--m-s); --wine: var(--g-err); --wine-light: var(--g-errc); --cream: var(--g-bg); --paper: var(--g-bg);
+  --ink: var(--g-text); --muted: var(--g-text2); --line: var(--g-div); --deep: var(--g-text); --surface: var(--g-surface);
+  --db-bg: var(--g-bg); --db-surface: var(--g-surface); --db-line: var(--g-div); --db-accent: var(--m); --db-soft: var(--m-s); --db-ink: var(--g-text); }
+body.lx-mapa button, body.lx-mapa input, body.lx-mapa select, body.lx-mapa textarea { font-family: inherit !important; }
+body.lx-mapa .x-theme { display: inline-flex !important; }
+body.lx-mapa .lx-top .lx-actions .x-theme { display: inline-grid !important; }
+/* o conteúdo já fica ao lado do menu do ERP */
+body.lx-mapa .db-shell { display: block !important; margin: 0 !important; min-height: 0; }
+body.lx-mapa .main { padding-top: calc(var(--top-h, 64px) + 8px) !important; }
+body.lx-mapa .db-sidebar.db-team-options { position: sticky; top: calc(var(--top-h, 64px) + 4px); margin: 0 0 4px !important; padding: 12px 16px !important; border-radius: 24px !important;
+  background: var(--g-surface) !important; border: 1px solid var(--g-div) !important; box-shadow: 0 1px 2px rgba(15,17,21,.04) !important; }
+body.lx-mapa .db-team-options > h2 { font-weight: 700 !important; letter-spacing: -.01em !important; font-size: 1rem !important; }
+body.lx-mapa .db-team-options > h2::before { background: linear-gradient(135deg, #6366F1, #8B5CF6) !important; border-radius: 12px !important; }
+body.lx-mapa .menu-label { letter-spacing: .02em !important; text-transform: uppercase !important; font-size: .62rem !important; }
+body.lx-mapa .view-nav a, body.lx-mapa #unit-nav a, body.lx-mapa #sector-nav a { font-weight: 600 !important; letter-spacing: 0 !important; font-size: .78rem !important; min-height: 34px !important; padding: 0 14px !important; }
+body.lx-mapa #unit-nav a[aria-current="page"] { background: var(--x-accent-soft, #EEF2FF) !important; color: var(--m) !important; border-color: transparent !important; }
+body.lx-mapa .app-layout { padding: 14px 0 40px !important; }
+body.lx-mapa .view-header, body.lx-mapa .plan-coverage, body.lx-mapa .dashboard-summary, body.lx-mapa .panel, body.lx-mapa .roster-group, body.lx-mapa .db-tile, body.lx-mapa .metric { border-radius: 24px !important; }
+body.lx-mapa .db-tile, body.lx-mapa .metric { border-radius: 16px !important; }
+body.lx-mapa .view-header { background: var(--g-surface) !important; border: 1px solid var(--g-div) !important; }
+body.lx-mapa .view-header::before { background: linear-gradient(135deg, #6366F1, #8B5CF6) !important; border-radius: 14px !important; }
+body.lx-mapa .view-header .eyebrow { color: var(--m) !important; letter-spacing: .04em !important; text-transform: uppercase !important; }
+body.lx-mapa .view-header h2 { font-weight: 700 !important; letter-spacing: -.02em !important; font-size: 1.4rem !important; }
+body.lx-mapa .plan-coverage h3, body.lx-mapa #roster-roles h3, body.lx-mapa .group-heading h3 { letter-spacing: .02em !important; }
+body.lx-mapa .db-tile-value, body.lx-mapa .metric strong, body.lx-mapa .group-counter, body.lx-mapa .plan-meter-heading strong { font-family: 'JetBrains Mono', ui-monospace, monospace !important; font-variant-numeric: tabular-nums; }
+body.lx-mapa .roster-group { border-left-width: 1px !important; box-shadow: inset 4px 0 0 var(--group-ink) !important; }
+body.lx-mapa .person-top input, body.lx-mapa .person-top select, body.lx-mapa .person select, body.lx-mapa .person input { border-radius: 12px !important; }
+body.lx-mapa .button, body.lx-mapa .export-dashboard { border-radius: 9999px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
+body.lx-mapa .person[data-staffing='trial'] .status-control select, body.lx-mapa .metric.trial { background: #EFF6FF !important; color: #2563EB !important; }
+body.lx-mapa .metric.open { background: #FFFBEB !important; }
+body.lx-mapa footer { color: var(--g-text2) !important; background: none !important; border: 0 !important; font-size: .72rem; }
+body.lx-mapa .remove-dialog { border-radius: 28px !important; border: 1px solid var(--g-div) !important; background: var(--g-surface) !important; color: var(--g-text) !important; }
+html:root[data-theme="dark"] body.lx-mapa .person[data-staffing='trial'] .status-control select, html:root[data-theme="dark"] body.lx-mapa .metric.trial { background: #0F1E3A !important; color: #93C5FD !important; }
+html:root[data-theme="dark"] body.lx-mapa .metric.open { background: #2E2105 !important; }
+@media (max-width: 900px) {
+  body.lx-mapa .db-sidebar.db-team-options { position: static; padding: 10px 12px !important; }
+  body.lx-mapa .db-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+body.lx-mapa.x-has-side .db-shell { padding: 0 !important; }
+body.lx-mapa .main { width: auto !important; max-width: none !important; box-sizing: border-box; }
+body.lx-mapa .lx-tabs svg, body.lx-mapa .lx-side svg, body.lx-mapa .lx-top svg, body.lx-mapa .lx-mtop svg { fill: currentColor !important; stroke: none !important; }
+body.lx-mapa input::placeholder { text-transform: none !important; }
+body.lx-mapa .db-tile[data-tone="gray"] { --k: #4B5563; }
+body.lx-mapa #sector-nav, body.lx-mapa #unit-nav, body.lx-mapa .view-nav { flex-wrap: wrap !important; overflow: visible !important; }
+body.lx-mapa .db-team-options .side-menu, body.lx-mapa #sector-bar { min-width: 0; flex-wrap: wrap !important; }

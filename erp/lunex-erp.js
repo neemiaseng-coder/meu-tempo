@@ -15,7 +15,7 @@ const cache = {};        // coleção -> Map(id -> objeto)
 const listeners = {};    // coleção -> [callback]
 let loaded = null;
 
-const snap = col => ({ docs: [...(cache[col] || new Map()).values()].map(d => ({ data: () => d })) });
+const snap = col => ({ docs: [...(cache[col] || new Map()).entries()].map(([id, d]) => ({ id, data: () => d })) });
 const emit = col => (listeners[col] || []).forEach(cb => { try { cb(snap(col)); } catch (e) { console.error(e); } });
 const put = (col, id, data) => (cache[col] ||= new Map()).set(id, data);
 
@@ -64,7 +64,7 @@ const db = {
   collection(col) {
     const api = {
       onSnapshot(cb, onErr) { (listeners[col] ||= []).push(cb); loaded.then(() => cb(snap(col)), e => onErr?.(e)); return () => { listeners[col] = (listeners[col] || []).filter(x => x !== cb); }; },
-      where(field, op, value) { return { get: async () => { await loaded; const docs = [...(cache[col] || new Map()).values()].filter(d => op === '==' ? d[field] === value : true); return { docs: docs.map(d => ({ data: () => d })) }; } }; },
+      where(field, op, value) { return { get: async () => { await loaded; const docs = [...(cache[col] || new Map()).values()].filter(d => op === '==' ? d[field] === value : true); return { docs: docs.map(d => ({ id: d.id, data: () => d })) }; } }; },
       async get() { await loaded; return snap(col); },
     };
     return api;
@@ -111,11 +111,49 @@ const hideAuth = () => { $('lx-auth').hidden = true; document.body.classList.rem
 
 function paintUser() {
   const name = user.user_metadata?.full_name || user.email.split('@')[0];
-  $('lx-name').textContent = name; $('lx-av').textContent = name.charAt(0).toUpperCase();
-  const w = wsList.find(x => x.id === ws); $('lx-wsname').textContent = w?.name || '';
+  const w = wsList.find(x => x.id === ws);
+  $('lx-name').textContent = name;
+  const av = $('lx-av');
+  if (w?.photo) { av.textContent = ''; av.style.backgroundImage = `url("${w.photo.replace(/"/g, '')}")`; av.classList.add('has-photo'); }
+  else { av.style.backgroundImage = ''; av.classList.remove('has-photo'); av.textContent = (w?.name || name).charAt(0).toUpperCase(); }
+  av.title = w?.can_manage ? 'Trocar foto da empresa' : (w?.name || '');
+  av.classList.toggle('can-edit', !!w?.can_manage);
+  $('lx-wsname').textContent = w?.name || '';
   const sel = $('lx-ws'); sel.innerHTML = wsList.map(x => `<option value="${x.id}"${x.id === ws ? ' selected' : ''}>${x.name.replace(/[<>&]/g, '')}</option>`).join('');
   $('lx-ws-wrap').hidden = wsList.length < 2;
 }
+
+/* foto do cliente: cada empresa personaliza o sistema com a própria foto ou logo */
+async function changePhoto() {
+  const w = wsList.find(x => x.id === ws); if (!w?.can_manage) return;
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/png,image/jpeg,image/webp';
+  inp.onchange = async () => {
+    const f = inp.files?.[0]; if (!f) return;
+    const toast = (m, bad) => { if (window.G?.toast) return window.G.toast(m, bad); const t = document.createElement('div'); t.className = 'lx-mini-toast' + (bad ? ' bad' : ''); t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 3200); };
+    if (f.size > 3 * 1024 * 1024) return toast('Escolha uma imagem de até 3 MB.', true);
+    try {
+      const blob = await squareImage(f);
+      let url = URL.createObjectURL(blob);
+      if (!mock) {
+        const path = `${ws}/foto-${Date.now()}.webp`;
+        const up = await sb.storage.from('lunex-photos').upload(path, blob, { contentType: 'image/webp', upsert: true });
+        if (up.error) throw up.error;
+        url = sb.storage.from('lunex-photos').getPublicUrl(path).data.publicUrl;
+        const { error } = await sb.rpc('lunex_customer_photo_set', { p_customer: ws, p_url: url });
+        if (error) throw error;
+      }
+      w.photo = url; paintUser(); toast('Foto atualizada.');
+    } catch (e) { toast('Não foi possível salvar a foto: ' + (e.message || e), true); }
+  };
+  inp.click();
+}
+async function squareImage(file) {
+  const img = await createImageBitmap(file); const s = Math.min(img.width, img.height), size = Math.min(512, s);
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+  return await new Promise(r => c.toBlob(r, 'image/webp', 0.9));
+}
+document.addEventListener('click', e => { if (e.target.closest('#lx-av.can-edit')) { e.preventDefault(); changePhoto(); } });
 $('lx-ws')?.addEventListener('change', e => { try { localStorage.setItem('lx-erp-ws', e.target.value); } catch {} location.reload(); });
 
 async function start() {
@@ -128,7 +166,7 @@ async function start() {
   wsList = list || [];
   if (!wsList.length) { showAuth('Sua conta ainda não tem o ERP Gestão Empresarial liberado. Fale com o responsável pela sua empresa ou pela LUNEX.'); $('lx-auth-login').hidden = true; return; }
   let saved = null; try { saved = localStorage.getItem('lx-erp-ws'); } catch {}
-  ws = (wsList.find(x => x.id === saved) || wsList[0]).id;
+  ws = (wsList.find(x => x.id === saved) || wsList[wsList.length - 1]).id;
   hideAuth(); paintUser();
   loaded = loadAll();
   window.__lxResolve(api);
@@ -151,6 +189,18 @@ document.addEventListener('click', async e => {
   else if (k === 'logout') { if (!mock) await sb.auth.signOut(); location.reload(); }
 });
 document.addEventListener('click', e => { if (e.target.closest('.lx-side .lx-item')) document.body.classList.remove('lx-drawer-open'); });
+
+/* ação pedida em outra página do ERP (ex.: buscar ou novo candidato a partir do Mapa de Equipe) */
+function pending() {
+  let p = null; try { p = JSON.parse(sessionStorage.getItem('lx-pending') || 'null'); sessionStorage.removeItem('lx-pending'); } catch {}
+  if (!p || !document.getElementById('view') || document.body.classList.contains('lx-mapa')) return;
+  setTimeout(() => {
+    if (p[0] === 'new') document.getElementById('sx-new')?.click();
+    else if (p[0] === 'search' && p[1]) { const q = document.getElementById('sx-q'); if (q) { q.value = p[1]; q.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } }
+    else if (p[0] === 'search') document.querySelector('.lx-mtop [data-act="mSearch"]')?.click();
+  }, 400);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pending); else pending();
 
 const api = { use: async name => ({ db, assets, downloads, sample }[name] ?? null) };
 start().catch(e => { console.error(e); showAuth('Não foi possível iniciar: ' + (e.message || e)); });

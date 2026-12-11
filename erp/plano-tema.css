@@ -1,0 +1,37 @@
+/* Plano Original · identidade do sistema (marsala + verde oliva) */
+:root { --olive: #445a33; --olive2: #e7eedf; --marsala: #8e2a25; --red: #f6e7e4; --green: #e7eedf; --yellow: #fbf3df; --ink: #23201d; --muted: #6b635c; --line: #e7e1da; --bg: #f5f2ee; --white: #fff; }
+html, body { background: var(--g-bg, #f5f2ee) !important; color: var(--g-text, #23201d) !important; }
+.db-top, .db-dock { display: none !important; }
+.pl-shell { display: block !important; }
+@media (min-width: 901px) { .pl-shell { margin-left: 248px; } }
+.pl-shell .db-content { min-width: 0; }
+.app { max-width: 1240px; margin: 0 auto; padding: 14px 18px 90px; }
+.app > nav { position: sticky; top: 0; z-index: 15; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 12px !important; margin-bottom: 16px; border-radius: 20px; background: var(--g-surface, #fff) !important; border: 1px solid var(--g-div, #e7e1da) !important; box-shadow: 0 4px 16px rgba(35,32,29,.05); }
+.app > nav button, .app > nav .btn { border-radius: 999px !important; border: 1px solid var(--g-div, #e7e1da) !important; background: var(--g-surface, #fff) !important; color: var(--g-text2, #6b635c) !important; font-weight: 600 !important; letter-spacing: .03em; text-transform: uppercase; min-height: 32px; padding: 0 14px !important; font-size: .72rem !important; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.app > nav button:hover { border-color: var(--m) !important; color: var(--m) !important; }
+.app > nav button.active { background: var(--m) !important; color: #fff !important; border-color: var(--m) !important; }
+.app > nav .nav-back { background: var(--v-s, #e7eedf) !important; color: var(--v-2, #33452a) !important; border-color: transparent !important; }
+.page h1 { color: var(--g-text, #23201d) !important; letter-spacing: .01em; }
+.eyebrow, .number, .date { color: var(--v, #445a33) !important; font-weight: 700 !important; letter-spacing: .08em; }
+.lead { color: var(--g-text2, #6b635c) !important; }
+.panel { background: var(--g-surface, #fff) !important; border: 1px solid var(--g-div, #e7e1da) !important; border-radius: 20px !important; box-shadow: none !important; }
+.panel.choice { border-left: 6px solid var(--m) !important; transition: transform .12s, box-shadow .12s; }
+.panel.choice:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.08) !important; }
+.panel.choice b { color: var(--m) !important; }
+.panel.choice > span:last-child { color: var(--v) !important; font-weight: 700; }
+.timeitem { border-left-color: var(--m) !important; }
+.covered-main b, .other-rosters b { color: var(--m) !important; }
+.covered-main span, .sector-pills span { background: var(--v-s, #e7eedf) !important; color: var(--v-2, #33452a) !important; border-color: transparent !important; border-radius: 999px !important; }
+.cell.T, .workday { background: var(--v) !important; color: #fff !important; border-color: var(--v) !important; }
+.cell.F, .restday { background: var(--m-s, #f6e7e4) !important; color: var(--m) !important; }
+.cell.FT { background: #b7791f !important; color: #fff !important; }
+.tablewrap, table { border-radius: 16px; }
+th { background: color-mix(in srgb, var(--v) 10%, var(--g-surface, #fff)) !important; color: var(--v-2, #33452a) !important; }
+.sector-name { color: var(--m) !important; }
+.salary-total, .total { color: var(--m) !important; }
+a { color: var(--m); }
+footer { border-top: 1px solid var(--g-div, #e7e1da); padding: 14px 18px 100px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: .64rem; color: var(--g-text2, #6b635c); letter-spacing: .05em; }
+@media (max-width: 900px) { .app { padding: 10px 10px 110px; } .app > nav { top: 56px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
+.pl-shell { padding-top: 70px; }
+.app > nav { top: 68px; }
+@media (max-width: 900px) { .pl-shell { padding-top: 60px; } .app > nav { top: 58px; } }

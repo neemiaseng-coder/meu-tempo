@@ -1,0 +1,34 @@
+const {chromium}=require('/home/claude/teste-tarefas1/node_modules/playwright');const http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert');
+const root=path.join(__dirname,'..'),out=process.env.SHOTS||'/tmp/shots';fs.mkdirSync(out,{recursive:true});
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json','.svg':'image/svg+xml'};
+const server=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]).replace(/^\/meu-tempo/,'');let f=path.join(root,u);if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))});
+const now=Date.now(),day=864e5,iso=d=>new Date(d).toISOString().slice(0,10);
+const C=(id,name,stage,extra={})=>({id,name,stage,phone:'1899'+String(1e7+Math.floor(Math.random()*9e6)),cpf:'',city:'BIRIGUI',vacancy:'AUXILIAR GERAL DE PIZZARIA (BIRIGUI)',source:'EQUIPE JÁ',tenantId:'local',createdAt:now-3*day,updatedAt:now-day,ficha:{experiencia:'AUXILIAR DE COZINHA EM RESTAURANTE.',nascimento:'1998-05-10'},log:[{at:now-3*day,text:'Candidato adicionado'}],decision:null,schedule:null,...extra});
+const data={vacancies:[{id:'v1',title:'AUXILIAR GERAL DE PIZZARIA (BIRIGUI)',kind:'CLT',active:true},{id:'v3',title:'ATENDENTE / CAIXA (ARAÇATUBA)',kind:'CLT',active:true}],
+ candidates:[C('c1','ANA PAULA SOUZA','novo'),C('c2','BRUNO LIMA','agendada',{schedule:{date:iso(now),time:'14:00',place:'',by:''},scheduledAt:now-day}),C('c3','CARLA MENDES','entrevistada',{interviewedAt:now-day}),C('c4','DIEGO ROCHA','teste',{trialStart:iso(now-day),decision:{type:'teste',at:now-day}}),C('c5','ELAINE COSTA','contratado',{hiredAt:iso(now-2*day),hireModel:'CLT',decision:{type:'contratar',at:now-2*day}}),C('c6','FÁBIO NUNES','descl',{decision:{type:'descl',category:'SEM EXPERIÊNCIA',reason:'SEM EXPERIÊNCIA',at:now-2*day}}),C('c7','GABRIELA DIAS','novo',{city:'ARAÇATUBA',vacancy:'ATENDENTE / CAIXA (ARAÇATUBA)'})]};
+const mock={user:{email:'neemias@exemplo.com',user_metadata:{full_name:'Neemias Henrique'}},workspaces:[{id:'w1',name:'Neemias Henrique (uso interno)'}],data};
+server.listen(8793,async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
+ async function open(vw,theme='light'){const c=await b.newContext({viewport:vw});await c.addInitScript(([m,t])=>{window.__lxMock=m;try{localStorage.setItem('gdb-theme',t)}catch(e){}},[mock,theme]);const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errors.push(m.text())});
+  await p.route(/esm\.sh/,r=>r.fulfill({contentType:'application/javascript',body:'export const createClient=()=>null;'}));
+  await p.goto('http://127.0.0.1:8793/meu-tempo/erp/');await p.waitForFunction(()=>!document.getElementById('lunex-intro'),null,{timeout:8000});await p.waitForTimeout(500);return {p,errors}}
+ let {p,errors}=await open({width:1440,height:900});
+ await p.screenshot({path:out+'/erp-dashboard.png'});
+ await p.click('.lx-side [data-r="candidatos"]');await p.waitForTimeout(400);await p.screenshot({path:out+'/erp-candidatos.png'});
+ await p.click('.lx-side [data-r="entrevistas"]');await p.waitForTimeout(400);await p.screenshot({path:out+'/erp-agenda.png'});
+ await p.goto('http://127.0.0.1:8793/meu-tempo/erp/#candidato-c3');await p.waitForFunction(()=>!document.getElementById('lunex-intro'),null,{timeout:8000});await p.waitForTimeout(500);await p.screenshot({path:out+'/erp-candidato.png'});
+ await p.goto('http://127.0.0.1:8793/meu-tempo/erp/#entrevista-c2');await p.waitForFunction(()=>!document.getElementById('lunex-intro'),null,{timeout:8000});await p.waitForTimeout(500);await p.screenshot({path:out+'/erp-entrevista.png'});
+ await p.goto('http://127.0.0.1:8793/meu-tempo/erp/#dashboard');await p.waitForTimeout(400);await p.click('#sx-new');await p.waitForTimeout(400);await p.screenshot({path:out+'/erp-novo.png'});
+ await p.keyboard.press('Escape');await p.goto('http://127.0.0.1:8793/meu-tempo/erp/#importar');await p.waitForTimeout(500);
+ const bk={version:2,exportedAt:new Date().toISOString(),candidates:[C('m1','HELENA PRADO','descl',{decision:{type:'descl',category:'OUTROS',reason:'X',at:now}}),C('m2','IGOR MATOS','teste',{trialStart:iso(now)})],vacancies:[]};
+ await p.setInputFiles('#imp-file',{name:'gestao-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bk))});await p.waitForTimeout(400);
+ await p.screenshot({path:out+'/erp-importar.png'});await p.locator('#imp-go').click({force:true});await p.waitForTimeout(600);
+ const n=await p.evaluate(()=>G.S.candidates.length);assert.equal(n,9,'importou backup completo');const h=await p.evaluate(()=>G.byId('m2')?.trialStart);assert.ok(h,'manteve campos originais');
+ console.log('desktop errors',errors);
+ ({p,errors}=await open({width:390,height:844}));
+ await p.screenshot({path:out+'/erp-mobile.png',fullPage:false});
+ await p.click('.lx-tabs [data-r="candidatos"]');await p.waitForTimeout(400);await p.screenshot({path:out+'/erp-mobile-cand.png'});
+ await p.click('[data-lx="drawer"]');await p.waitForTimeout(400);await p.screenshot({path:out+'/erp-mobile-drawer.png'});
+ console.log('mobile errors',errors);
+ ({p,errors}=await open({width:1440,height:900},'dark'));await p.screenshot({path:out+'/erp-dark.png'});
+ console.log('dark errors',errors);
+ await b.close();server.close();console.log('erp.browser: ok')});

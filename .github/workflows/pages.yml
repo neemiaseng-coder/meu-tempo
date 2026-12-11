@@ -30,6 +30,7 @@ jobs:
       - name: Incluir Central LUNEX
         run: |
           cp -R central-lunex dist/
+          cp -R erp dist/
           mkdir -p dist/app && mv dist/index.html dist/app/index.html && cp deploy/root-redirect.html dist/index.html
           touch dist/.nojekyll
       - name: Configurar GitHub Pages

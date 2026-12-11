@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7F8FA">
+<title>LUNEX ERP · Gestão Empresarial</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="application-name" content="ERP Gestão Empresarial">
+<link rel="icon" type="image/png" href="./icons/lx-192.png">
+<link rel="apple-touch-icon" href="./icons/lx-apple-180.png">
+<link rel="preload" href="./fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){try{if(!localStorage.getItem('gdb-theme'))localStorage.setItem('gdb-theme','light');localStorage.setItem('gdb-menuopen','1')}catch(e){}})();
+window.__lxReady=new Promise(function(r){window.__lxResolve=r});
+window.claude={use:function(n){return window.__lxReady.then(function(api){return api.use(n)})}};</script>
+<script src="./lunex-install.js?v=1" defer></script>
+<link rel="stylesheet" href="./topbar.css?v=1"><link rel="stylesheet" href="./app.css?v=1"><link rel="stylesheet" href="./lx.css?v=1"><link rel="stylesheet" href="./gg.css?v=1"><link rel="stylesheet" href="./tema.css?v=1">
+<link rel="stylesheet" href="./lunex-ds.css?v=1">
+<style id="lunex-intro-styles">#lunex-intro{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:hidden;background:#070b18;transition:opacity .45s ease;pointer-events:all;--h:clamp(30px,6.4vw,58px)}
+#lunex-intro.lunex-done{opacity:0;pointer-events:none}
+#lunex-intro .lx-orb{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(70px);opacity:0;animation:lxOrb 3.5s ease-out both}
+#lunex-intro .lx-orb.a{left:-20vmax;top:-24vmax;background:radial-gradient(circle,#9463f6 0%,transparent 64%)}
+#lunex-intro .lx-orb.b{right:-22vmax;bottom:-26vmax;background:radial-gradient(circle,#43bcf3 0%,transparent 64%);animation-delay:.15s}
+#lunex-intro .lx-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:44px 44px;-webkit-mask:radial-gradient(circle at 50% 50%,#000 0%,transparent 62%);mask:radial-gradient(circle at 50% 50%,#000 0%,transparent 62%);opacity:0;animation:lxFade 3.5s ease both}
+#lunex-intro .lx-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--h)*.5)}
+#lunex-intro .lx-mark{width:calc(var(--h)*3.1);height:auto;filter:drop-shadow(0 12px 34px #6c83eb66);animation:lxMark 3.5s cubic-bezier(.2,.8,.2,1) both}
+#lunex-intro .lx-word{display:flex;align-items:center;height:var(--h)}
+#lunex-intro .lx-word img{height:var(--h);width:auto;display:block}
+#lunex-intro .lx-l,#lunex-intro .lx-x{animation:lxIn 3.5s ease both}
+#lunex-intro .lx-mid{display:block;overflow:hidden;max-width:0;opacity:0;padding:0 calc(var(--h)*.17);box-sizing:content-box;animation:lxMid 3.5s cubic-bezier(.65,0,.25,1) both}
+#lunex-intro .lx-mid img{margin:0 calc(var(--h)*.17)}
+#lunex-intro .lx-tag{font:600 clamp(10px,1.5vw,13px)/1.4 Inter,system-ui,sans-serif;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:#a9b8d8;opacity:0;transform:translateY(8px);animation:lxTag 3.5s ease both}
+@keyframes lxOrb{0%{opacity:0;transform:scale(.8)}30%{opacity:.5}100%{opacity:.42;transform:scale(1.08)}}
+@keyframes lxFade{0%,10%{opacity:0}40%,100%{opacity:1}}
+@keyframes lxMark{0%{opacity:0;transform:scale(.72) rotate(-8deg);filter:blur(10px)}22%{opacity:1;transform:scale(1.04) rotate(0);filter:blur(0) drop-shadow(0 12px 34px #6c83eb66)}30%,100%{opacity:1;transform:scale(1)}}
+@keyframes lxIn{0%,18%{opacity:0;transform:translateY(10px)}30%,100%{opacity:1;transform:none}}
+@keyframes lxMid{0%,32%{max-width:0;opacity:0}56%,100%{max-width:calc(var(--h)*3.5);opacity:1}}
+@keyframes lxTag{0%,60%{opacity:0;transform:translateY(8px)}76%,100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#lunex-intro *{animation:none!important}#lunex-intro .lx-mid{max-width:calc(var(--h)*3.5);opacity:1}#lunex-intro .lx-tag,#lunex-intro .lx-grid{opacity:1;transform:none}#lunex-intro .lx-orb{opacity:.42}}
+</style>
+</head>
+<body>
+<div id="lunex-intro" aria-label="Abertura LUNEX" role="status"><i class="lx-orb a"></i><i class="lx-orb b"></i><i class="lx-grid"></i><div class="lx-stage"><img class="lx-mark" src="./brand/lunex-mark-256.png" alt=""><div class="lx-word"><img class="lx-l" src="./brand/word-L-dark.png" alt="L"><span class="lx-mid"><img src="./brand/word-UNE-dark.png" alt="UNE"></span><img class="lx-x" src="./brand/word-X-dark.png" alt="X"></div><div class="lx-tag">Sistemas · Tecnologia · Gestão</div></div></div>
+<script>(function(){var i=document.getElementById('lunex-intro');setTimeout(function(){i.classList.add('lunex-done');setTimeout(function(){i.remove()},460)},3500)})()</script>
+
+<section id="lx-auth" class="lx-auth" hidden>
+ <div class="lx-auth-card">
+  <div class="lx-auth-logo"><img src="./brand/lunex-mark-256.png" alt=""><img class="w only-light" src="./brand/lunex-word-light.png" alt="LUNEX"><img class="w only-dark" src="./brand/lunex-word-dark.png" alt="LUNEX"><span>ERP Gestão Empresarial</span></div>
+  <div id="lx-auth-login"><h1>Entrar</h1><p class="muted">Use o mesmo login da Central LUNEX.</p>
+   <form id="lx-login"><label>E-mail<input id="lx-email" type="email" required autocomplete="username" data-keep></label><label>Senha<input id="lx-pass" type="password" required autocomplete="current-password" data-keep></label><button class="x-btn primary" id="lx-login-btn">Entrar</button></form></div>
+  <div id="lx-auth-msg" class="lx-auth-msg" role="status"></div>
+  <p class="lx-auth-foot"><a href="../central-lunex/">Abrir a Central LUNEX</a></p>
+ </div>
+</section>
+
+<header class="lx-top">
+ <a class="lx-brand" href="#dashboard"><img class="lx-mark" src="./brand/lunex-mark-128.png" alt=""><span><img class="lx-word only-light" src="./brand/lunex-word-light.png" alt="LUNEX"><img class="lx-word only-dark" src="./brand/lunex-word-dark.png" alt="LUNEX"><small>ERP Gestão Empresarial</small></span></a>
+ <nav class="lx-crumb" aria-label="Você está em"><span>Lunex</span><span class="sep">/</span><span id="lx-area">Recrutamento e Seleção</span><span class="sep">/</span><b id="lx-page">Dashboard</b></nav>
+ <div class="x-search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input id="sx-q" type="search" placeholder="Buscar candidato…" aria-label="Buscar candidato"><kbd>Enter</kbd></div>
+ <div class="lx-actions">
+  <button class="x-btn icon-btn" id="x-install" type="button" hidden aria-label="Instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg></button>
+  <button class="x-btn icon-btn x-theme" type="button" data-act="theme" aria-label="Alternar claro e escuro" title="Claro / escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  <a class="x-btn icon-btn" href="../central-lunex/" title="Central LUNEX" aria-label="Central LUNEX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg></a>
+  <button class="x-btn primary" id="sx-new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg><span>Novo candidato</span></button>
+ </div>
+</header>
+
+<aside class="lx-side" aria-label="Menu principal">
+ <div class="lx-side-brand"><img src="./brand/lunex-mark-128.png" alt=""><div><img class="only-light" src="./brand/lunex-word-light.png" alt="LUNEX"><img class="only-dark" src="./brand/lunex-word-dark.png" alt="LUNEX"><small>ERP Gestão Empresarial</small></div><button class="x-btn icon-btn lx-drawer-close" type="button" data-lx="drawer-close" aria-label="Fechar menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+ <label class="lx-ws" id="lx-ws-wrap" hidden><small>Empresa</small><select id="lx-ws" data-keep></select></label>
+ <nav class="lx-nav">
+  <section class="lx-grp lx-flat" data-g="geral"><div class="lx-gl">Geral</div><div class="lx-sub"><div><a class="lx-item" href="#dashboard" data-r="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg><span>Dashboard</span></a></div></div></section>
+  <section class="lx-grp lx-flat" data-g="pessoas"><div class="lx-gl">Gestão de Pessoas</div><div class="lx-gsub">Recrutamento e Seleção</div><div class="lx-sub"><div><a class="lx-item" href="#candidatos" data-r="candidatos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Candidatos</span><b class="x-badge" data-badge="candidatos" hidden></b></a><a class="lx-item" href="#entrevistas" data-r="entrevistas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg><span>Agenda de entrevistas</span><b class="x-badge" data-badge="entrevistas" hidden></b></a><a class="lx-item" href="#importar" data-r="importar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg><span>Importar e exportar</span></a></div></div></section>
+  <section class="lx-grp lx-flat" data-g="cfg"><div class="lx-gl">Configurações</div><div class="lx-sub"><div><a class="lx-item" href="#config-vagas" data-r="config-vagas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg><span>Vagas</span></a><a class="lx-item" href="#config-empresas" data-r="config-empresas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg><span>Empresas</span></a><a class="lx-item" href="#config-unidades" data-r="config-unidades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg><span>Unidades</span></a><a class="lx-item" href="#config-funcoes" data-r="config-funcoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM9 12c.83 0 1.5.67 1.5 1.5S9.83 15 9 15s-1.5-.67-1.5-1.5S8.17 12 9 12zm3 6H6v-.43c0-.6.36-1.15.92-1.39.64-.28 1.34-.43 2.08-.43s1.44.15 2.08.43c.55.24.92.78.92 1.39V18zm1-9h-2V4h2v5zm5 7.5h-4V15h4v1.5zm0-3h-4V12h4v1.5z"/></svg><span>Funções</span></a><a class="lx-item" href="#config-setores" data-r="config-setores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg><span>Setores</span></a></div></div></section>
+ </nav>
+ <div class="lx-me"><span class="lx-av" id="lx-av">?</span><span class="lx-who"><b id="lx-name">—</b><small id="lx-wsname">—</small></span><button class="x-btn icon-btn" type="button" data-lx="logout" aria-label="Sair" title="Sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg></button></div>
+</aside>
+<div class="lx-backdrop" data-lx="drawer-close"></div>
+
+<header class="lx-mtop">
+ <button class="x-btn icon-btn lx-mmenu" type="button" data-lx="drawer" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+ <a class="x-btn icon-btn lx-back" id="lx-back" href="#dashboard" aria-label="Voltar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></a>
+ <div class="lx-mtitle"><small id="lx-marea">Recrutamento</small><b id="lx-mtitle">Dashboard</b></div>
+ <button class="x-btn icon-btn" type="button" data-act="mSearch" aria-label="Buscar candidato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+ <button class="x-btn icon-btn x-theme" type="button" data-act="theme" aria-label="Alternar claro e escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+</header>
+<nav class="lx-tabs" aria-label="Principal">
+ <a data-a="rec" href="#dashboard" data-r="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg><span>Início</span></a>
+ <a data-a="rec" href="#candidatos" data-r="candidatos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Candidatos</span><b class="x-badge" data-badge="candidatos" hidden></b></a>
+ <button class="lx-fab" type="button" data-act="mFab" aria-label="Criar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg><span>Novo</span></button>
+ <a data-a="rec" href="#entrevistas" data-r="entrevistas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg><span>Agenda</span><b class="x-badge" data-badge="entrevistas" hidden></b></a>
+ <button type="button" class="lx-tab-more" data-lx="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg><span>Mais</span></button>
+</nav>
+<main class="main" id="view" aria-live="polite"></main>
+<div id="toasts" aria-live="polite"></div>
+<script type="module" src="./lunex-erp.js?v=1"></script>
+<script src="./core.js?v=1"></script><script src="./views.js?v=1"></script><script src="./selecao.js?v=1"></script><script src="./dashboard.js?v=1"></script><script src="./agenda.js?v=1"></script><script src="./entrevista.js?v=1"></script><script src="./config.js?v=1"></script><script src="./folha-calc.js?v=1"></script><script src="./equipe.js?v=1"></script><script src="./ponto.js?v=1"></script><script src="./folha.js?v=1"></script>
+</body>
+</html>

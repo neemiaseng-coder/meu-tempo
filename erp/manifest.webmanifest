@@ -1,0 +1,17 @@
+{
+  "id": "/meu-tempo/erp/",
+  "name": "LUNEX ERP Gestão Empresarial",
+  "short_name": "Gestão Empresarial",
+  "description": "Gestão de Pessoas: recrutamento e seleção, entrevistas e equipe.",
+  "lang": "pt-BR",
+  "start_url": "/meu-tempo/erp/",
+  "scope": "/meu-tempo/erp/",
+  "display": "standalone",
+  "background_color": "#F7F8FA",
+  "theme_color": "#F7F8FA",
+  "icons": [
+    {"src": "icons/lx-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/lx-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/lx-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

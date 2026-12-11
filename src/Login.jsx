@@ -46,7 +46,7 @@ export default function Login({ client, connectionError }) {
 
   return <main className="login">
     <div className="login-hero">
-      <img className="lx-login-mark" src={import.meta.env.BASE_URL + 'brand/lunex-mark-256.png'} alt="" width="84" height="84"/>
+      <img className="lx-login-mark" src={import.meta.env.BASE_URL + 'brand/tempo-mark-256.png'} alt="" width="84" height="84"/>
       <small className="lx-login-brand">LUNEX</small>
       <strong>Meu Tempo</strong>
       <span>Seu dia, organizado.</span>

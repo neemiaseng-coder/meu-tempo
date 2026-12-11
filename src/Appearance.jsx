@@ -2,7 +2,7 @@ import React, { useEffect, useId, useState } from 'react';
 import { Bell, BellRing, Cake, Calendar, CalendarCheck, CalendarDays, Camera, CirclePlus, ClipboardList, Grid2X2, House, ListTodo, MessageCircle, Music2, Repeat2, SquarePen, Video, VideoIcon } from 'lucide-react';
 
 export function LunexMark({ size = 24, ...rest }) {
-  return <img className="lx-brand-mark" src={import.meta.env.BASE_URL + 'brand/lunex-mark-128.png'} width={size} height={size} alt="" draggable="false" {...rest}/>;
+  return <img className="lx-brand-mark" src={import.meta.env.BASE_URL + 'brand/tempo-mark-128.png'} width={size} height={size} alt="" draggable="false" {...rest}/>;
 }
 export const appearances = {
   lunex: { label: 'LUNEX', Brand: LunexMark, Task: ClipboardList, Routine: CalendarCheck, Meeting: CalendarDays, Alert: Bell, Birthday: Cake, Date: CalendarDays },

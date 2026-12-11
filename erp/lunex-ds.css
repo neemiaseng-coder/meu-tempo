@@ -206,3 +206,4 @@ html body .lx-me .lx-av.can-edit:hover { box-shadow: 0 0 0 3px var(--x-accent-so
 /* janela de instalação e login sem caixa alta herdada dos estilos antigos */
 #lxi, #lxi *, .lx-auth, .lx-auth * { text-transform: none !important; }
 #lxi small { text-transform: uppercase !important; }
+.lx-auth-foot .lx-link { background: none; border: 0; padding: 0; color: var(--m, #5548E5); font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; }

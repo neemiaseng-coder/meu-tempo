@@ -16,7 +16,7 @@ window.claude={use:function(n){return window.__lxReady.then(function(api){return
 <script src="./lunex-install.js?v=1" defer></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(){})});</script>
 <link rel="stylesheet" href="./mapa.css?v=1"><link rel="stylesheet" href="./topbar.css?v=1"><link rel="stylesheet" href="./mapa-tema.css?v=1"><link rel="stylesheet" href="./app.css?v=1"><link rel="stylesheet" href="./lx.css?v=1"><link rel="stylesheet" href="./gg.css?v=1"><link rel="stylesheet" href="./gestao-identidade.css?v=1"><link rel="stylesheet" href="./tema.css?v=1">
-<link rel="stylesheet" href="./lunex-ds.css?v=4"><link rel="stylesheet" href="./mapa-lunex.css?v=1">
+<link rel="stylesheet" href="./lunex-ds.css?v=5"><link rel="stylesheet" href="./mapa-lunex.css?v=1">
 <meta name="gestao-page" content="mapa-de-equipe"><script src="./gestao.js?v=1"></script>
 </head>
 <body class="x-has-side lx-mapa" data-area="eq" data-skin="lunex">
@@ -26,7 +26,7 @@ window.claude={use:function(n){return window.__lxReady.then(function(api){return
   <div id="lx-auth-login"><h1>Entrar</h1><p class="muted">Use o mesmo login da Central LUNEX.</p>
    <form id="lx-login"><label>E-mail<input id="lx-email" type="email" required autocomplete="username" data-keep></label><label>Senha<input id="lx-pass" type="password" required autocomplete="current-password" data-keep></label><button class="x-btn primary" id="lx-login-btn">Entrar</button></form></div>
   <div id="lx-auth-msg" class="lx-auth-msg" role="status"></div>
-  <p class="lx-auth-foot"><a href="../central-lunex/">Abrir a Central LUNEX</a></p>
+  <p class="lx-auth-foot"><button type="button" class="lx-link" id="lx-forgot">Esqueci minha senha</button></p>
  </div>
 </section>
 
@@ -37,7 +37,7 @@ window.claude={use:function(n){return window.__lxReady.then(function(api){return
  <div class="lx-actions">
   <button class="x-btn icon-btn" id="x-install" type="button" hidden aria-label="Instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg></button>
   <button class="x-btn icon-btn x-theme" type="button" data-act="theme" aria-label="Alternar claro e escuro" title="Claro / escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
-  <a class="x-btn icon-btn" href="../central-lunex/" title="Central LUNEX" aria-label="Central LUNEX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg></a>
+  <a class="x-btn icon-btn" data-admin-only hidden href="../central-lunex/" title="Central LUNEX" aria-label="Central LUNEX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg></a>
   <button class="x-btn primary" id="sx-new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg><span>Novo candidato</span></button>
  </div>
 </header>
@@ -147,7 +147,7 @@ window.claude={use:function(n){return window.__lxReady.then(function(api){return
   </dialog>
 </div></div>
 </main>
-<script type="module" src="./lunex-erp.js?v=2"></script>
+<script type="module" src="./lunex-erp.js?v=3"></script>
 <script src="./mapa-shell.js?v=1"></script>
 <script type="module" src="./mapa.js?v=1"></script>
 </body>

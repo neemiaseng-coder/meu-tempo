@@ -161,6 +161,7 @@ async function start() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { showAuth(); return; }
   user = session.user;
+  if (user.app_metadata?.lunex_role === 'admin') document.querySelectorAll('[data-admin-only]').forEach(el => { el.hidden = false; });
   const { data: list, error } = await sb.rpc('rh_workspaces');
   if (error) { showAuth('Não foi possível verificar o acesso: ' + error.message); return; }
   wsList = list || [];
@@ -173,6 +174,14 @@ async function start() {
   sb.rpc('lunex_log_access', { p_event: 'app_visit', p_product: 'rh', p_user_agent: navigator.userAgent }).then(() => {}, () => {});
 }
 
+$('lx-forgot')?.addEventListener('click', async () => {
+  const em = $('lx-email').value.trim();
+  if (!em) return showAuth('Digite seu e-mail no campo acima e toque de novo em "Esqueci minha senha".');
+  $('lx-forgot').disabled = true;
+  const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: new URL('../central-lunex/?acesso=recovery', location.href).href });
+  $('lx-forgot').disabled = false;
+  showAuth(error ? (/rate|limit|seconds/i.test(error.message) ? 'Aguarde alguns minutos e tente de novo.' : 'Não foi possível enviar: ' + error.message) : 'Se este e-mail tiver conta, enviamos um link para criar uma nova senha (veja também o spam).', !error);
+});
 $('lx-login')?.addEventListener('submit', async e => {
   e.preventDefault(); $('lx-login-btn').disabled = true; showAuth('Entrando…', true);
   const { error } = await sb.auth.signInWithPassword({ email: $('lx-email').value.trim(), password: $('lx-pass').value });

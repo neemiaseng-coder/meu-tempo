@@ -26,7 +26,7 @@ const toast=t=>{const el=document.createElement('div');el.className='toast';el.t
 const log=(event,product)=>sb.rpc('lunex_log_access',{p_event:event,p_product:product||null,p_user_agent:navigator.userAgent}).then(()=>{},()=>{});
 
 // ---------- autenticação ----------
-function showAuth(msg='',ok=false){$('appView').hidden=true;$('authView').hidden=false;$('authMsg').textContent=msg;$('authMsg').className='msg'+(msg?(ok?' ok':' err'):'');paintTheme()}
+function showAuth(msg='',ok=false){$('appView').hidden=true;const lb=$('launchBox');if(lb)lb.hidden=true;$('authView').hidden=false;$('authMsg').textContent=msg;$('authMsg').className='msg'+(msg?(ok?' ok':' err'):'');paintTheme()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;$('loginBox').hidden=b.dataset.mode!=='login';$('signupBox').hidden=b.dataset.mode!=='signup';$('authMsg').textContent=''});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('authMsg').textContent='Entrando…';$('authMsg').className='msg';
  const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;
@@ -36,7 +36,19 @@ $('signupForm').addEventListener('submit',async e=>{e.preventDefault();const pas
  const {data,error}=await sb.auth.signUp({email:$('suEmail').value.trim().toLowerCase(),password:pass,options:{data:{full_name:$('suName').value.trim()},emailRedirectTo:location.origin+location.pathname}});$('signupBtn').disabled=false;
  if(error)return showAuth(/already|registered/i.test(error.message)?'Este e-mail já tem conta. Use Entrar.':error.message);
  if(data.session)return start(data.user);showAuth('Conta criada! Enviamos um e-mail de confirmação para '+$('suEmail').value.trim()+'. Confirme e entre.',true)});
-document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]'))return;await sb.auth.signOut();me=null;admin=null;biz=null;rep=null;try{sessionStorage.removeItem('lx-logged')}catch(err){}showAuth('')});
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]'))return;await sb.auth.signOut();me=null;admin=null;biz=null;rep=null;$('loginBox').hidden=false;$('pwBox').hidden=true;try{sessionStorage.removeItem('lx-logged')}catch(err){}showAuth('')});
+
+// ---------- cliente: não usa o painel, vai direto para o aplicativo ----------
+function withInstall(u,on){if(!on)return u;try{const x=new URL(u,location.href);x.searchParams.set('instalar','1');return x.href}catch{return u}}
+function goClientApp(opts){
+ const apps=(access.apps||[]).filter(a=>a.unlocked&&a.url);
+ if(apps.length===1){location.replace(withInstall(apps[0].url,opts.install));return}
+ showAuth('');$('loginBox').hidden=true;$('signupBox').hidden=true;$('pwBox').hidden=true;
+ let box=$('launchBox');if(!box){box=document.createElement('div');box.id='launchBox';$('authMsg').before(box)}
+ box.hidden=false;
+ box.innerHTML=apps.length?'<h1>Seus aplicativos</h1><p class="muted small">Escolha qual deseja abrir.</p><div class="launch-list">'+apps.map(a=>'<a class="launch-app" href="'+esc(withInstall(a.url,opts.install))+'" style="--c:'+esc(a.color||'#5548E5')+'"><span class="app-icon">'+icon(a.icon)+'</span><b>'+esc(a.name)+'</b>'+icon('open')+'</a>').join('')+'</div><p class="auth-switch"><button type="button" class="link" data-logout>Sair</button></p>'
+  :'<h1>Acesso em preparação</h1><p class="muted small">Sua conta foi criada, mas ainda não há aplicativo liberado. Fale com o responsável pela LUNEX.</p><p class="auth-switch"><button type="button" class="link" data-logout>Sair</button></p>';
+}
 
 // ---------- primeiro acesso e redefinição de senha ----------
 const CENTRAL_URL=location.origin+location.pathname;
@@ -45,14 +57,15 @@ function showPw(user,kind){showAuth('');$('loginBox').hidden=true;$('signupBox')
 $('pwForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('pwNew').value,b=$('pwNew2').value;if(a.length<8)return showPw2('A senha precisa ter pelo menos 8 caracteres.');if(a!==b)return showPw2('As senhas não são iguais.');
  $('pwBtn').disabled=true;const {data,error}=await sb.auth.updateUser({password:a});$('pwBtn').disabled=false;
  if(error)return showPw2(/same|different/i.test(error.message)?'Use uma senha diferente da anterior.':'Não foi possível salvar: '+error.message);
- history.replaceState(null,'',CENTRAL_URL);$('pwBox').hidden=true;$('loginBox').hidden=false;log('password_set');toast('Senha salva.');start(data.user)});
+ history.replaceState(null,'',CENTRAL_URL);$('pwBox').hidden=true;$('loginBox').hidden=false;log('password_set');toast('Senha salva.');start(data.user,{install:ACESSO==='invite'})});
 function showPw2(m){$('authMsg').textContent=m;$('authMsg').className='msg err'}
 $('forgotBtn').addEventListener('click',async()=>{const em=$('email').value.trim();if(!em)return showAuth('Digite seu e-mail no campo acima e toque de novo em "Esqueci minha senha".');
  $('forgotBtn').disabled=true;const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:CENTRAL_URL+'?acesso=recovery'});$('forgotBtn').disabled=false;
  showAuth(error?(/rate|limit|seconds/i.test(error.message)?'Aguarde alguns minutos e tente de novo.':'Não foi possível enviar: '+error.message):'Se este e-mail tiver conta, enviamos um link para criar uma nova senha (veja também o spam).',!error)});
 
-async function start(user){
+async function start(user,opts={}){
  me=user;const r=await sb.rpc('lunex_my_access');if(r.error)return showAuth('Não foi possível carregar: '+r.error.message);access=r.data;
+ if(!access.is_admin)return goClientApp(opts);
  $('authView').hidden=true;$('appView').hidden=false;
  const name=user.user_metadata?.full_name||user.email.split('@')[0];$('meName').textContent=name;$('meAvatar').textContent=name.charAt(0).toUpperCase();$('meRole').textContent=access.is_admin?'Administrador LUNEX':'Cliente';
  document.querySelector('.me [data-logout]').innerHTML=icon('logout');$('meAvatarM').textContent=name.charAt(0).toUpperCase();

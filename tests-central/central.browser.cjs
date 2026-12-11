@@ -25,12 +25,11 @@ export function createClient(){return {auth:{getSession:async()=>({data:{session
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  async function open(role,vw,theme){const c=await b.newContext({viewport:vw});if(theme)await c.addInitScript(t=>{try{localStorage.setItem('lunex-ds-v1','1');localStorage.setItem('lunex-theme',t)}catch(e){}},theme);const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
   await p.route(/esm\.sh/,r=>r.fulfill({contentType:'application/javascript',body:mod(role)}));await p.goto('http://127.0.0.1:8791/');await p.waitForFunction(()=>!document.getElementById('lunex-intro'),null,{timeout:8000});return {p,errors}}
- // cliente
- let {p,errors}=await open('client',{width:420,height:900},'light');
- await p.locator('.app-card').first().waitFor();
- assert.equal(await p.locator('.app-card:not(.locked)').count(),1,'cliente vê 1 app liberado');
- assert.equal(await p.locator('#bottomNav .nav').count(),1,'cliente sem menus de admin');
- await p.screenshot({path:out+'/central-cliente.png',fullPage:true});assert.deepEqual(errors,[]);
+ // cliente: não vê o painel, vai direto para o app liberado
+ {const c=await b.newContext({viewport:{width:420,height:900}});const q=await c.newPage();const errs=[];q.on('pageerror',e=>errs.push(e.message));
+  await q.route(/esm\.sh/,r=>r.fulfill({contentType:'application/javascript',body:mod('client')}));await q.route(/^https:\/\/x\//,r=>r.fulfill({contentType:'text/html',body:'<title>app</title>ok'}));
+  await q.goto('http://127.0.0.1:8791/');await q.waitForURL(/^https:\/\/x\/fin/,{timeout:10000});assert.deepEqual(errs,[]);await c.close()}
+ let p,errors;
  // admin desktop
  ({p,errors}=await open('admin',{width:1440,height:900},'light'));
  await p.locator('.kpis .kpi').first().waitFor();assert.equal(await p.locator('.kpis .kpi').count(),4);assert.ok(await p.locator('.chart').count());assert.match(await p.locator('#crumbs').innerText(),/Dashboard/);

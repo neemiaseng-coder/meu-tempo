@@ -78,6 +78,7 @@ Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
 - Tema **LUNEX** dentro dos apps (padrão; os outros temas continuam disponíveis):
   - Meu Tempo: `src/lunex-theme.css` + `appearances.lunex` em `src/Appearance.jsx` (aplicado uma vez via `localStorage meu-tempo-lunex-v1-<user>`).
   - Meu Financeiro 19.4.0: `styles/lunex.css`, `THEMES.lunex`; `finance_user_preferences.theme_key` aceita `lunex` (default). Temas anteriores salvos em `backup_20261210.finance_user_preferences_theme_20261211` (Neemias `ocean`, Anelisa `lavender`).
+- **Marca própria do Meu Tempo (11/12)**: cronômetro com check no degradê LUNEX (`public/icons/tempo-*.png`, `public/brand/tempo-mark-128/256.png`; gerador `lunex-brand/mktempo.py`, fora do repo). Usada no ícone instalado, favicon, login (`Login.jsx`), topo (`LunexMark` em `Appearance.jsx`) e notificações. A abertura continua LUNEX.
 - Ícones dos apps instalados: `icons/lx-*.png` (LX + selo: relógio no Meu Tempo, carteira no Meu Financeiro). Gerador: `lunex-brand/mkicons.py` (fora do repo).
 - **Baixar app**: Central › Meus apps tem "Baixar app" (abre o app com `?instalar=1`) e "Enviar link" (copiar, WhatsApp, compartilhar). Cada app carrega `lunex-install.js`, que mostra a instalação (Android/PC: botão nativo; iPhone: instruções do Safari). Eventos `install_app` e `install_link` em `central.access_log`.
 - **Atenção**: a troca da abertura em 10/12 removeu `<div id="root">` do `index.html` do Meu Tempo (app em branco por ~1h). Corrigido em `b8962fb`. Ao editar o `index.html`, conferir que `#root` existe.

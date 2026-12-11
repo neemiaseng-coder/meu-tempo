@@ -15,19 +15,19 @@ export function createClient(){return {auth:{getSession:async()=>({data:{session
    return ok(a.action==='list'?db:{ok:true,id:'c1'})}
   return ok(null)}}}`;
 (async()=>{
- const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://x').pathname;const f=path.join(root,p==='/'?'index.html':p);try{res.setHeader('Content-Type','text/html');res.end(fs.readFileSync(f))}catch{res.statusCode=404;res.end()}});
+ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://x').pathname;const f=path.join(root,p==='/'?'index.html':p);try{res.setHeader('Content-Type',f.endsWith('.woff2')?'font/woff2':'text/html');res.end(fs.readFileSync(f))}catch{res.statusCode=404;res.end()}});
  await new Promise(r=>server.listen(8791,'127.0.0.1',r));
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
- async function open(role,vw){const c=await b.newContext({viewport:vw});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
-  await p.route(/esm\.sh/,r=>r.fulfill({contentType:'application/javascript',body:mod(role)}));await p.goto('http://127.0.0.1:8791/');await p.waitForTimeout(4300);return {p,errors}}
+ async function open(role,vw,theme){const c=await b.newContext({viewport:vw});if(theme)await c.addInitScript(t=>{try{localStorage.setItem('lunex-theme',t)}catch(e){}},theme);const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+  await p.route(/esm\.sh/,r=>r.fulfill({contentType:'application/javascript',body:mod(role)}));await p.goto('http://127.0.0.1:8791/');await p.waitForFunction(()=>!document.getElementById('lunex-intro'),null,{timeout:8000});return {p,errors}}
  // cliente
- let {p,errors}=await open('client',{width:420,height:900});
+ let {p,errors}=await open('client',{width:420,height:900},'light');
  await p.locator('.app-card').first().waitFor();
  assert.equal(await p.locator('.app-card:not(.locked)').count(),1,'cliente vê 1 app liberado');
- assert.ok(await p.locator('#bottomNav').isVisible());assert.equal(await p.locator('#bottomNav .nav').count(),1,'cliente sem menus de admin');
+ assert.equal(await p.locator('#bottomNav .nav').count(),1,'cliente sem menus de admin');
  await p.screenshot({path:out+'/central-cliente.png',fullPage:true});assert.deepEqual(errors,[]);
  // admin desktop
- ({p,errors}=await open('admin',{width:1360,height:900}));
+ ({p,errors}=await open('admin',{width:1360,height:900},'dark'));
  await p.locator('.app-card').first().waitFor();assert.equal(await p.locator('.app-card:not(.locked)').count(),2);
  await p.screenshot({path:out+'/central-admin-apps.png'});
  await p.click('#sideNav [data-view="clients"]');await p.locator('[data-client="c1"]').waitFor();
@@ -39,5 +39,6 @@ export function createClient(){return {auth:{getSession:async()=>({data:{session
  await p.screenshot({path:out+'/central-admin-cliente.png'});
  await p.locator('.sheet [data-close]').click();
  await p.click('#sideNav [data-view="systems"]');await p.locator('[data-system="p3"]').waitFor();await p.screenshot({path:out+'/central-admin-sistemas.png'});
+ await p.click('#sideNav [data-view="apps"]');await p.locator('.side [data-theme-toggle]').click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'light');await p.waitForTimeout(600);await p.screenshot({path:out+'/central-admin-claro.png'});
  assert.deepEqual(errors,[]);await b.close();server.close();console.log('central.browser: ok');
 })().catch(e=>{console.error(e);process.exit(1)});

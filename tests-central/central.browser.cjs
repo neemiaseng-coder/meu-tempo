@@ -1,0 +1,43 @@
+const {chromium}=require('/home/claude/teste-tarefas1/node_modules/playwright');const http=require('http');const fs=require('fs');const path=require('path');const assert=require('assert/strict');
+const root=path.resolve(__dirname,'..','central-lunex'),out=process.env.SHOTS||'/tmp';
+const mod=role=>`
+const isAdmin=${role==='admin'};window.calls=[];
+const products=[{id:'p1',slug:'meu-financeiro',name:'Meu Financeiro',description:'Contas, parcelas, metas e sonhos da família em um só lugar.',icon:'wallet',color:'#0b7a64',release_status:'available',active:true,position:1,url:'https://x/fin'},{id:'p2',slug:'meu-tempo',name:'Meu Tempo',description:'Tarefas, rotinas, reuniões e lembretes do seu dia.',icon:'clock',color:'#5b6cff',release_status:'available',active:true,position:2,url:'https://x/tempo'},{id:'p3',slug:'rh',name:'LUNEX RH',description:'Recrutamento, equipe, folha e ponto.',icon:'users',color:'#7a4658',release_status:'coming_soon',active:true,position:3,url:null},{id:'p4',slug:'odonto',name:'LUNEX Odonto',description:'Agenda, pacientes, prontuário e financeiro.',icon:'tooth',color:'#0e8bbd',release_status:'coming_soon',active:true,position:4,url:null}];
+const modules=[{id:'m1',product_id:'p3',slug:'recrutamento',name:'Recrutamento e Seleção',active:true,position:1},{id:'m2',product_id:'p3',slug:'folha',name:'Folha de Pagamento',active:true,position:2}];
+let entitlements=[{id:'e1',customer_id:'c1',product_id:'p1',module_id:null,source:'cortesia',status:'active',ends_at:null,created_at:'2026-12-10'}];
+const db={products,modules,customers:[{id:'c1',email:'anelisa@exemplo.com',full_name:'Anelisa (cliente de teste)',status:'active',created_at:'2026-12-10'}],members:[{customer_id:'c1',user_id:'u2',email:'anelisa@exemplo.com',role:'owner',last_sign_in_at:'2026-12-10'}],entitlements,notes:[]};
+const apps=()=>products.map(p=>({slug:p.slug,name:p.name,description:p.description,icon:p.icon,color:p.color,position:p.position,release_status:p.release_status,url:p.url,unlocked:isAdmin||entitlements.some(e=>e.product_id===p.id&&e.status==='active'),source:isAdmin?null:(entitlements.find(e=>e.product_id===p.id&&e.status==='active')||{}).source,ends_at:null,modules:modules.filter(m=>m.product_id===p.id).map(m=>({slug:m.slug,name:m.name,unlocked:isAdmin}))}));
+const ok=d=>Promise.resolve({data:d,error:null});
+export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:'u1',email:isAdmin?'neemias@exemplo.com':'anelisa@exemplo.com',user_metadata:{full_name:isAdmin?'Neemias Henrique':'Anelisa'}}}}}),onAuthStateChange(){},signOut:async()=>({})},
+ rpc(fn,a){window.calls.push(fn+':'+(a&&a.action||''));if(fn==='lunex_my_access')return ok({is_admin:isAdmin,customers:[],apps:apps()});
+  if(fn==='lunex_access_manage'){if(a.action==='grant'){entitlements.push({id:'e'+(entitlements.length+1),customer_id:a.payload.customer_id,product_id:a.payload.product_id,module_id:a.payload.module_id||null,source:a.payload.source,status:'active',ends_at:a.payload.ends_at||null});return ok({ok:true})}
+   if(a.action==='set_status'){const e=entitlements.find(x=>x.id===a.payload.id);e.status=a.payload.status;return ok({ok:true})}
+   return ok(a.action==='list'?db:{ok:true,id:'c1'})}
+  return ok(null)}}}`;
+(async()=>{
+ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://x').pathname;const f=path.join(root,p==='/'?'index.html':p);try{res.setHeader('Content-Type','text/html');res.end(fs.readFileSync(f))}catch{res.statusCode=404;res.end()}});
+ await new Promise(r=>server.listen(8791,'127.0.0.1',r));
+ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ async function open(role,vw){const c=await b.newContext({viewport:vw});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+  await p.route(/esm\.sh/,r=>r.fulfill({contentType:'application/javascript',body:mod(role)}));await p.goto('http://127.0.0.1:8791/');await p.waitForTimeout(4300);return {p,errors}}
+ // cliente
+ let {p,errors}=await open('client',{width:420,height:900});
+ await p.locator('.app-card').first().waitFor();
+ assert.equal(await p.locator('.app-card:not(.locked)').count(),1,'cliente vê 1 app liberado');
+ assert.ok(await p.locator('#bottomNav').isVisible());assert.equal(await p.locator('#bottomNav .nav').count(),1,'cliente sem menus de admin');
+ await p.screenshot({path:out+'/central-cliente.png',fullPage:true});assert.deepEqual(errors,[]);
+ // admin desktop
+ ({p,errors}=await open('admin',{width:1360,height:900}));
+ await p.locator('.app-card').first().waitFor();assert.equal(await p.locator('.app-card:not(.locked)').count(),2);
+ await p.screenshot({path:out+'/central-admin-apps.png'});
+ await p.click('#sideNav [data-view="clients"]');await p.locator('[data-client="c1"]').waitFor();
+ await p.click('[data-client="c1"]');await p.locator('.sheet [data-full="p2"]').waitFor({state:'attached'});
+ await p.locator('.sheet .ent[data-product="p2"] .switch').click();await p.waitForTimeout(300);
+ assert.ok(await p.locator('.sheet [data-full="p2"]').isChecked(),'liberou Meu Tempo');
+ await p.locator('.sheet label.mod:has([data-mod="m1"])').click();await p.waitForTimeout(300);
+ assert.ok(await p.locator('.sheet [data-mod="m1"]').isChecked(),'liberou módulo recrutamento');
+ await p.screenshot({path:out+'/central-admin-cliente.png'});
+ await p.locator('.sheet [data-close]').click();
+ await p.click('#sideNav [data-view="systems"]');await p.locator('[data-system="p3"]').waitFor();await p.screenshot({path:out+'/central-admin-sistemas.png'});
+ assert.deepEqual(errors,[]);await b.close();server.close();console.log('central.browser: ok');
+})().catch(e=>{console.error(e);process.exit(1)});

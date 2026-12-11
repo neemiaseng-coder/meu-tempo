@@ -81,6 +81,7 @@ Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
 - Ícones dos apps instalados: `icons/lx-*.png` (LX + selo: relógio no Meu Tempo, carteira no Meu Financeiro). Gerador: `lunex-brand/mkicons.py` (fora do repo).
 - **Baixar app**: Central › Meus apps tem "Baixar app" (abre o app com `?instalar=1`) e "Enviar link" (copiar, WhatsApp, compartilhar). Cada app carrega `lunex-install.js`, que mostra a instalação (Android/PC: botão nativo; iPhone: instruções do Safari). Eventos `install_app` e `install_link` em `central.access_log`.
 - **Atenção**: a troca da abertura em 10/12 removeu `<div id="root">` do `index.html` do Meu Tempo (app em branco por ~1h). Corrigido em `b8962fb`. Ao editar o `index.html`, conferir que `#root` existe.
+- **Endereços separados (10/12, 23h45)**: o Meu Tempo agora roda em `https://neemiaseng-coder.github.io/meu-tempo/app/` (manifest `scope`/`start_url` = `/meu-tempo/app/`, `id` mantido `/meu-tempo/`). A raiz `/meu-tempo/` só redireciona (`deploy/root-redirect.html`, copiado no workflow). Motivo: o escopo antigo `/meu-tempo/` incluía a Central (`/meu-tempo/central-lunex/`), e um app instalado abria o outro. `central.product_links` do Meu Tempo atualizado. Ideal futuro: Central num repositório próprio (criar repositório foi bloqueado nesta sessão).
 - Cores dos cartões em `central.products.color`: Financeiro #8b5cf6, Tempo #6c83eb, RH #4385f6, Odonto #2fb3e8.
 
 ## Meu Financeiro 19.3 (convites)

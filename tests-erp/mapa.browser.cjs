@@ -20,8 +20,7 @@ server.listen(8794,async()=>{const b=await chromium.launch({executablePath:'/usr
  await p.goto('http://127.0.0.1:8794/meu-tempo/erp/mapa-de-equipe.html#aracatuba/caixa');await p.waitForSelector('#dashboard:not([hidden])');await p.waitForTimeout(400);await p.screenshot({path:out+'/mapa-aracatuba.png'});
  // foto do cliente
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGMI9XiKFTEMLQkAkPNgge3MaHsAAAAASUVORK5CYII=','base64');
- p.on('dialog',d=>{console.log('dialog:',d.message());d.dismiss()});await p.click('#lx-cbrand .lxc-edit');const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('#lxp-up')]);await fc.setFiles({name:'logo.png',mimeType:'image/png',buffer:png});await p.waitForTimeout(600);await p.click('#lxp-save');await p.waitForTimeout(600);
- assert.ok(await p.locator('#lx-cbrand .lxc-img').count(),'logo aplicado');await p.screenshot({path:out+'/mapa-foto.png',clip:{x:0,y:0,width:260,height:220}});
+ p.on('dialog',d=>{console.log('dialog:',d.message());d.dismiss()});assert.ok(await p.isVisible('#lx-lunex'),'card LUNEX');assert.ok(await p.isVisible('#lx-cbrand'),'card da empresa');await p.screenshot({path:out+'/mapa-foto.png',clip:{x:0,y:0,width:260,height:220}});
  console.log('desktop errors',errors);
  // menu do ERP leva ao mapa
  await p.goto('http://127.0.0.1:8794/meu-tempo/erp/');await p.waitForFunction(()=>!document.getElementById('lunex-intro'),null,{timeout:8000});

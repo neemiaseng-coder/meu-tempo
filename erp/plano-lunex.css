@@ -1,0 +1,71 @@
+/* Plano original dentro do ERP: mesmo visual das outras telas (Design System LUNEX v2 / v3) */
+#pl { --olive: var(--b1, #5548E5); --olive2: #EEF2FF; --marsala: #4338CA; --red: #FEF2F2; --green: #ECFDF5; --yellow: #FFFBEB;
+  --ink: var(--x-ink, #0B0D14); --muted: var(--x-muted, #374151); --line: var(--x-line, #DCE1EB); --bg: transparent; --white: var(--x-surface, #fff);
+  background: transparent !important; color: var(--x-ink, #0B0D14) !important; font: 15px/1.5 var(--font-ui, 'Plus Jakarta Sans', system-ui, sans-serif);
+  max-width: 1320px; margin: 0 auto; padding: 0 0 96px; }
+#pl, #pl * { text-transform: none; letter-spacing: normal; }
+#pl *, #pl *::before, #pl *::after { box-sizing: border-box; }
+
+/* cabeçalho da tela (como nas outras telas) */
+#pl .pl-hero { display: flex; align-items: center; gap: 16px; padding: 22px 24px; margin: 0 0 14px; border-radius: 24px; background: linear-gradient(120deg, color-mix(in srgb, var(--b1, #5548E5) 11%, var(--x-surface, #fff)) 0%, var(--x-surface, #fff) 60%);
+  border: 1px solid color-mix(in srgb, var(--b1, #5548E5) 20%, var(--x-line, #DCE1EB)); box-shadow: var(--x-shadow); }
+#pl .pl-hero-ic { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--b-bg, linear-gradient(135deg, #5548E5, #8B5CF6)); color: var(--b-ink, #fff); box-shadow: 0 10px 20px -10px var(--b1, #5548E5); }
+#pl .pl-hero-ic svg { width: 26px; height: 26px; fill: currentColor; }
+#pl .pl-hero-txt { flex: 1; min-width: 0; }
+#pl .pl-hero-txt small { font-size: 12.5px; font-weight: 600; color: var(--x-faint, #6B7385); }
+#pl .pl-hero-txt h1 { margin: 2px 0 2px !important; font-size: clamp(22px, 2.4vw, 28px) !important; line-height: 1.15 !important; font-weight: 800 !important; letter-spacing: -.02em !important; color: var(--x-ink) !important; }
+#pl .pl-hero-txt p { margin: 0; color: var(--x-muted); font-size: 14px; }
+#pl .pl-hero-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 9999px; border: 1px solid var(--x-line2, #CBD2DF); background: var(--x-surface, #fff); color: var(--x-ink); font-weight: 600; font-size: 13px; text-decoration: none; white-space: nowrap; }
+#pl .pl-hero-btn svg { width: 18px; height: 18px; fill: currentColor; }
+#pl .pl-hero-btn:hover { border-color: var(--b1, #5548E5); color: var(--b1, #5548E5); }
+
+/* abas: rolam com a página (não ficam presas no topo) */
+#pl .pl-tabs { position: static !important; display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px !important; margin: 0 0 18px; border-radius: 9999px;
+  background: var(--x-surface, #fff) !important; border: 1px solid var(--x-line) !important; box-shadow: var(--x-shadow); width: fit-content; max-width: 100%; }
+#pl .pl-tabs::-webkit-scrollbar { display: none; }
+#pl .pl-tabs button { flex: none; height: 38px; min-height: 0; padding: 0 16px !important; border-radius: 9999px !important; border: 0 !important; background: transparent !important;
+  color: var(--x-muted) !important; font: 600 13px var(--font-ui, inherit) !important; letter-spacing: 0 !important; text-transform: none !important; cursor: pointer; white-space: nowrap; box-shadow: none !important; }
+#pl .pl-tabs button:hover { background: var(--x-surface2, #F2F4FA) !important; color: var(--x-ink) !important; }
+#pl .pl-tabs button.active { background: var(--b-bg, linear-gradient(135deg, #5548E5, #8B5CF6)) !important; color: var(--b-ink, #fff) !important; box-shadow: 0 8px 18px -10px var(--b1, #5548E5) !important; }
+
+/* conteúdo */
+#pl main { display: block; padding: 0 !important; margin: 0 !important; background: transparent !important; max-width: none !important; }
+#pl .page { padding: 0 !important; }
+#pl .page > .eyebrow:first-child { margin-top: 2px; }
+#pl .page h1 { font-size: clamp(22px, 2.6vw, 30px) !important; line-height: 1.2 !important; font-weight: 800 !important; letter-spacing: -.02em !important; margin: 4px 0 6px !important; color: var(--x-ink) !important; }
+#pl h2 { font-size: 19px !important; font-weight: 700 !important; letter-spacing: -.01em !important; color: var(--x-ink) !important; }
+#pl h3 { font-weight: 700 !important; color: var(--x-ink) !important; }
+#pl .eyebrow, #pl .number, #pl .date { color: var(--b1, #5548E5) !important; font-weight: 700 !important; font-size: 11.5px !important; letter-spacing: .06em !important; text-transform: uppercase !important; }
+#pl .lead { color: var(--x-muted) !important; font-size: 14.5px !important; }
+#pl .panel, #pl .card, #pl .city-card, #pl .tablewrap { background: var(--x-surface, #fff) !important; border: 1px solid var(--x-line) !important; border-radius: 24px !important; box-shadow: var(--x-shadow) !important; }
+#pl .panel.choice { border-left: 4px solid var(--b1, #5548E5) !important; }
+#pl .panel.choice:hover { transform: translateY(-1px); box-shadow: var(--x-pop) !important; }
+#pl .timeitem .date { background: color-mix(in srgb, var(--b1, #5548E5) 9%, var(--x-surface, #fff)) !important; border-radius: 14px !important; }
+#pl .covered-main span, #pl .sector-pills span, #pl .x-badge { border-radius: 9999px !important; }
+#pl table th { color: var(--x-muted) !important; font-weight: 700 !important; font-size: 11.5px !important; letter-spacing: .04em !important; text-transform: uppercase !important; background: var(--x-surface2, #F2F4FA) !important; }
+#pl table td { border-color: var(--x-line) !important; }
+#pl .cell.T, #pl .workday { background: var(--b1, #5548E5) !important; color: #fff !important; }
+#pl .cell.F, #pl .restday { background: color-mix(in srgb, var(--b1, #5548E5) 10%, var(--x-surface, #fff)) !important; color: var(--b1, #5548E5) !important; }
+/* painel financeiro escuro: título legível */
+#pl .finance-title { background: var(--b-bg, linear-gradient(135deg, #5548E5, #8B5CF6)) !important; color: var(--b-ink, #fff) !important; border-radius: 20px !important; }
+#pl .finance-title *, #pl .finance-title h2, #pl .finance-title h3, #pl .finance-title b, #pl .finance-title strong { color: var(--b-ink, #fff) !important; }
+#pl .finance-title .eyebrow, #pl .finance-title span { opacity: .9; }
+#pl .salary-total, #pl .total { border-radius: 16px !important; }
+#pl footer { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; margin-top: 22px; padding: 14px 18px; border-radius: 18px; background: var(--x-surface2, #F2F4FA) !important; color: var(--x-faint) !important; font-size: 12px; border: 0 !important; }
+#pl a { color: var(--b1, #5548E5); }
+
+/* tema escuro */
+html:root[data-theme="dark"] #pl .pl-tabs button.active { color: var(--b-ink, #fff) !important; }
+html:root[data-theme="dark"] #pl .timeitem .date { background: #202534 !important; }
+
+/* celular */
+@media (max-width: 820px) {
+  #pl { padding-bottom: 120px; }
+  #pl .pl-hero { flex-wrap: wrap; padding: 18px; gap: 12px; border-radius: 22px; }
+  #pl .pl-hero-ic { width: 44px; height: 44px; border-radius: 14px; }
+  #pl .pl-hero-btn { width: 100%; justify-content: center; }
+  #pl .pl-tabs { width: 100%; border-radius: 18px; }
+  #pl .home-layout { grid-template-columns: 1fr !important; }
+  #pl .finance-sidebar { position: static !important; }
+}
+body.lx-plano .lx-top .lx-crumb, body.lx-plano .lx-top .lx-crumb * { white-space: nowrap; }

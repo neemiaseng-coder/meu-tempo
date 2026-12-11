@@ -102,6 +102,11 @@ Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
 - **Foto do cliente**: `central.customers.photo_url`, bucket público `lunex-photos/<customer_id>/`, RPC `lunex_customer_photo_set`, `central.can_manage_customer()`. No ERP, clicar no avatar (titular/admin) troca a foto. `rh_workspaces` devolve `photo` e `can_manage`.
 - Dados: os 286 candidatos + 7 vagas continuam no artifact. Migração pelo próprio sistema: artifact › Importar e exportar › Backup completo (JSON) → ERP › Importar e exportar (mantém ids e todos os campos). Teste: `tests-erp/erp.browser.cjs`.
 
+## Primeiro acesso e redefinir senha (Central, 11/12/2026)
+- Central › Clientes › ficha: botão "Primeiro acesso / redefinir senha" (e-mail principal) e "Redefinir senha" em cada login. Abre diálogo: **Gerar link** (copiar/WhatsApp) ou **Enviar por e-mail**.
+- Edge Function `lunex-admin-auth` (só `lunex_role = admin`): `generateLink` invite (cria a conta; o gatilho `zz_link_customer_by_email` vincula ao cliente) ou recovery (se já existe); devolve `central-lunex/?acesso=invite|recovery#t=<hashed_token>`. Canal e-mail: `inviteUserByEmail` / `resetPasswordForEmail` (limite de envio do Supabase gratuito). Registra em `central.activity_log` via `public.lunex_auth_log` (só service_role).
+- Central: `?acesso=` + `#t=` → `verifyOtp` → tela "Crie sua senha"/"Redefinir senha" (`updateUser`), evento `password_set` em `access_log`. Login tem "Esqueci minha senha". Ninguém digita ou vê a senha do cliente.
+
 ## Meu Financeiro 19.3 (convites)
 - Link de convite sem limite de uso e sem validade (até desativar). Quem entra pelo link cria conta e fica `pending`; o titular libera (`finance_member_approve`), recusa/bloqueia ou remove. Só membros `active` contam para acesso e limite.
 - RPC `finance_my_membership` informa o status ao app; "Grupos de contas" fica recolhido.

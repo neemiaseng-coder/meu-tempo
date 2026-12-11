@@ -58,17 +58,17 @@ async function colorsFromImage(src) {
   return [a.hex, b ? b.hex : null];
 }
 function applyBrand(w) {
-  const [c1, c2] = pair(w); const s = document.body.style;
-  s.setProperty('--b1', c1); s.setProperty('--b2', c2);
-  s.setProperty('--b-ink', (lum(c1) + lum(c2)) / 2 > .45 ? '#0B0D14' : '#FFFFFF');
-  s.setProperty('--b-soft', mix(c1, '#FFFFFF', .9));
+  const [c1, c2] = pair(w); const solid = (w?.style || 'gradient') === 'solid'; const s = document.body.style;
+  s.setProperty('--b1', c1); s.setProperty('--b2', solid ? c1 : c2);
+  s.setProperty('--b-bg', solid ? c1 : `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)`);
+  s.setProperty('--b-ink', (solid ? lum(c1) : (lum(c1) + lum(c2)) / 2) > .45 ? '#0B0D14' : '#FFFFFF');
+  s.setProperty('--b-soft', mix(c1, '#FFFFFF', .88)); s.setProperty('--b-deep', mix(c1, '#000000', .25));
+  document.body.classList.add('lx-branded');
 }
 
-/* ---------- cartão da marca no topo ---------- */
+/* ---------- marca da empresa no alto do menu ---------- */
 let account = null;
-const route = () => (location.hash.slice(1) || 'dashboard').split(/[?-]/)[0];
 const initials = n => String(n || '?').trim().split(/\s+/).filter(x => x.length > 2 || /^[A-Z]/.test(x)).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
-function greet() { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
 function planLabel() {
   if (!account) return '';
   const sub = account.subscriptions?.find(s => ['active', 'past_due', 'pending'].includes(s.status));
@@ -76,26 +76,25 @@ function planLabel() {
   const acc = account.products?.find(p => p.slug === 'rh')?.access?.[0];
   return acc ? (acc.source === 'cortesia' ? 'Cortesia LUNEX' : acc.source === 'trial' ? 'Período de teste' : 'Plano ativo') : '';
 }
-function renderBar() {
+const logoHtml = (w, cls = '') => w.photo ? `<img class="lxc-img ${cls}" src="${esc(w.photo)}" alt="Logo ${esc(w.name)}">` : `<span class="lxc-ini ${cls}">${esc(initials(w.name))}</span>`;
+function renderSide() {
   const lx = L(); if (!lx?.ws) return;
   const w = lx.wsList.find(x => x.id === lx.ws); if (!w) return;
   applyBrand(w);
-  let bar = $('lx-brand');
-  if (!bar) {
-    const main = document.querySelector('main#view'); if (!main) return;
-    bar = document.createElement('section'); bar.id = 'lx-brand'; bar.className = 'lxb'; bar.setAttribute('aria-label', 'Sua empresa');
-    main.before(bar); document.body.classList.add('has-lxb');
+  const side = document.querySelector('.lx-side');
+  if (side) {
+    let box = $('lx-cbrand');
+    if (!box) { box = document.createElement('div'); box.id = 'lx-cbrand'; box.className = 'lxc'; side.prepend(box);
+      const foot = document.createElement('div'); foot.className = 'lxc-lunex'; foot.innerHTML = '<img src="./brand/lunex-mark-128.png" alt=""><span><b>LUNEX</b> ERP Gestão Empresarial</span>'; side.querySelector('.lx-me')?.before(foot); }
+    box.innerHTML = `${logoHtml(w)}<div class="lxc-txt"><b>${esc(w.name)}</b>${w.tagline ? `<small>${esc(w.tagline)}</small>` : ''}</div>
+      ${w.can_manage ? `<button type="button" class="lxc-edit" data-lxb="brand" title="Personalizar marca" aria-label="Personalizar marca">${ic('brush')}</button>` : ''}`;
   }
-  const first = (lx.user?.user_metadata?.full_name || lx.user?.email || '').split(/[\s@]/)[0];
-  const pl = planLabel();
-  bar.innerHTML = `<i class="lxb-orb a"></i><i class="lxb-orb b"></i>
-    <div class="lxb-logo${w.photo ? ' img' : ''}">${w.photo ? `<img src="${esc(w.photo)}" alt="Logo ${esc(w.name)}">` : `<b>${esc(initials(w.name))}</b>`}</div>
-    <div class="lxb-txt"><small>${esc(greet())}${first ? ', ' + esc(first.charAt(0).toUpperCase() + first.slice(1).toLowerCase()) : ''} · ERP Gestão Empresarial</small>
-      <h2>${esc(w.name)}</h2><p>${esc(w.tagline || 'Gestão de pessoas com a cara da sua empresa.')}</p></div>
-    <div class="lxb-act"><button type="button" class="lxu ok"></button>${pl ? `<span class="lxb-chip">${ic('check')}${esc(pl)}</span>` : ''}
-      <button type="button" class="lxb-btn" data-lxb="account">${ic('account')}<span>Minha conta</span></button>
-      ${w.can_manage ? `<button type="button" class="lxb-btn ghost" data-lxb="brand" title="Personalizar marca">${ic('brush')}<span>Personalizar</span></button>` : ''}</div>`;
-  bar.classList.toggle('compact', route() !== 'dashboard' || document.body.classList.contains('lx-mapa'));
+  const mt = document.querySelector('.lx-mtop .lx-mtitle');
+  if (mt) { let m = $('lx-mlogo'); if (!m) { m = document.createElement('span'); m.id = 'lx-mlogo'; mt.before(m); } m.innerHTML = logoHtml(w, 'sm'); }
+  const act = document.querySelector('.lx-top .lx-actions');
+  if (act && !act.querySelector('.lxu')) { const u = document.createElement('button'); u.type = 'button'; u.className = 'lxu ok'; act.prepend(u); }
+  const mact = document.querySelector('.lx-mtop .lx-mtitle');
+  if (mact && !document.querySelector('.lx-mtop .lxu')) { const u = document.createElement('button'); u.type = 'button'; u.className = 'lxu ok'; mact.after(u); }
   paintUpd();
 }
 function sideItem() {
@@ -110,7 +109,7 @@ async function loadAccount() {
   const lx = L(); if (!lx?.ws) return null;
   if (lx.mock) account = lx.mock.account || { customer: { name: lx.wsList[0].name }, subscriptions: [], payments: [], requests: [], products: [] };
   else { const { data, error } = await lx.sb.rpc('lunex_my_account', { p_customer: lx.ws }); if (error) { console.warn(error); return null; } account = data; }
-  renderBar(); return account;
+  return account;
 }
 
 /* ---------- painel Minha conta ---------- */
@@ -123,8 +122,11 @@ function dlg(id, cls) {
 const TABS = [['plano', 'Meu plano', 'plan'], ['cobrancas', 'Cobranças', 'card'], ['upgrade', 'Upgrade', 'up'], ['produtos', 'Produtos LUNEX', 'apps']];
 async function openAccount(tab = 'plano') {
   const d = dlg('lx-acc'); const lx = L(); const w = lx.wsList.find(x => x.id === lx.ws);
-  d.innerHTML = `<header class="lxa-head"><i class="lxb-orb a"></i><div class="lxb-logo sm${w.photo ? ' img' : ''}">${w.photo ? `<img src="${esc(w.photo)}" alt="">` : `<b>${esc(initials(w.name))}</b>`}</div>
-      <div><small>Minha conta LUNEX</small><h2>${esc(w.name)}</h2></div>
+  if (!account) await loadAccount();
+  const pl = planLabel();
+  d.innerHTML = `<header class="lxa-head">${logoHtml(w, 'md')}
+      <div><small>Minha conta LUNEX${pl ? ' · ' + esc(pl) : ''}</small><h2>${esc(w.name)}</h2></div>
+      ${w.can_manage ? `<button type="button" class="lxa-pers" data-lxb="brand">${ic('brush')}<span>Personalizar marca</span></button>` : ''}
       <button type="button" class="lxa-x" data-lxa="close" aria-label="Fechar">${ic('close')}</button></header>
     <nav class="lxa-tabs" role="tablist">${TABS.map(([k, t, i]) => `<button type="button" role="tab" data-lxa-tab="${k}" aria-selected="${k === tab}">${ic(i)}<span>${t}</span></button>`).join('')}</nav>
     <div class="lxa-body" id="lxa-body"><div class="lxa-load">Carregando…</div></div>`;
@@ -208,32 +210,40 @@ async function request(kind, prod, btn) {
 let draft = null;
 function openBrand() {
   const lx = L(); const w = lx.wsList.find(x => x.id === lx.ws); if (!w?.can_manage) return;
-  const [c1, c2] = pair(w); draft = { name: w.name, tagline: w.tagline || '', c1, c2, photo: w.photo, blob: null };
+  $('lx-acc')?.open && $('lx-acc').close();
+  const [c1, c2] = pair(w); draft = { name: w.name, tagline: w.tagline || '', c1, c2, style: w.style || 'gradient', photo: w.photo, blob: null };
   const d = dlg('lx-brand-dlg', 'brand');
   d.innerHTML = `<header class="lxa-plain"><div><small>Identidade visual</small><h2>Personalizar marca</h2></div><button type="button" class="lxa-x dark" data-lxa="close" aria-label="Fechar">${ic('close')}</button></header>
-    <div class="lxa-body"><div class="lxp-prev" id="lxp-prev"></div>
+    <div class="lxa-body lxp-wrap"><div class="lxp-prev" id="lxp-prev"></div>
       <div class="lxp-form">
-        <div class="lxp-logo"><button type="button" class="lxa-cta sm ghost" id="lxp-up">${ic('image')}Enviar logo</button><small>PNG, JPG ou WebP até 3 MB. Fundo transparente fica melhor.</small></div>
+        <div class="lxp-logo"><button type="button" class="lxa-cta sm ghost" id="lxp-up">${ic('image')}Enviar logo</button><small>PNG, JPG ou WebP até 3 MB. Logo com fundo transparente fica melhor.</small></div>
         <label class="lxa-field"><span>Nome da empresa</span><input data-keep id="lxp-name" maxlength="120" value="${esc(draft.name)}"></label>
-        <label class="lxa-field"><span>Frase da marca</span><input data-keep id="lxp-tag" maxlength="140" placeholder="Ex.: A melhor pizza da região" value="${esc(draft.tagline)}"></label>
+        <label class="lxa-field"><span>Frase da marca (opcional)</span><input data-keep id="lxp-tag" maxlength="140" placeholder="Ex.: A pizza que reúne a família" value="${esc(draft.tagline)}"></label>
+        <div class="lxa-field"><span>Fundo do menu</span><div class="lxp-seg" role="radiogroup">
+          <button type="button" role="radio" data-style="gradient" aria-checked="${draft.style === 'gradient'}"><i class="sw g"></i>Degradê</button>
+          <button type="button" role="radio" data-style="solid" aria-checked="${draft.style === 'solid'}"><i class="sw s"></i>Cor sólida</button></div></div>
         <div class="lxp-colors"><label><span>Cor principal</span><input type="color" id="lxp-c1" value="${c1}"><code id="lxp-c1t">${c1}</code></label>
-          <label><span>Cor de apoio</span><input type="color" id="lxp-c2" value="${c2}"><code id="lxp-c2t">${c2}</code></label>
-          <button type="button" class="lxa-link" id="lxp-auto" ${draft.photo ? '' : 'disabled'}>${ic('wand')}Usar cores do logo</button></div>
+          <label id="lxp-c2w"><span>Segunda cor do degradê</span><input type="color" id="lxp-c2" value="${c2}"><code id="lxp-c2t">${c2}</code></label></div>
+        <button type="button" class="lxa-link" id="lxp-auto" ${draft.photo ? '' : 'disabled'}>${ic('wand')}Usar cores do logo</button>
       </div></div>
     <footer class="lxa-foot"><button type="button" class="lxa-link" id="lxp-reset">Voltar ao padrão LUNEX</button><button type="button" class="lxa-cta" id="lxp-save">Salvar marca</button></footer>`;
   d.showModal(); prev();
   const sync = () => { draft.name = $('lxp-name').value; draft.tagline = $('lxp-tag').value; draft.c1 = $('lxp-c1').value.toUpperCase(); draft.c2 = $('lxp-c2').value.toUpperCase(); $('lxp-c1t').textContent = draft.c1; $('lxp-c2t').textContent = draft.c2; prev(); };
   d.querySelectorAll('input').forEach(i => i.addEventListener('input', sync));
+  d.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { draft.style = b.dataset.style; d.querySelectorAll('[data-style]').forEach(x => x.setAttribute('aria-checked', x === b)); prev(); });
   $('lxp-auto').onclick = async () => { const r = await colorsFromImage(draft.photo).catch(() => null); if (!r) return toast('Não encontrei cores marcantes no logo.', true); setColors(r[0], r[1] || pair({ brand1: r[0] })[1]); };
-  $('lxp-reset').onclick = () => setColors(DEF1, DEF2);
+  $('lxp-reset').onclick = () => { draft.style = 'gradient'; d.querySelectorAll('[data-style]').forEach(x => x.setAttribute('aria-checked', x.dataset.style === 'gradient')); setColors(DEF1, DEF2); };
   $('lxp-up').onclick = pickLogo; $('lxp-save').onclick = saveBrand;
 }
 function setColors(a, b) { $('lxp-c1').value = a.toLowerCase(); $('lxp-c2').value = b.toLowerCase(); $('lxp-c1').dispatchEvent(new Event('input')); }
 function prev() {
-  const p = $('lxp-prev'); if (!p) return; const ink = (lum(draft.c1) + lum(draft.c2)) / 2 > .45 ? '#0B0D14' : '#FFFFFF';
-  p.style.cssText = `--b1:${draft.c1};--b2:${draft.c2};--b-ink:${ink}`;
-  p.innerHTML = `<div class="lxb mini"><i class="lxb-orb a"></i><i class="lxb-orb b"></i><div class="lxb-logo${draft.photo ? ' img' : ''}">${draft.photo ? `<img src="${esc(draft.photo)}" alt="">` : `<b>${esc(initials(draft.name))}</b>`}</div>
-    <div class="lxb-txt"><small>Bom dia · ERP Gestão Empresarial</small><h2>${esc(draft.name || 'Sua empresa')}</h2><p>${esc(draft.tagline || 'Gestão de pessoas com a cara da sua empresa.')}</p></div></div>`;
+  const p = $('lxp-prev'); if (!p) return; const solid = draft.style === 'solid';
+  const ink = (solid ? lum(draft.c1) : (lum(draft.c1) + lum(draft.c2)) / 2) > .45 ? '#0B0D14' : '#FFFFFF';
+  $('lxp-c2w').hidden = solid;
+  p.style.cssText = `--b1:${draft.c1};--b2:${solid ? draft.c1 : draft.c2};--b-ink:${ink};--b-bg:${solid ? draft.c1 : `linear-gradient(135deg, ${draft.c1} 0%, ${draft.c2} 100%)`}`;
+  const w = { name: draft.name || 'Sua empresa', photo: draft.photo };
+  p.innerHTML = `<small class="lxp-cap">Prévia do menu</small><div class="lxp-side"><div class="lxc">${logoHtml(w)}<div class="lxc-txt"><b>${esc(w.name)}</b>${draft.tagline ? `<small>${esc(draft.tagline)}</small>` : ''}</div></div>
+    <div class="lxp-items"><span class="on">${ic('apps')}Dashboard</span><span>${ic('users')}Candidatos</span><span>${ic('clock')}Agenda</span></div></div>`;
 }
 async function logoBlob(file) {
   const img = await createImageBitmap(file); const size = 512, k = Math.min(size / img.width, size / img.height) * .92;
@@ -265,8 +275,8 @@ async function saveBrand() {
         const r = await lx.sb.rpc('lunex_customer_photo_set', { p_customer: lx.ws, p_url: url }); if (r.error) throw r.error;
       }
     }
-    if (!lx.mock) { const { error } = await lx.sb.rpc('lunex_customer_brand_set', { p_customer: lx.ws, p_name: draft.name.trim(), p_tagline: draft.tagline, p_primary: draft.c1, p_secondary: draft.c2 }); if (error) throw error; }
-    Object.assign(w, { name: draft.name.trim(), tagline: draft.tagline.trim() || null, brand1: draft.c1, brand2: draft.c2, photo: url });
+    if (!lx.mock) { const { error } = await lx.sb.rpc('lunex_customer_brand_set', { p_customer: lx.ws, p_name: draft.name.trim(), p_tagline: draft.tagline, p_primary: draft.c1, p_secondary: draft.c2, p_style: draft.style }); if (error) throw error; }
+    Object.assign(w, { name: draft.name.trim(), tagline: draft.tagline.trim() || null, brand1: draft.c1, brand2: draft.c2, style: draft.style, photo: url });
     lx.paint(); $('lx-brand-dlg').close(); toast('Marca atualizada.');
   } catch (e) { toast('Não foi possível salvar: ' + (e.message || e), true); btn.disabled = false; btn.textContent = 'Salvar marca'; }
 }
@@ -291,7 +301,7 @@ function updState() {
 }
 function paintUpd() {
   const st = updState(); const el = document.querySelectorAll('.lxu'); if (!el.length) return;
-  const T = { ok: ['Sistema atualizado', 'check'], working: ['Em atualização', 'up'], new: ['Nova versão · clique para atualizar', 'up'] };
+  const T = { ok: ['Sistema atualizado', 'check'], working: ['Em atualização', 'up'], new: ['Nova versão · atualizar', 'up'] };
   const tip = st === 'working' ? 'Estamos melhorando o sistema: ' + (UPD.working?.title || '') + '. Você pode continuar usando normalmente.'
     : st === 'new' ? 'Uma nova versão foi publicada' + (UPD.latest?.message ? ': ' + UPD.latest.message : '') + '. Clique para atualizar.'
     : 'Você está na versão mais recente' + (UPD.loaded?.at ? ' (publicada em ' + new Date(UPD.loaded.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + ')' : '') + '.';
@@ -319,6 +329,5 @@ document.addEventListener('click', e => {
   const rq = e.target.closest('[data-lxa-req]'); if (rq) return request(rq.dataset.lxaReq, rq.dataset.prod, rq);
 });
 let first = true;
-document.addEventListener('lx:paint', () => { sideItem(); renderBar(); if (first) { first = false; loadAccount(); checkUpdate(); } });
-window.addEventListener('hashchange', () => { $('lx-brand')?.classList.toggle('compact', route() !== 'dashboard' || document.body.classList.contains('lx-mapa')); });
+document.addEventListener('lx:paint', () => { sideItem(); renderSide(); if (first) { first = false; loadAccount(); checkUpdate(); } });
 if (L()?.ws) document.dispatchEvent(new CustomEvent('lx:paint'));

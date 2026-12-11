@@ -18,10 +18,10 @@ server.listen(8795,async()=>{const b=await chromium.launch({executablePath:'/usr
   await p.route(/esm\.sh/,r=>r.fulfill({contentType:'application/javascript',body:'export const createClient=()=>null;'}));
   await p.goto('http://127.0.0.1:8795'+url);await p.waitForFunction(()=>!document.getElementById('lunex-intro'),null,{timeout:8000});await p.waitForTimeout(700);return {p,errors}}
  let {p,errors}=await open({width:1440,height:900});
- assert.ok(await p.isVisible('#lx-brand h2'),'cartão da marca');assert.equal(await p.textContent('#lx-brand h2'),'Pizzaria Dom Belloni');
- assert.match(await p.textContent('.lxu'),/Sistema atualizado/);assert.match(await p.textContent('.lxb-chip'),/Cortesia LUNEX/);
+ assert.ok(await p.isVisible('#lx-cbrand b'),'marca no menu');assert.equal(await p.textContent('#lx-cbrand b'),'Pizzaria Dom Belloni');assert.equal(await p.$('#lx-brand'),null,'sem cartão no topo');
+ assert.match(await p.textContent('.lx-top .lxu'),/Sistema atualizado/);
  await p.screenshot({path:out+'/brand-dashboard.png'});
- await p.click('.lx-side [data-r="candidatos"]');await p.waitForTimeout(400);assert.ok(await p.$eval('#lx-brand',e=>e.classList.contains('compact')));await p.screenshot({path:out+'/brand-compact.png'});
+ await p.click('.lx-side [data-r="candidatos"]');await p.waitForTimeout(400);await p.screenshot({path:out+'/brand-compact.png'});
  // minha conta
  await p.click('#lx-acc-item');await p.waitForSelector('#lx-acc[open] .lxa-plan');await p.screenshot({path:out+'/acc-plano.png'});
  await p.click('[data-lxa-tab="cobrancas"]');await p.waitForTimeout(200);assert.match(await p.textContent('#lxa-body'),/Nenhuma cobrança/);await p.screenshot({path:out+'/acc-cobrancas.png'});
@@ -34,13 +34,17 @@ server.listen(8795,async()=>{const b=await chromium.launch({executablePath:'/usr
  const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('#lxp-up')]);await fc.setFiles({name:'logo.png',mimeType:'image/png',buffer:logo});await p.waitForTimeout(800);
  const c1=await p.inputValue('#lxp-c1');console.log('cor do logo',c1,await p.inputValue('#lxp-c2'));assert.ok(/^#[cd]/i.test(c1)||/^#f/i.test(c1),'puxou cor do logo');
  await p.fill('#lxp-tag','Sabor que reúne a família');await p.screenshot({path:out+'/brand-edit.png'});
- await p.click('#lxp-save');await p.waitForTimeout(500);assert.match(await p.textContent('#lx-brand p'),/Sabor que reúne/);assert.ok(await p.$('#lx-brand .lxb-logo img'));await p.screenshot({path:out+'/brand-custom.png'});
+ await p.click('[data-style="solid"]');await p.waitForTimeout(150);assert.ok(await p.isHidden('#lxp-c2w'),'cor sólida esconde 2ª cor');await p.screenshot({path:out+'/brand-edit-solid.png'});
+ await p.click('#lxp-save');await p.waitForTimeout(500);assert.match(await p.textContent('#lx-cbrand small'),/Sabor que reúne/);assert.ok(await p.$('#lx-cbrand img'));
+ const bg=await p.evaluate(()=>getComputedStyle(document.getElementById('lx-cbrand')).backgroundImage);assert.equal(bg,'none','sólido sem degradê');await p.screenshot({path:out+'/brand-custom.png'});
+ await p.click('#lx-cbrand .lxc-edit');await p.click('[data-style="gradient"]');await p.click('#lxp-save');await p.waitForTimeout(400);
+ assert.match(await p.evaluate(()=>getComputedStyle(document.getElementById('lx-cbrand')).backgroundImage),/gradient/);await p.screenshot({path:out+'/brand-custom-grad.png'});
  // nova versão publicada
  ver={version:'bbb2222',at:new Date().toISOString(),message:'Marca da empresa'};await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForTimeout(500);
- assert.match(await p.textContent('.lxu'),/Nova versão/);await p.screenshot({path:out+'/brand-newver.png',clip:{x:260,y:60,width:1180,height:200}});
+ assert.match(await p.textContent('.lx-top .lxu'),/Nova versão/);await p.screenshot({path:out+'/brand-newver.png',clip:{x:600,y:0,width:840,height:70}});
  console.log('desktop errors',errors);
  ver={version:'bbb2222',at:new Date(Date.now()-3600e3).toISOString(),message:''};
- ({p,errors}=await open({width:1440,height:900},'light',{updWorking:{title:'Marca da sua empresa',at:new Date().toISOString()}}));assert.match(await p.textContent('.lxu'),/Em atualização/);await p.screenshot({path:out+'/brand-working.png',clip:{x:260,y:60,width:1180,height:200}});
+ ({p,errors}=await open({width:1440,height:900},'light',{updWorking:{title:'Marca da sua empresa',at:new Date().toISOString()}}));assert.match(await p.textContent('.lx-top .lxu'),/Em atualização/);await p.screenshot({path:out+'/brand-working.png',clip:{x:600,y:0,width:840,height:70}});
  ({p,errors}=await open({width:390,height:844}));await p.screenshot({path:out+'/brand-mobile.png'});
  await p.click('.lx-tabs [data-r="candidatos"]');await p.waitForTimeout(400);await p.screenshot({path:out+'/brand-mobile-compact.png'});
  await p.click('[data-lx="drawer"]');await p.waitForTimeout(300);await p.click('#lx-acc-item');await p.waitForTimeout(400);await p.screenshot({path:out+'/acc-mobile.png'});

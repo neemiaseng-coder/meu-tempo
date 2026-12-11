@@ -62,9 +62,13 @@ Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
 2. (FEITO via SQL) Schemas expostos.
 3. (FEITO, publicado) Ajustar o front-end do Meu Tempo (`src/main.jsx`) para apontar para o Core: trocar as variáveis `VITE_SUPABASE_*` (inclusive no workflow do GitHub Pages) e criar o client com `db: { schema: 'tempo' }`. Testar login e dados dos 2 usuários.
 4. Pausar o projeto Meu-Tempo depois que o usuário validar o app (hoje está congelado, somente leitura).
-5. (FEITO 10/12) Central LUNEX nova em `central-lunex/index.html` (https://neemiaseng-coder.github.io/meu-tempo/central-lunex/): login/cadastro único, Meus apps (cartões com liberado/bloqueado e link), e para admin: Clientes (liberar sistema completo ou módulos, tipo Cortesia/Pago/Assinatura/Teste, validade, vincular/remover logins, anotações) e Sistemas (nome, descrição, link, situação, ícone, cor, módulos). Painel antigo preservado em `central-lunex/gestao.html` (planos, assinaturas, recebíveis, atualizações, suporte). Links dos apps em `central.product_links` (environment = production). `lunex_my_access()` vincula a conta ao cliente com o mesmo e-mail (`central.link_my_customer`).
-6. LUNEX RH: levar o sistema de recrutamento (hoje um artifact no Claude) para o schema `rh`, com `customer_id` e `central.has_access('rh','recrutamento')` no RLS.
-7. LUNEX Odonto (para a clínica da Anelisa) no schema `odonto`, no mesmo padrão.
+5. (FEITO 10/12) **Central LUNEX** (única; a antiga foi removida, `gestao.html` só redireciona): https://neemiaseng-coder.github.io/meu-tempo/central-lunex/ — arquivos `index.html`, `styles.css`, `app.js`, fonte Inter local (`fonts/`). Tema claro/escuro (`localStorage lunex-theme`), degradê azul→ciano, abertura LUNEX nova (também no Meu Tempo e Meu Financeiro).
+   - Cliente: Meus apps. Admin: Meus apps, Clientes (liberações por sistema/módulo, tipo, validade, logins, anotações), Financeiro (recebíveis + baixa, assinaturas, planos e preços + histórico; RPC `lunex_manage`), Relatórios (7/30/90 dias, KPIs, acessos por dia/sistema/usuário, CSV; RPC `lunex_reports`), Sistemas, Atualizações (versões, itens, registrar publicação; `lunex_manage`/`lunex_workflow`), Suporte (chamados, respostas, encerrar), Auditoria (alterações com antes/depois, acessos, sessões de login, CSV).
+   - Auditoria: `central.audit_log` preenchida por gatilho `zz_audit` em todas as tabelas `central.*` relevantes e em `public.finance_members/finance_invites/finance_households`.
+   - Acessos: `central.access_log` via RPC `lunex_log_access(evento, produto)`; eventos `central_login`, `central_visit`, `open_app`, `app_visit` (Meu Tempo e Meu Financeiro registram ao abrir).
+   - Nomes: LUNEX Meu Financeiro, LUNEX Meu Tempo, LUNEX ERP Gestão Empresarial (slug `rh`), LUNEX ERP Gestão Clínica (slug `odonto`).
+6. LUNEX ERP Gestão Empresarial (slug `rh`): levar o sistema de recrutamento (hoje um artifact no Claude) para o schema `rh`, com `customer_id` e `central.has_access('rh','recrutamento')` no RLS.
+7. LUNEX ERP Gestão Clínica (slug `odonto`, para a clínica da Anelisa) no schema `odonto`, no mesmo padrão.
 8. Antes de vender: ligar a proteção contra senhas vazadas (Auth) e planejar o Supabase Pro (o plano gratuito pausa por inatividade e não tem backup).
 
 ## Repositórios (GitHub: neemiaseng-coder)

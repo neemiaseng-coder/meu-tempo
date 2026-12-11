@@ -92,6 +92,7 @@ function App(){
  const{data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>{if(active)setUser(s?.user||null)});
  return()=>{active=false;subscription.unsubscribe()}
  },[]);
+ useEffect(()=>{if(!supabase||!user?.id)return;supabase.schema('public').rpc('lunex_log_access',{p_event:'app_visit',p_product:'meu-tempo',p_user_agent:navigator.userAgent}).then(()=>{},()=>{})},[user?.id]);
  const load=async(isCurrent)=>{if(!supabase||!user){setLoadedUserId(null);setBusy(false);return}
  setBusy(true);
  setHistoryError('');

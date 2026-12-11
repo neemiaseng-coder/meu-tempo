@@ -3,157 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070d1a">
+<meta name="theme-color" content="#060b16">
 <title>Central LUNEX</title>
-<link rel="preload" href="./fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){var t;try{t=localStorage.getItem('lunex-theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t})()</script>
-<style>
-@font-face{font-family:"Plus Jakarta Sans";src:url("./fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Plus Jakarta Sans";src:url("./fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2") format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-#lunex-intro{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:hidden;background:#050a16;color:#eef6ff;font-family:"Plus Jakarta Sans","Figtree",Inter,system-ui,sans-serif;transition:opacity .45s ease;pointer-events:all}
-#lunex-intro.lunex-done{opacity:0;pointer-events:none}
-#lunex-intro .lx-orb{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(70px);opacity:0;animation:lxOrb 3.5s ease-out both}
-#lunex-intro .lx-orb.a{left:-18vmax;top:-22vmax;background:radial-gradient(circle,#2563eb 0%,transparent 65%)}
-#lunex-intro .lx-orb.b{right:-20vmax;bottom:-24vmax;background:radial-gradient(circle,#06b6d4 0%,transparent 65%);animation-delay:.15s}
-#lunex-intro .lx-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:44px 44px;mask:radial-gradient(circle at 50% 50%,#000 0%,transparent 62%);-webkit-mask:radial-gradient(circle at 50% 50%,#000 0%,transparent 62%);opacity:0;animation:lxFade 3.5s ease both}
-#lunex-intro .lx-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px}
-#lunex-intro .lx-word{position:relative;display:flex;align-items:center;font-weight:800;font-size:clamp(64px,17vw,168px);line-height:1;letter-spacing:-.06em;animation:lxPop 3.5s cubic-bezier(.2,.8,.2,1) both}
-#lunex-intro .lx-word span{display:inline-block;background:linear-gradient(120deg,#60a5fa 0%,#3b82f6 30%,#22d3ee 70%,#a5f3fc 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:lxShine 3.5s ease-in-out both}
-#lunex-intro .lx-word .lx-mid{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;animation:lxMid 3.5s cubic-bezier(.65,0,.25,1) both,lxShine 3.5s ease-in-out both}
-#lunex-intro .lx-word::after{content:"";position:absolute;left:4%;right:4%;bottom:-14px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#3b82f6,#22d3ee,transparent);transform:scaleX(0);animation:lxLine 3.5s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 0 22px #22d3ee99}
-#lunex-intro .lx-tag{font-size:clamp(10px,1.6vw,13px);font-weight:600;letter-spacing:.42em;text-transform:uppercase;color:#9cc7ff;opacity:0;transform:translateY(8px);animation:lxTag 3.5s ease both;padding-left:.42em}
-@keyframes lxOrb{0%{opacity:0;transform:scale(.8)}30%{opacity:.55}100%{opacity:.45;transform:scale(1.08)}}
-@keyframes lxFade{0%,10%{opacity:0}40%,100%{opacity:1}}
-@keyframes lxPop{0%{opacity:0;transform:scale(.86);filter:blur(8px)}18%{opacity:1;transform:scale(1);filter:blur(0)}88%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1.02)}}
-@keyframes lxMid{0%,26%{max-width:0;opacity:0}52%,100%{max-width:2.6em;opacity:1}}
-@keyframes lxShine{0%,40%{background-position:100% 0}75%,100%{background-position:0 0}}
-@keyframes lxLine{0%,46%{transform:scaleX(0)}68%,100%{transform:scaleX(1)}}
-@keyframes lxTag{0%,58%{opacity:0;transform:translateY(8px)}76%,100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#lunex-intro *,#lunex-intro *::after{animation:none!important}#lunex-intro .lx-mid{max-width:2.6em;opacity:1}#lunex-intro .lx-tag,#lunex-intro .lx-grid{opacity:1;transform:none}#lunex-intro .lx-word::after{transform:none}#lunex-intro .lx-orb{opacity:.45}}
-
-/* LUNEX · identidade visual (degradê azul → ciano, claro/escuro) */
-:root{--grad:linear-gradient(135deg,#2563eb 0%,#0ea5e9 55%,#22d3ee 100%);--grad-soft:linear-gradient(135deg,#2563eb22,#22d3ee22);--blue:#2563eb;--cyan:#06b6d4;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--radius:18px;font-family:"Plus Jakarta Sans",Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-:root,[data-theme="dark"]{--bg:#060b16;--bg2:#0a1120;--panel:#0e1627;--panel2:#141e33;--line:#1e2a42;--line2:#2a3a58;--ink:#eef4fc;--muted:#8c9bb5;--shadow:0 20px 50px #0007;--glass:#0b1322d9;--chip:#16223a;color-scheme:dark}
-[data-theme="light"]{--bg:#f3f6fb;--bg2:#eaf0f8;--panel:#ffffff;--panel2:#f1f5fb;--line:#e2e8f2;--line2:#cfd8e6;--ink:#0c1729;--muted:#5f6e88;--shadow:0 18px 40px #1a2b4a14;--glass:#ffffffe0;--chip:#eef3fa;color-scheme:light}
-*{box-sizing:border-box}html,body{background:var(--bg);color:var(--ink)}
-body{margin:0;min-height:100dvh;background:radial-gradient(900px 480px at 100% -8%,#22d3ee1f,transparent 60%),radial-gradient(800px 500px at -10% 0%,#2563eb22,transparent 55%),var(--bg);transition:background .3s,color .3s}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;background:var(--grad);color:#fff;font-weight:700;letter-spacing:-.01em;box-shadow:0 8px 20px #0ea5e933;transition:transform .12s,box-shadow .12s,filter .12s}
-button:hover{filter:brightness(1.06)}button:active{transform:scale(.98)}
-button.ghost{background:var(--panel2);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
-button.danger{background:#ef44441a;color:#ef4444;box-shadow:none}
-button:disabled{opacity:.5;cursor:default}
-input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);outline:none;transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 4px #06b6d41f}
-label{display:grid;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)}
-[hidden]{display:none!important}
-.muted{color:var(--muted)}.small{font-size:12.5px}
-svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-
-/* marca */
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-.brand-mark{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;letter-spacing:-.06em;background:var(--grad);color:#fff;box-shadow:0 10px 24px #0ea5e94d}
-.brand-mark b{color:#fff;opacity:.85}
-.brand-name{font-weight:800;letter-spacing:.14em;font-size:15px}.brand-sub{font-size:11px;color:var(--muted);font-weight:600}
-
-/* login */
-.auth{min-height:100dvh;display:grid;place-items:center;padding:24px}
-.auth-card{position:relative;width:min(430px,100%);background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:30px;box-shadow:var(--shadow);overflow:hidden}
-.auth-card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--grad)}
-.auth h1{font-size:26px;margin:0 0 6px;letter-spacing:-.03em}.auth form{display:grid;gap:14px;margin-top:20px}
-.auth-switch{margin-top:16px;text-align:center;font-size:13px;color:var(--muted)}
-.link{background:none;box-shadow:none;padding:0;color:var(--cyan);font-weight:800;text-decoration:none}
-.msg{font-size:13px;line-height:1.45;margin-top:12px}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
-.theme-btn{position:absolute;top:18px;right:18px;width:38px;height:38px;padding:0;border-radius:12px;display:grid;place-items:center;background:var(--panel2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
-
-/* layout */
-.app{display:grid;grid-template-columns:260px 1fr;min-height:100dvh}
-.side{position:sticky;top:0;height:100dvh;padding:24px 16px;border-right:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:6px}
-.side .brand{padding:0 6px}
-.nav{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;box-shadow:none;color:var(--muted);padding:12px 14px;border-radius:14px;font-weight:700}
-.nav:hover{background:var(--panel2);color:var(--ink);filter:none}
-.nav.active{background:var(--grad-soft);color:var(--ink);box-shadow:inset 3px 0 0 var(--cyan)}
-.nav.active svg{color:var(--cyan)}
-.side .spacer{flex:1}
-.me{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
-.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--grad);color:#fff;flex:none}
-.me .who{min-width:0;flex:1}.me .who b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me .who small{font-size:11px;color:var(--muted)}
-.me button{width:34px;height:34px;padding:0;display:grid;place-items:center}
-.main{padding:32px clamp(16px,4vw,48px) 110px;max-width:1200px;width:100%}
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px}
-.top h1{margin:0;font-size:clamp(24px,3.2vw,34px);letter-spacing:-.035em;font-weight:800}.top p{margin:6px 0 0}
-.mobile-head{display:none}
-.bottom{display:none}
-
-/* cartões de apps */
-.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
-.app-card{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:24px;background:var(--panel);border:1px solid var(--line);overflow:hidden;transition:transform .18s,box-shadow .18s,border-color .18s}
-.app-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--line2)}
-.app-card::before{content:"";position:absolute;inset:-40% -40% auto auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%);opacity:.6;pointer-events:none}
-.app-head{display:flex;align-items:center;gap:14px;position:relative}
-.app-icon{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#22d3ee));box-shadow:0 10px 22px color-mix(in srgb,var(--c) 35%,transparent);flex:none}
-.app-icon svg{width:26px;height:26px}
-.app-card h3{margin:0;font-size:17px;letter-spacing:-.02em}.app-card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5;flex:1;position:relative}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
-.chip svg{width:13px;height:13px}
-.chip.ok{background:#10b9811f;color:#0f9f6e}.chip.warn{background:#f59e0b1f;color:#d48806}.chip.off{background:#ef44441a;color:#e34848}.chip.soon{background:#0ea5e91f;color:#0891b2}
-[data-theme="dark"] .chip.ok{color:#4ee2b0}[data-theme="dark"] .chip.soon{color:#67e8f9}[data-theme="dark"] .chip.warn{color:#fcd34d}[data-theme="dark"] .chip.off{color:#fca5a5}
-.chips{display:flex;gap:6px;flex-wrap:wrap;position:relative}
-.app-card .open{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border-radius:14px;padding:12px 14px;background:var(--grad);color:#fff;font-weight:800;box-shadow:0 10px 22px #0ea5e933;position:relative}
-.app-card.locked .open{background:var(--panel2);color:var(--muted);box-shadow:none;pointer-events:none;border:1px solid var(--line)}
-.app-card.locked .app-icon{filter:saturate(.35);opacity:.75}
-.empty{padding:28px;border:1px dashed var(--line2);border-radius:20px;text-align:center;color:var(--muted)}
-
-/* admin */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
-.stat{position:relative;padding:18px;border-radius:20px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
-.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--grad);opacity:.12}
-.stat small{color:var(--muted);font-weight:700}.stat b{display:block;font-size:30px;margin-top:6px;letter-spacing:-.03em}
-.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}.toolbar .search{flex:1;min-width:200px;position:relative}.toolbar .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}.toolbar .search input{padding-left:42px;background:var(--panel)}
-.list{display:grid;gap:10px}
-.row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);text-align:left;width:100%;color:var(--ink);font-weight:500;box-shadow:none}
-.row:hover{border-color:var(--cyan);filter:none}.row .grow{flex:1;min-width:0}.row b{display:block;font-size:14.5px}.row small{color:var(--muted);font-size:12.5px}
-.dots{display:flex;gap:5px}.dot{width:10px;height:10px;border-radius:50%;background:var(--line2)}.dot.on{background:var(--grad)}
-.sheet-bg{position:fixed;inset:0;background:#02061399;backdrop-filter:blur(3px);z-index:50;display:flex;justify-content:flex-end}
-.sheet{width:min(640px,100%);height:100%;overflow:auto;background:var(--bg);border-left:1px solid var(--line);padding:24px clamp(16px,3vw,30px) 60px;animation:slide .22s ease-out}
-@keyframes slide{from{transform:translateX(30px);opacity:.6}}
-.sheet-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}.sheet-head h2{margin:0;font-size:21px;flex:1;letter-spacing:-.02em}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
-.box h3{margin:0 0 14px;font-size:14px;display:flex;align-items:center;gap:8px}.box h3 svg{color:var(--cyan)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.ent{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--bg2)}
-.ent .app-icon{width:40px;height:40px;border-radius:12px}.ent .app-icon svg{width:20px;height:20px}
-.ent-top{display:flex;align-items:center;gap:12px}.ent-top .grow{flex:1}.ent-top b{font-size:14px}
-.switch{position:relative;width:48px;height:28px;flex:none;display:block}.switch input{opacity:0;width:0;height:0;position:absolute}
-.switch span{position:absolute;inset:0;border-radius:99px;background:var(--line2);transition:.2s;cursor:pointer}.switch span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0003;transition:.2s}
-.switch input:checked+span{background:var(--grad)}.switch input:checked+span::after{transform:translateX(20px)}
-.ent-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.mods{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mod{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer}
-.mod input{accent-color:var(--cyan);width:auto;margin:0}.mod.inc{opacity:.6;cursor:default}
-.person{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.person:last-child{border:0}.person .grow{flex:1;min-width:0}
-.inline{display:flex;gap:8px}.inline input{flex:1}
-.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:12px 18px;border-radius:14px;z-index:99;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
-.toast::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grad);margin-right:9px;vertical-align:middle}
-
-@media (max-width:860px){
- .app{grid-template-columns:1fr}.side{display:none}
- .mobile-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.mobile-head .brand{margin:0}
- .mobile-head .actions{display:flex;gap:8px}.mobile-head .actions button{width:38px;height:38px;padding:0;display:grid;place-items:center}
- .bottom{display:grid;grid-template-columns:repeat(var(--n,3),1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:6px;backdrop-filter:blur(14px);box-shadow:var(--shadow)}
- .bottom .nav{flex-direction:column;gap:3px;padding:8px 4px;font-size:10.5px;justify-content:center;text-align:center;border-radius:16px}
- .bottom .nav.active{box-shadow:none}
- .grid2,.ent-opts{grid-template-columns:1fr}
- .main{padding-top:18px}
-}
-</style>
+<link rel="stylesheet" href="./styles.css?v=3">
 </head>
 <body>
 <div id="lunex-intro" aria-label="Abertura LUNEX" role="status"><i class="lx-orb a"></i><i class="lx-orb b"></i><i class="lx-grid"></i><div class="lx-stage"><div class="lx-word"><span>L</span><span class="lx-mid">UNE</span><span>X</span></div><div class="lx-tag">Sistemas · Tecnologia · Gestão</div></div></div>
+<script>(function(){var i=document.getElementById('lunex-intro');setTimeout(function(){i.classList.add('lunex-done');setTimeout(function(){i.remove()},460)},3500)})()</script>
 
 <section id="authView" class="auth" hidden>
  <div class="auth-card"><button type="button" class="theme-btn" data-theme-toggle aria-label="Alternar tema claro/escuro"></button>
-  <div class="brand"><div class="brand-mark">L<b>X</b></div><div><div class="brand-name">LUNEX</div><div class="brand-sub">Central de Aplicativos</div></div></div>
+  <div class="brand"><div class="brand-mark">LX</div><div><div class="brand-name">LUNEX</div><div class="brand-sub">Central de Aplicativos</div></div></div>
   <div id="loginBox">
    <h1>Entrar</h1><p class="muted small">Acesse todos os seus aplicativos LUNEX com um único login.</p>
    <form id="loginForm"><label>E-mail<input id="email" type="email" required autocomplete="username"></label><label>Senha<input id="password" type="password" required autocomplete="current-password"></label><button id="loginBtn">Entrar</button></form>
@@ -170,163 +32,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 
 <div id="appView" class="app" hidden>
  <aside class="side">
-  <div class="brand"><div class="brand-mark">L<b>X</b></div><div><div class="brand-name">LUNEX</div><div class="brand-sub">Central de Aplicativos</div></div></div>
+  <div class="brand"><div class="brand-mark">LX</div><div><div class="brand-name">LUNEX</div><div class="brand-sub">Central de Aplicativos</div></div></div>
   <nav id="sideNav"></nav>
   <div class="spacer"></div>
-  <div class="me"><span class="avatar" id="meAvatar">?</span><span class="who"><b id="meName"></b><small id="meRole"></small></span><button class="ghost" data-theme-toggle aria-label="Alternar tema claro/escuro"></button><button class="ghost" id="logout" title="Sair" aria-label="Sair" style="padding:8px"><svg class="i" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button></div>
+  <div class="me"><span class="avatar" id="meAvatar">?</span><span class="who"><b id="meName"></b><small id="meRole"></small></span><button class="ghost" data-theme-toggle aria-label="Alternar tema claro/escuro"></button><button class="ghost" data-logout aria-label="Sair" title="Sair"></button></div>
  </aside>
  <main class="main" id="main"></main>
  <nav class="bottom" id="bottomNav"></nav>
 </div>
-
-<script>(function(){var i=document.getElementById('lunex-intro');setTimeout(function(){i.classList.add('lunex-done');setTimeout(function(){i.remove()},460)},3500)})()</script>
-<script type="module">
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.8';
-const sb=createClient('https://yzlvpbaobgermogwuypx.supabase.co','sb_publishable_g9qdkBJEazsQDLGJ_SZQ1g_s14H6yNI',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ICON={grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
- users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 11.5a3 3 0 1 0 0-6M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>',
- layers:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>',
- wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18M7 6V4h10v2"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
- tooth:'<path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.5 4 2 7 .4 2.6 1 6.5 2.5 6.5s1.5-4 2.5-5.5c.6-.9 1.4-.9 2 0 1 1.5 1 5.5 2.5 5.5s2.1-3.9 2.5-6.5c.5-3 2-4 2-7C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3Z"/>',
- plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
- open:'<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',app:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/>',
- sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',logout:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>'};
-const icon=(n,c='i')=>'<svg class="'+c+'" viewBox="0 0 24 24">'+(ICON[n]||ICON.app)+'</svg>';
-const SRC={cortesia:'Cortesia',manual:'Pago',subscription:'Assinatura',trial:'Teste'};
-const fmt=d=>d?new Date(d).toLocaleDateString('pt-BR'):'';
-let me=null,access=null,admin=null,view='apps',filter='';
-const toast=t=>{const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.append(el);setTimeout(()=>el.remove(),2600)};
-
-// ---------- autenticação ----------
-function showAuth(msg='',ok=false){$('appView').hidden=true;$('authView').hidden=false;$('authMsg').textContent=msg;$('authMsg').className='msg'+(msg?(ok?' ok':' err'):'')}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;$('loginBox').hidden=b.dataset.mode!=='login';$('signupBox').hidden=b.dataset.mode!=='signup';$('authMsg').textContent=''});
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('authMsg').textContent='Entrando…';$('authMsg').className='msg';
- const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;
- if(error)return showAuth(error.code==='email_not_confirmed'?'Confirme seu e-mail antes de entrar (veja também o spam).':'E-mail ou senha incorretos.');start(data.user)});
-$('signupForm').addEventListener('submit',async e=>{e.preventDefault();const pass=$('suPassword').value;if(pass.length<8)return showAuth('A senha precisa ter pelo menos 8 caracteres.');$('signupBtn').disabled=true;
- const {data,error}=await sb.auth.signUp({email:$('suEmail').value.trim().toLowerCase(),password:pass,options:{data:{full_name:$('suName').value.trim()},emailRedirectTo:location.origin+location.pathname}});$('signupBtn').disabled=false;
- if(error)return showAuth(/already|registered/i.test(error.message)?'Este e-mail já tem conta. Use Entrar.':error.message);
- if(data.session)return start(data.user);showAuth('Conta criada! Enviamos um e-mail de confirmação para '+$('suEmail').value.trim()+'. Confirme e entre.',true)});
-$('logout').onclick=async()=>{await sb.auth.signOut();me=null;showAuth('')};
-
-async function start(user){
- me=user;const r=await sb.rpc('lunex_my_access');if(r.error)return showAuth('Não foi possível carregar: '+r.error.message);access=r.data;
- $('authView').hidden=true;$('appView').hidden=false;
- const name=user.user_metadata?.full_name||user.email.split('@')[0];$('meName').textContent=name;$('meAvatar').textContent=name.charAt(0).toUpperCase();$('meRole').textContent=access.is_admin?'Administrador LUNEX':'Cliente';
- if(access.is_admin)await loadAdmin();buildNav();render();
-}
-async function loadAdmin(){const r=await sb.rpc('lunex_access_manage',{action:'list',payload:{}});if(r.error)throw r.error;admin=r.data}
-async function act(action,payload){const r=await sb.rpc('lunex_access_manage',{action,payload});if(r.error){toast(r.error.message);throw r.error}await loadAdmin();return r.data}
-
-// ---------- navegação ----------
-function buildNav(){
- const items=[['apps','grid','Meus apps']];if(access.is_admin)items.push(['clients','users','Clientes'],['systems','layers','Sistemas'],['commerce','briefcase','Gestão comercial']);
- const html=items.map(([k,ic,t])=>'<button class="nav'+(view===k?' active':'')+'" data-view="'+k+'">'+icon(ic)+'<span>'+t+'</span></button>').join('');
- $('sideNav').innerHTML=html;$('bottomNav').innerHTML=html;$('bottomNav').style.setProperty('--n',items.length);$('bottomNav').hidden=items.length<2;
-}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;if(b.dataset.view==='commerce'){location.href='./gestao.html';return}view=b.dataset.view;buildNav();render();scrollTo(0,0)});
-
-function paintTheme(){const t=document.documentElement.dataset.theme;document.querySelectorAll('[data-theme-toggle]').forEach(b=>{b.innerHTML=icon(t==='dark'?'sun':'moon');b.title=t==='dark'?'Usar tema claro':'Usar tema escuro'})}
-document.addEventListener('click',e=>{if(!e.target.closest('[data-theme-toggle]'))return;const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('lunex-theme',t)}catch(err){}paintTheme()});
-document.addEventListener('click',e=>{if(e.target.closest('[data-logout]'))$('logout').click()});
-const mobileHead=()=>'<header class="mobile-head"><div class="brand"><div class="brand-mark">L<b>X</b></div><div><div class="brand-name">LUNEX</div><div class="brand-sub">Central de Aplicativos</div></div></div><div class="actions"><button class="ghost" data-theme-toggle aria-label="Alternar tema"></button><button class="ghost" data-logout aria-label="Sair">'+icon('logout')+'</button></div></header>';
-function render(){({apps:renderApps,clients:renderClients,systems:renderSystems})[view]();$('main').insertAdjacentHTML('afterbegin',mobileHead());paintTheme()}
-
-// ---------- meus apps ----------
-function appChip(a){
- if(a.release_status==='coming_soon'&&!a.url)return '<span class="chip soon">Em breve</span>';
- if(!a.unlocked)return '<span class="chip off">'+icon('lock')+'Não contratado</span>';
- if(access.is_admin&&!a.source)return '<span class="chip ok">Acesso total (admin)</span>';
- return '<span class="chip ok">'+(SRC[a.source]||'Liberado')+'</span>'+(a.ends_at?'<span class="chip warn">até '+fmt(a.ends_at)+'</span>':'');
-}
-function renderApps(){
- const apps=access.apps||[],first=(me.user_metadata?.full_name||'').split(' ')[0];
- const mine=apps.filter(a=>a.unlocked);
- $('main').innerHTML='<div class="top"><div><h1>Olá'+(first?', <span class="grad-text">'+esc(first)+'</span>':'')+'</h1><p class="muted">'+(mine.length?'Seus aplicativos LUNEX em um só lugar.':'Nenhum aplicativo liberado ainda. Assim que a contratação for confirmada, ele aparece aqui.')+'</p></div></div>'+
- '<div class="apps">'+apps.map(a=>{const live=a.unlocked&&a.url;return '<article class="app-card'+(live?'':' locked')+'" style="--c:'+esc(a.color||'#4d91fb')+'"><div class="app-head"><span class="app-icon">'+icon(a.icon)+'</span><div><h3>'+esc(a.name)+'</h3><div class="chips" style="margin-top:6px">'+appChip(a)+'</div></div></div><p>'+esc(a.description||'')+'</p>'+
-  (a.modules?.length?'<div class="chips">'+a.modules.map(m=>'<span class="chip'+(m.unlocked?' ok':'')+'">'+esc(m.name)+'</span>').join('')+'</div>':'')+
-  '<a class="open" '+(live?'href="'+esc(a.url)+'" target="_blank" rel="noopener"':'aria-disabled="true"')+'>'+(live?icon('open')+'Abrir aplicativo':(a.unlocked?'Em desenvolvimento':icon('lock')+'Indisponível'))+'</a></article>'}).join('')+'</div>';
-}
-
-// ---------- clientes (admin) ----------
-const ents=cid=>admin.entitlements.filter(e=>e.customer_id===cid);
-const activeFull=(cid,pid)=>ents(cid).find(e=>e.product_id===pid&&!e.module_id&&e.status==='active'&&(!e.ends_at||new Date(e.ends_at)>new Date()));
-function renderClients(){
- const cs=admin.customers.filter(c=>!filter||(c.full_name+' '+c.email).toLowerCase().includes(filter.toLowerCase()));
- const active=admin.entitlements.filter(e=>e.status==='active').length;
- $('main').innerHTML='<div class="top"><div><h1>Clientes</h1><p class="muted">Libere sistemas e módulos, defina validade e vincule os logins de cada cliente.</p></div><button id="newClient">'+icon('plus')+' Novo cliente</button></div>'+
- '<div class="stats"><div class="stat"><small>Clientes</small><b>'+admin.customers.length+'</b></div><div class="stat"><small>Liberações ativas</small><b>'+active+'</b></div><div class="stat"><small>Logins vinculados</small><b>'+admin.members.length+'</b></div></div>'+
- '<div class="toolbar"><div class="search">'+icon('search')+'<input id="clientSearch" placeholder="Buscar por nome ou e-mail" value="'+esc(filter)+'"></div></div>'+
- '<div class="list">'+(cs.length?cs.map(c=>'<button class="row" data-client="'+c.id+'"><span class="avatar">'+esc((c.full_name||c.email).charAt(0).toUpperCase())+'</span><span class="grow"><b>'+esc(c.full_name||c.email)+'</b><small>'+esc(c.email)+' · '+(c.status==='active'?'Ativo':'Inativo')+'</small></span><span class="dots" title="Sistemas liberados">'+admin.products.map(p=>'<i class="dot'+(activeFull(c.id,p.id)||ents(c.id).some(e=>e.product_id===p.id&&e.module_id&&e.status==='active')?' on':'')+'" title="'+esc(p.name)+'"></i>').join('')+'</span></button>').join(''):'<div class="empty">Nenhum cliente encontrado.</div>')+'</div>';
- $('clientSearch').oninput=e=>{filter=e.target.value;const pos=e.target.selectionStart;renderClients();$('clientSearch').focus();$('clientSearch').setSelectionRange(pos,pos)};
- $('newClient').onclick=()=>openClient(null);
-}
-document.addEventListener('click',e=>{const r=e.target.closest('[data-client]');if(r)openClient(r.dataset.client)});
-
-function closeSheet(){document.querySelector('.sheet-bg')?.remove()}
-function sheet(title,html){closeSheet();const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML='<div class="sheet" role="dialog" aria-label="'+esc(title)+'"><div class="sheet-head"><h2>'+esc(title)+'</h2><button class="ghost" data-close aria-label="Fechar" style="padding:8px">'+icon('x')+'</button></div>'+html+'</div>';bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('[data-close]'))closeSheet()});document.body.append(bg);return bg}
-
-function openClient(id){
- const c=id?admin.customers.find(x=>x.id===id):{email:'',full_name:'',status:'active'};
- const people=id?admin.members.filter(m=>m.customer_id===id):[];
- const notes=id?admin.notes.filter(n=>n.customer_id===id):[];
- const sysHtml=id?admin.products.map(p=>{
-  const full=ents(id).find(e=>e.product_id===p.id&&!e.module_id),on=full&&full.status==='active';
-  const mods=admin.modules.filter(m=>m.product_id===p.id&&m.active);
-  return '<div class="ent" data-product="'+p.id+'"><div class="ent-top"><span class="app-icon" style="--c:'+esc(p.color||'#4d91fb')+';width:40px;height:40px;border-radius:12px">'+icon(p.icon)+'</span><span class="grow"><b>'+esc(p.name)+'</b><br><small class="muted">'+(on?(SRC[full.source]||'Liberado')+(full.ends_at?' · até '+fmt(full.ends_at):' · sem validade'):'Sistema completo bloqueado')+'</small></span><label class="switch" title="Liberar sistema completo"><input type="checkbox" data-full="'+p.id+'"'+(on?' checked':'')+'><span></span></label></div>'+
-  '<div class="ent-opts"><label>Tipo<select data-src="'+p.id+'">'+Object.entries(SRC).map(([k,v])=>'<option value="'+k+'"'+((full?.source||'manual')===k?' selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Validade (opcional)<input type="date" data-until="'+p.id+'" value="'+(full?.ends_at?full.ends_at.slice(0,10):'')+'"></label></div>'+
-  (mods.length?'<div class="mods">'+mods.map(m=>{const me_=ents(id).find(e=>e.module_id===m.id),mon=me_&&me_.status==='active';return '<label class="mod'+(on?' inc':'')+'"><input type="checkbox" data-mod="'+m.id+'" data-mod-product="'+p.id+'"'+(on||mon?' checked':'')+(on?' disabled':'')+'>'+esc(m.name)+'</label>'}).join('')+'</div><small class="muted">'+(on?'Sistema completo liberado: todos os módulos incluídos.':'Ou libere só os módulos contratados.')+'</small>':'')+'</div>'}).join(''):'';
- const bg=sheet(id?(c.full_name||c.email):'Novo cliente',
-  '<div class="box"><h3>Dados do cliente</h3><div class="grid2"><label>Nome<input id="cName" value="'+esc(c.full_name||'')+'" placeholder="Nome ou empresa"></label><label>E-mail principal<input id="cEmail" type="email" value="'+esc(c.email)+'" placeholder="cliente@email.com"></label></div>'+
-  (id?'<label style="margin-top:12px">Situação<select id="cStatus"><option value="active"'+(c.status==='active'?' selected':'')+'>Ativo</option><option value="inactive"'+(c.status!=='active'?' selected':'')+'>Inativo (bloqueia tudo)</option></select></label>':'')+
-  '<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button id="cSave">'+(id?'Salvar dados':'Criar cliente')+'</button></div>'+(id?'':'<p class="muted small">Se já existir login com esse e-mail, ele é vinculado na hora. Se não, a pessoa cria a conta na Central e o vínculo acontece automaticamente no primeiro acesso.</p>')+'</div>'+
-  (id?'<div class="box"><h3>'+icon('layers')+'Sistemas e módulos</h3>'+sysHtml+'</div>'+
-  '<div class="box"><h3>'+icon('users')+'Logins com acesso</h3>'+(people.length?people.map(m=>'<div class="person"><span class="avatar">'+esc(m.email.charAt(0).toUpperCase())+'</span><span class="grow"><b style="font-size:13.5px">'+esc(m.email)+'</b><br><small class="muted">'+(m.role==='owner'?'Responsável':'Usuário')+(m.last_sign_in_at?' · último acesso '+fmt(m.last_sign_in_at):' · ainda não entrou')+'</small></span><button class="danger" data-unlink="'+m.user_id+'" style="padding:8px 12px">Remover</button></div>').join(''):'<p class="muted small">Nenhum login vinculado ainda.</p>')+
-  '<div class="inline" style="margin-top:12px"><input id="newMember" type="email" placeholder="E-mail do login para vincular"><button id="addMember">Vincular</button></div></div>'+
-  '<div class="box"><h3>Anotações</h3>'+notes.map(n=>'<p class="small" style="margin:0 0 8px"><span class="muted">'+fmt(n.created_at)+'</span> · '+esc(n.note)+'</p>').join('')+'<div class="inline"><input id="newNote" placeholder="Escreva uma anotação"><button id="addNote" class="ghost">Salvar</button></div></div>':''));
-
- bg.querySelector('#cSave').onclick=async()=>{const p={id:id||'',email:bg.querySelector('#cEmail').value,full_name:bg.querySelector('#cName').value};if(id)p.status=bg.querySelector('#cStatus').value;const r=await act('customer_save',p);toast(id?'Dados salvos.':'Cliente criado.');render();openClient(r.id)};
- if(!id)return;
- const grant=async(pid,mod)=>{const until=bg.querySelector('[data-until="'+pid+'"]').value;await act('grant',{customer_id:id,product_id:pid,module_id:mod||'',source:bg.querySelector('[data-src="'+pid+'"]').value,ends_at:until?until+'T23:59:59-03:00':''})};
- bg.querySelectorAll('[data-full]').forEach(sw=>sw.onchange=async()=>{const pid=sw.dataset.full;try{if(sw.checked){await grant(pid);toast('Sistema liberado.')}else{const f=ents(id).find(e=>e.product_id===pid&&!e.module_id);if(f)await act('set_status',{id:f.id,status:'suspended'});toast('Sistema suspenso.')}}catch(e){}render();openClient(id)});
- bg.querySelectorAll('[data-src],[data-until]').forEach(inp=>inp.onchange=async()=>{const pid=inp.dataset.src||inp.dataset.until;const f=activeFull(id,pid);if(f){await grant(pid);toast('Liberação atualizada.');render();openClient(id)}});
- bg.querySelectorAll('[data-mod]').forEach(cb=>cb.onchange=async()=>{const pid=cb.dataset.modProduct,mid=cb.dataset.mod;try{if(cb.checked){await grant(pid,mid);toast('Módulo liberado.')}else{const m=ents(id).find(e=>e.module_id===mid);if(m)await act('set_status',{id:m.id,status:'suspended'});toast('Módulo suspenso.')}}catch(e){}render();openClient(id)});
- bg.querySelector('#addMember').onclick=async()=>{try{await act('member_add',{customer_id:id,email:bg.querySelector('#newMember').value,role:'member'});toast('Login vinculado.');render();openClient(id)}catch(e){}};
- bg.querySelectorAll('[data-unlink]').forEach(b=>b.onclick=async()=>{if(!confirm('Remover este login do cliente? A pessoa deixa de ver os aplicativos liberados para ele.'))return;await act('member_remove',{customer_id:id,user_id:b.dataset.unlink});toast('Login removido.');render();openClient(id)});
- bg.querySelector('#addNote').onclick=async()=>{const v=bg.querySelector('#newNote').value.trim();if(!v)return;await act('note_add',{customer_id:id,note:v});openClient(id)};
-}
-
-// ---------- sistemas (admin) ----------
-function renderSystems(){
- $('main').innerHTML='<div class="top"><div><h1>Sistemas</h1><p class="muted">Aplicativos do ecossistema, link de acesso, situação e módulos vendáveis.</p></div><button id="newSystem">'+icon('plus')+' Novo sistema</button></div>'+
- '<div class="apps">'+admin.products.map(p=>{const mods=admin.modules.filter(m=>m.product_id===p.id);return '<article class="app-card" style="--c:'+esc(p.color||'#4d91fb')+'"><div class="app-head"><span class="app-icon">'+icon(p.icon)+'</span><div><h3>'+esc(p.name)+'</h3><div class="chips" style="margin-top:6px"><span class="chip '+(p.release_status==='available'?'ok':p.release_status==='beta'?'warn':'soon')+'">'+({available:'Disponível',beta:'Beta',coming_soon:'Em breve'})[p.release_status]+'</span>'+(p.active?'':'<span class="chip off">Inativo</span>')+'</div></div></div><p>'+esc(p.description||'')+'</p>'+
-  (mods.length?'<div class="chips">'+mods.map(m=>'<span class="chip">'+esc(m.name)+'</span>').join('')+'</div>':'<small class="muted">Vendido como sistema completo.</small>')+
-  '<button class="ghost" data-system="'+p.id+'">Editar sistema e módulos</button></article>'}).join('')+'</div>';
- $('newSystem').onclick=()=>openSystem(null);
-}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-system]');if(b)openSystem(b.dataset.system)});
-function openSystem(id){
- const p=id?admin.products.find(x=>x.id===id):{name:'',slug:'',description:'',url:'',color:'#4d91fb',icon:'app',release_status:'coming_soon',active:true,position:admin.products.length+1};
- const mods=id?admin.modules.filter(m=>m.product_id===id):[];
- const bg=sheet(id?p.name:'Novo sistema','<div class="box"><div class="grid2"><label>Nome<input id="sName" value="'+esc(p.name)+'"></label><label>Identificador<input id="sSlug" value="'+esc(p.slug)+'" placeholder="ex.: odonto"'+(id?' readonly':'')+'></label></div><label style="margin-top:12px">Descrição<textarea id="sDesc" rows="2">'+esc(p.description||'')+'</textarea></label><label style="margin-top:12px">Link do aplicativo<input id="sUrl" value="'+esc(p.url||'')+'" placeholder="https://"></label>'+
- '<div class="grid2" style="margin-top:12px"><label>Situação<select id="sStatus"><option value="available">Disponível</option><option value="beta">Beta</option><option value="coming_soon">Em breve</option></select></label><label>Ícone<select id="sIcon">'+['wallet','clock','users','tooth','briefcase','layers','app'].map(k=>'<option'+(p.icon===k?' selected':'')+'>'+k+'</option>').join('')+'</select></label><label>Cor<input id="sColor" type="color" value="'+esc(p.color||'#4d91fb')+'" style="height:46px;padding:4px"></label><label>Ativo<select id="sActive"><option value="true">Sim</option><option value="false"'+(p.active?'':' selected')+'>Não</option></select></label></div>'+
- '<div style="margin-top:12px;text-align:right"><button id="sSave">Salvar sistema</button></div></div>'+
- (id?'<div class="box"><h3>Módulos vendáveis</h3>'+mods.map(m=>'<div class="person"><span class="grow"><b style="font-size:13.5px">'+esc(m.name)+'</b><br><small class="muted">'+esc(m.slug)+(m.active?'':' · inativo')+'</small></span><button class="ghost" data-mod-toggle="'+m.id+'" data-active="'+m.active+'" style="padding:8px 12px">'+(m.active?'Desativar':'Ativar')+'</button></div>').join('')+'<div class="inline" style="margin-top:12px"><input id="mName" placeholder="Nome do módulo"><button id="mAdd">Adicionar</button></div></div>':''));
- bg.querySelector('#sStatus').value=p.release_status;
- bg.querySelector('#sSave').onclick=async()=>{const slug=bg.querySelector('#sSlug').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-');if(!slug||!bg.querySelector('#sName').value.trim())return toast('Informe nome e identificador.');
-  const r=await act('product_save',{id:id||'',name:bg.querySelector('#sName').value.trim(),slug,description:bg.querySelector('#sDesc').value,url:bg.querySelector('#sUrl').value.trim(),release_status:bg.querySelector('#sStatus').value,icon:bg.querySelector('#sIcon').value,color:bg.querySelector('#sColor').value,active:bg.querySelector('#sActive').value,position:p.position});toast('Sistema salvo.');await refreshAccess();render();openSystem(r.id)};
- if(!id)return;
- bg.querySelector('#mAdd').onclick=async()=>{const n=bg.querySelector('#mName').value.trim();if(!n)return;const slug=n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');await act('module_save',{product_id:id,name:n,slug,position:mods.length+1});toast('Módulo criado.');render();openSystem(id)};
- bg.querySelectorAll('[data-mod-toggle]').forEach(b=>b.onclick=async()=>{await act('module_save',{id:b.dataset.modToggle,active:b.dataset.active!=='true'});render();openSystem(id)});
-}
-async function refreshAccess(){const r=await sb.rpc('lunex_my_access');if(!r.error)access=r.data}
-
-// ---------- início ----------
-paintTheme();
-sb.auth.getSession().then(({data})=>{if(data.session)start(data.session.user).catch(e=>showAuth(e.message));else showAuth('')});
-sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')showAuth('')});
-</script>
+<script type="module" src="./app.js?v=3"></script>
 </body>
 </html>

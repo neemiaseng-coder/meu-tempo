@@ -45,6 +45,7 @@ async function start(user){
  document.querySelector('.me [data-logout]').innerHTML=icon('logout');$('meAvatarM').textContent=name.charAt(0).toUpperCase();
  document.querySelector('[data-drawer-open]').innerHTML=icon('menu');document.querySelector('.side-close').innerHTML=icon('x');$('notifBtn').innerHTML=icon('bell');$('helpBtn').innerHTML=icon('help');document.querySelectorAll('.st-ic').forEach(x=>x.innerHTML=icon('search'));
  let first=false;try{first=!sessionStorage.getItem('lx-logged');sessionStorage.setItem('lx-logged','1')}catch(err){}log(first?'central_login':'central_visit');
+ $('newWrap').hidden=!access.is_admin;$('newBtn').innerHTML=icon('plus')+'<span>Novo</span>';
  if(access.is_admin){await loadAdmin();view='dashboard';loadBiz().then(paintNotif,()=>{})}else view='apps';buildNav();render();paintNotif();
 }
 async function loadAdmin(){const r=await sb.rpc('lunex_access_manage',{action:'list',payload:{}});if(r.error)throw r.error;admin=r.data}
@@ -101,7 +102,13 @@ function paintNotif(){const n=notifications(),b=$('notifBtn');if(n.length)b.data
  $('notifPop').innerHTML='<h4>Notificações</h4>'+(n.length?n.map(([c,ic,t,d,k])=>'<button class="pop-item" data-view="'+k+'"><span class="pi chip '+c+'" style="padding:0">'+icon(ic)+'</span><span><b>'+t+'</b><small>'+d+'</small></span></button>').join(''):'<div class="pop-empty">Nenhuma notificação no momento.</div>');
  $('helpPop').innerHTML='<h4>Ajuda</h4><div class="pop-item"><span class="pi chip info" style="padding:0">'+icon('search')+'</span><span><b>Busca rápida</b><small>Ctrl+K (ou ⌘K) abre a busca de páginas, clientes e apps.</small></span></div><div class="pop-item"><span class="pi chip info" style="padding:0">'+icon('moon')+'</span><span><b>Tema claro/escuro</b><small>Use o botão ao lado para alternar.</small></span></div>'+(access?.is_admin?'<button class="pop-item" data-view="support"><span class="pi chip info" style="padding:0">'+icon('chat')+'</span><span><b>Suporte</b><small>Chamados dos clientes</small></span></button>':'')}
 function togglePop(btn,pop){const open=pop.hidden;document.querySelectorAll('.pop').forEach(p=>p.hidden=true);document.querySelectorAll('[aria-expanded]').forEach(b=>b.id&&b.setAttribute('aria-expanded','false'));if(open){paintNotif();pop.hidden=false;btn.setAttribute('aria-expanded','true')}}
-document.addEventListener('click',e=>{if(e.target.closest('#notifBtn'))return togglePop($('notifBtn'),$('notifPop'));if(e.target.closest('#helpBtn'))return togglePop($('helpBtn'),$('helpPop'));if(!e.target.closest('.pop')||e.target.closest('[data-view]'))document.querySelectorAll('.pop').forEach(p=>p.hidden=true)});
+const NEWS=[['pay','money','Novo lançamento','Recebível de uma assinatura'],['sub','wallet','Nova assinatura','Plano para um cliente'],['client','users','Novo cliente','Cadastro e liberações'],['ticket','chat','Novo chamado','Atendimento de suporte']];
+function paintNew(){$('newPop').innerHTML='<h4>Criar</h4>'+NEWS.map(([k,ic,t,d])=>'<button class="pop-item" data-new="'+k+'"><span class="pi chip info" style="padding:0">'+icon(ic)+'</span><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-new]');if(!b)return;document.querySelectorAll('.pop').forEach(p=>p.hidden=true);const k=b.dataset.new;
+ if(!biz&&k!=='client')await loadBiz();
+ if(k==='pay')newPayment();else if(k==='sub')newSubscription();else if(k==='client'){await go('clients');openClient(null)}else{await go('support');$('newTicket')?.click()}});
+document.addEventListener('click',e=>{if(e.target.closest('#newBtn')){paintNew();return togglePop($('newBtn'),$('newPop'))}
+ if(e.target.closest('#notifBtn'))return togglePop($('notifBtn'),$('notifPop'));if(e.target.closest('#helpBtn'))return togglePop($('helpBtn'),$('helpPop'));if(!e.target.closest('.pop')||e.target.closest('[data-view]'))document.querySelectorAll('.pop').forEach(p=>p.hidden=true)});
 // busca ⌘K
 let cmdSel=0,cmdItems=[];
 function cmdData(q){q=q.trim().toLowerCase();const m=t=>!q||t.toLowerCase().includes(q),out=[];
@@ -138,6 +145,7 @@ const custName=id=>{const c=(admin?.customers||biz?.customers||[]).find(x=>x.id=
 const prodName=id=>{const p=(admin?.products||biz?.products||[]).find(x=>x.id===id);return p?p.name:'—'};
 
 // ---------- dashboard executivo ----------
+const PAYST={paid:['ok','Pago'],pending:['warn','Pendente'],late:['off','Atrasado']};
 let dashMonths=6,dashFilter='all',dashPage=0,dashGran='m';
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const ym=d=>String(d||'').slice(0,7);
@@ -150,17 +158,33 @@ function sparkSvg(vals,color){if(!vals.length||vals.every(v=>!v))return '<svg cl
  return '<svg class="spark" viewBox="0 0 96 32" aria-hidden="true"><path d="'+d+'L96 32L0 32Z" fill="'+color+'" opacity=".1"/><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
 function deltaBadge(cur,prev){if(!prev&&!cur)return '<span class="delta flat">0%</span>';if(!prev)return '<span class="delta up">'+icon('up')+'novo</span>';const p=Math.round((cur-prev)/prev*100);return '<span class="delta '+(p>0?'up':p<0?'down':'flat')+'">'+(p>0?icon('up'):p<0?icon('down'):'')+(p>0?'+':'')+p+'%</span>'}
 function kpiCard(label,value,ic,{cls='',foot='',spark=null,color}={}){return '<div class="kpi '+cls+'"><i>'+icon(ic)+'</i><small>'+label+'</small><b title="'+esc(value)+'">'+value+'</b><div class="kpi-foot">'+(foot||'<small></small>')+(spark?sparkSvg(spark,color||cssv('--primary-500')):'')+'</div></div>'}
+function smoothPath(pts,floor){let d='';for(let i=0;i<pts.length;i++){const p=pts[i];if(!i){d='M'+p[0].toFixed(1)+' '+p[1].toFixed(1);continue}
+ const p0=pts[i-2]||pts[i-1],p1=pts[i-1],p2=p,p3=pts[i+1]||p,t=.18;
+ const c1=[p1[0]+(p2[0]-p0[0])*t,Math.min(floor,p1[1]+(p2[1]-p0[1])*t)],c2=[p2[0]-(p3[0]-p1[0])*t,Math.min(floor,p2[1]-(p3[1]-p1[1])*t)];
+ d+='C'+c1[0].toFixed(1)+' '+c1[1].toFixed(1)+' '+c2[0].toFixed(1)+' '+c2[1].toFixed(1)+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)}return d}
 function lineChart(labels,series,{h=260}={}){
- const mw=($('main').clientWidth||900)-32,desk=innerWidth>=1024,W=Math.round(Math.max(300,desk?mw*8/12-48:mw-32)),H=desk?h+40:220,L=48,R=28,T=14,B=28,all=series.flatMap(s=>s.vals.filter(v=>v!=null)),mx=Math.max(1,...all);
+ const mw=($('main').clientWidth||900)-40,desk=innerWidth>=1024,W=Math.round(Math.max(300,desk?mw*8/12-56:mw-32)),H=desk?h+40:220,L=48,R=28,T=14,B=28,all=series.flatMap(s=>s.vals.filter(v=>v!=null)),mx=Math.max(1,...all);
  const raw=mx/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),nr=raw/mag,step=(nr<=1?1:nr<=2?2:nr<=2.5?2.5:nr<=5?5:10)*mag,top=step*4;
- const x=i=>L+i*((W-L-R)/Math.max(labels.length-1,1)),y=v=>T+(1-v/top)*(H-T-B);
- let g='';for(let k=0;k<=4;k++){const v=top*k/4,yy=y(v);g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end">'+(v>=1e5?(v/1e5).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':(v/100).toLocaleString('pt-BR',{maximumFractionDigits:2}))+'</text>'}
+ const x=i=>L+i*((W-L-R)/Math.max(labels.length-1,1)),y=v=>T+(1-v/top)*(H-T-B),floor=H-B;
+ const gid='g'+Math.random().toString(36).slice(2,8);
+ let g='<defs>'+series.map((s,k)=>'<linearGradient id="'+gid+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+s.color+'" stop-opacity=".28"/><stop offset="100%" stop-color="'+s.color+'" stop-opacity="0"/></linearGradient>').join('')+'</defs>';
+ for(let k=0;k<=4;k++){const v=top*k/4,yy=y(v);g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end">'+(v>=1e5?(v/1e5).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':(v/100).toLocaleString('pt-BR',{maximumFractionDigits:2}))+'</text>'}
  const every=Math.ceil(labels.length/Math.max(3,Math.floor((W-L-R)/58)));labels.forEach((l,i)=>{if(i%every===0||i===labels.length-1)g+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+l+'</text>'});
- series.forEach(s=>{const pts=s.vals.map((v,i)=>v==null?null:[x(i),y(v)]);let d='',started=false;pts.forEach(p=>{if(!p){started=false;return}d+=(started?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);started=true});
-  if(s.area){const f=pts.filter(Boolean);if(f.length)g+='<path d="'+d+'L'+f[f.length-1][0]+' '+(H-B)+'L'+f[0][0]+' '+(H-B)+'Z" fill="'+s.color+'" opacity=".08"/>'}
-  g+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"'+(s.dash?' stroke-dasharray="5 4"':'')+'/>';
-  pts.forEach((p,i)=>{if(p)g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="'+cssv('--bg-surface')+'" stroke="'+s.color+'" stroke-width="1.5"><title>'+labels[i]+': '+brl(s.vals[i])+'</title></circle>'})});
- return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Gráfico de receita">'+g+'</svg>'}
+ series.forEach((s,k)=>{const segs=[];let cur=[];s.vals.forEach((v,i)=>{if(v==null){if(cur.length)segs.push(cur);cur=[]}else cur.push([x(i),y(v)])});if(cur.length)segs.push(cur);
+  segs.forEach(pts=>{const d=smoothPath(pts,floor);
+   if(s.area&&pts.length>1)g+='<path d="'+d+'L'+pts[pts.length-1][0]+' '+floor+'L'+pts[0][0]+' '+floor+'Z" fill="url(#'+gid+k+')"/>';
+   g+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"'+(s.dash?' stroke-dasharray="6 5"':'')+'/>'})});
+ g+='<line class="hover-line" x1="0" x2="0" y1="'+T+'" y2="'+floor+'" stroke="'+cssv('--border-strong')+'" stroke-width="1" visibility="hidden"/>';
+ const data={x:labels.map((_,i)=>x(i)/W),labels,series:series.map(s=>({name:s.name,color:s.color,vals:s.vals}))};
+ return '<div class="chart-box" data-chart=\''+esc(JSON.stringify(data))+'\'><svg class="chart" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Gráfico de receita">'+g+'</svg></div>'}
+function chartHover(e){const box=e.target.closest?.('.chart-box');document.querySelectorAll('.chart-tip').forEach(t=>{if(!box||t.parentNode!==box)t.remove()});if(!box){document.querySelectorAll('.hover-line').forEach(l=>l.setAttribute('visibility','hidden'));return}
+ const d=JSON.parse(box.dataset.chart),r=box.getBoundingClientRect(),cx=((e.touches?.[0]||e).clientX-r.left)/r.width;let bi=0,bd=9;d.x.forEach((v,i)=>{if(Math.abs(v-cx)<bd){bd=Math.abs(v-cx);bi=i}});
+ const rows=d.series.filter(s=>s.vals[bi]!=null);if(!rows.length)return;
+ let tip=box.querySelector('.chart-tip');if(!tip){tip=document.createElement('div');tip.className='chart-tip';box.append(tip)}
+ tip.innerHTML='<span>'+esc(d.labels[bi])+'</span>'+rows.map(s=>'<b style="color:inherit"><i style="display:inline-block;width:8px;height:8px;border-radius:9px;background:'+s.color+';margin-right:6px"></i>'+brl(s.vals[bi])+'</b>').join('');
+ tip.style.left=Math.min(Math.max(d.x[bi]*r.width,70),r.width-70)+'px';tip.style.top='28px';
+ const ln=box.querySelector('.hover-line'),svg=box.querySelector('svg'),W=svg.viewBox.baseVal.width;ln.setAttribute('x1',d.x[bi]*W);ln.setAttribute('x2',d.x[bi]*W);ln.setAttribute('visibility','visible')}
+document.addEventListener('mousemove',chartHover);document.addEventListener('touchstart',chartHover,{passive:true});
 function donutSvg(parts){const tot=parts.reduce((t,p)=>t+p.v,0)||1,r=52,c=2*Math.PI*r;let off=0,g='';
  parts.forEach(p=>{const len=p.v/tot*c;g+='<circle r="'+r+'" cx="66" cy="66" fill="none" stroke="'+p.color+'" stroke-width="16" stroke-dasharray="'+len+' '+(c-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 66 66)"><title>'+esc(p.label)+': '+p.v+'</title></circle>';off+=len});
  if(!parts.length)g='<circle r="'+r+'" cx="66" cy="66" fill="none" stroke="'+cssv('--bg-subtle')+'" stroke-width="16"/>';
@@ -177,6 +201,7 @@ function renderDashboard(){
  const recSeries=months.map(paidBy),recNow=paidBy(thisM),recPrev=paidBy(monthsBack(2)[0]);
  const pend=pays.filter(p=>p.status==='pending'),late=pend.filter(p=>p.due_date&&p.due_date<today),toRec=pend.filter(p=>!p.due_date||p.due_date>=today);
  const sum=a=>a.reduce((t,p)=>t+p.amount_cents,0);
+ const billed=pays.filter(p=>p.due_date&&p.due_date<=today&&p.due_date>=monthsBack(12)[0]),inad=sum(billed)?sum(late.filter(p=>p.due_date>=monthsBack(12)[0]))/sum(billed)*100:0;
  // série do gráfico: realizado + projeção (recebíveis a vencer ou receita recorrente)
  let labels=[...months,...fut],real=[...recSeries,null,null,null],proj=labels.map(()=>null);
  proj[months.length-1]=recSeries[recSeries.length-1];fut.forEach((k,i)=>proj[months.length+i]=Math.max(dueBy(k),Math.round(mrr)));
@@ -195,7 +220,7 @@ function renderDashboard(){
  const counts={all:pays.length,paid:pays.filter(p=>stOf(p)==='paid').length,pending:pays.filter(p=>stOf(p)==='pending').length,late:late.length};
  const rows=pays.filter(p=>dashFilter==='all'||stOf(p)===dashFilter).sort((a,b)=>String(b.paid_at||b.due_date||b.created_at||'').localeCompare(String(a.paid_at||a.due_date||a.created_at||'')));
  const per=8,pages=Math.max(1,Math.ceil(rows.length/per));dashPage=Math.min(dashPage,pages-1);const pageRows=rows.slice(dashPage*per,dashPage*per+per);
- const ST={paid:['ok','Pago'],pending:['warn','Pendente'],late:['off','Atrasado']};
+ const ST=PAYST;
  const pid=p=>'#FT-'+String(p.id).replace(/-/g,'').slice(0,6).toUpperCase();
  const subOf2=id=>biz.subscriptions.find(s=>s.id===id);
  const cust=p=>{const s=subOf2(p.subscription_id);return s?custName(s.customer_id):'—'},plan=p=>{const s=subOf2(p.subscription_id);return s&&planOf2(s.plan_id)?planOf2(s.plan_id).name:'—'};
@@ -204,29 +229,36 @@ function renderDashboard(){
   '<div class="tabs" style="margin:0" role="tablist" aria-label="Período">'+[[6,'6 meses'],[12,'12 meses']].map(([m,t])=>'<button class="tab'+(dashMonths===m?' active':'')+'" data-dmonths="'+m+'">'+t+'</button>').join('')+'</div>'+
   '<button class="ghost" data-csv="payments">'+icon('download')+'<span class="label-d">Exportar CSV</span></button><button class="ghost" data-print>'+icon('printer')+'<span class="label-d">Exportar PDF</span></button><button id="dashNew">'+icon('plus')+'<span class="label-d">Novo lançamento</span><span class="label-m">Novo</span></button>')+
  '<div class="kpis">'+
-  kpiCard('Receita recorrente (MRR)','<span class="money">'+brl(mrr)+'</span>','chart',{foot:'<small>'+activeSubs.length+(activeSubs.length===1?' assinatura ativa':' assinaturas ativas')+'</small>'})+
-  kpiCard('Recebido no mês','<span class="money">'+brl(recNow)+'</span>','check',{cls:'ok',foot:deltaBadge(recNow,recPrev),spark:recSeries,color:cssv('--ok-t')})+
-  kpiCard('A receber','<span class="money">'+brl(sum(toRec))+'</span>','money',{foot:'<small>'+toRec.length+(toRec.length===1?' recebível':' recebíveis')+'</small>',spark:fut.map(dueBy),color:cssv('--accent-500')})+
-  kpiCard('Vencido','<span class="money">'+brl(sum(late))+'</span>','alert',{cls:late.length?'bad':'',foot:late.length?'<span class="delta down">'+late.length+' em atraso</span>':'<span class="delta up">em dia</span>'})+
+  kpiCard('Faturamento mensal','<span class="money">'+brl(recNow)+'</span>','money',{foot:deltaBadge(recNow,recPrev),spark:recSeries})+
+  kpiCard('Contratos ativos','<span class="money">'+activeSubs.length+'</span>','briefcase',{foot:deltaBadge(activeSubs.length,activeSubs.filter(x=>ym(x.created_at)<thisM).length),spark:months.map(k=>biz.subscriptions.filter(x=>['active','pending','past_due'].includes(x.status)&&ym(x.created_at)<=k).length),color:cssv('--accent-500')})+
+  kpiCard('Taxa de inadimplência','<span class="money">'+inad.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</span>','alert',{cls:late.length?'bad':'',foot:late.length?'<span class="delta down">'+brl(sum(late))+' vencido</span>':'<span class="delta up">em dia</span>'})+
+  kpiCard('Receita recorrente (MRR)','<span class="money">'+brl(mrr)+'</span>','chart',{cls:'ok',foot:'<small>'+brl(sum(toRec))+' a receber</small>'})+
  '</div>'+
  '<div class="dash-grid">'+
   '<div class="card"><div class="card-h"><div><h3>Evolução de Receita & Projeção</h3><p>Recebido por mês e projeção dos próximos 3 meses</p></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="legend"><span><i style="background:'+cssv('--primary-500')+'"></i>Recebido</span><span><i style="background:'+cssv('--accent-500')+'"></i>Projeção</span></div><div class="tabs" style="margin:0">'+[['m','Mensal'],['q','Trimestral']].map(([k,t])=>'<button class="tab'+(dashGran===k?' active':'')+'" data-dgran="'+k+'">'+t+'</button>').join('')+'</div></div></div>'+
-   lineChart(labels,[{vals:real,color:cssv('--primary-500'),area:true},{vals:proj,color:cssv('--accent-500'),dash:true}])+'</div>'+
+   lineChart(labels,[{name:'Recebido',vals:real,color:cssv('--primary-500'),area:true},{name:'Projeção',vals:proj,color:cssv('--accent-500'),dash:true}])+'</div>'+
   '<div class="dash-side">'+
    '<div class="card donut-card"><div class="card-h"><div><h3>Distribuição por sistema</h3><p>Clientes com acesso ativo</p></div></div><div class="donut-wrap">'+donutSvg(parts)+'<div class="donut-leg">'+(parts.length?parts.map(p=>'<div><i style="background:'+p.color+'"></i><span>'+esc(p.label)+'</span><b>'+p.v+'</b></div>').join(''):'<span class="muted">Nenhuma liberação ativa.</span>')+'</div></div></div>'+
    '<div class="card cat-bars-card" style="display:none"><div class="card-h"><div><h3>Distribuição por sistema</h3><p>Clientes com acesso ativo</p></div></div><div class="hbars">'+(parts.length?parts.map(p=>'<div><div class="hbar-top"><span>'+esc(p.label)+'</span><b>'+p.v+'</b></div><div class="hbar"><i style="width:'+Math.round(p.v/maxPart*100)+'%;background:'+p.color+'"></i></div></div>').join(''):'<span class="muted small">Nenhuma liberação ativa.</span>')+'</div></div>'+
    '<div class="card"><div class="card-h"><h3>Atenção</h3></div><div class="alerts">'+al.join('')+'</div></div>'+
   '</div>'+
  '</div>'+
- '<div class="card"><div class="card-h"><div><h3>Últimas movimentações</h3><p>Recebíveis das assinaturas</p></div><div class="tabs" style="margin:0">'+[['all','Todos'],['paid','Pagos'],['pending','Pendentes'],['late','Atrasados']].map(([k,t])=>'<button class="tab'+(dashFilter===k?' active':'')+'" data-dfilter="'+k+'">'+t+'<span class="count">'+counts[k]+'</span></button>').join('')+'</div></div>'+
+ '<div class="card"><div class="card-h"><div><h3>Movimentações recentes</h3><p>Recebíveis das assinaturas · <button class="link-more" data-view="finance:receivables">Ver todas</button></p></div><div class="tabs" style="margin:0">'+[['all','Todos'],['paid','Concluídos'],['pending','Pendentes'],['late','Atrasados']].map(([k,t])=>'<button class="tab'+(dashFilter===k?' active':'')+'" data-dfilter="'+k+'">'+t+'<span class="count">'+counts[k]+'</span></button>').join('')+'</div></div>'+
   (pageRows.length?
-  '<div class="tbl-wrap d-only"><table class="tbl"><thead><tr><th>ID</th><th>Cliente</th><th>Plano</th><th>Vencimento</th><th>Status</th><th class="num">Valor</th><th></th></tr></thead><tbody>'+pageRows.map(p=>{const [c,l]=ST[stOf(p)];return '<tr><td class="mono" style="color:var(--text-secondary)">'+pid(p)+'</td><td><b>'+esc(cust(p))+'</b></td><td>'+esc(plan(p))+'</td><td class="mono">'+fmt(p.due_date)+'</td><td><span class="chip '+c+'">'+l+'</span></td><td class="num">'+brl(p.amount_cents)+'</td><td class="num">'+(p.status==='pending'&&p.provider==='manual'?'<button class="ghost btn-sm" data-pay="'+p.id+'">Dar baixa</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'+
-  '<div class="m-list list" style="margin:0 -16px;border-left:0;border-right:0;border-radius:0;box-shadow:none">'+pageRows.map(p=>{const [c,l]=ST[stOf(p)];return '<div class="row"><span class="grow"><b>'+esc(cust(p))+'</b><small>'+esc(plan(p))+'</small><small class="mono" style="margin-top:4px;color:var(--text-primary)">'+fmt(p.due_date)+' · <b style="display:inline">'+brl(p.amount_cents)+'</b></small></span><span class="chip '+c+'">'+l+'</span></div>'}).join('')+'</div>'+
+  '<div class="tbl-wrap d-only"><table class="tbl"><thead><tr><th>ID</th><th>Cliente</th><th>Plano</th><th>Vencimento</th><th>Status</th><th class="num">Valor</th><th></th></tr></thead><tbody>'+pageRows.map(p=>{const [c,l]=ST[stOf(p)];return '<tr data-paydetail="'+p.id+'" style="cursor:pointer"><td class="mono" style="color:var(--text-secondary)">'+pid(p)+'</td><td><b>'+esc(cust(p))+'</b></td><td>'+esc(plan(p))+'</td><td class="mono">'+fmt(p.due_date)+'</td><td><span class="chip '+c+'">'+l+'</span></td><td class="num">'+brl(p.amount_cents)+'</td><td class="num">'+(p.status==='pending'&&p.provider==='manual'?'<button class="ghost btn-sm" data-pay="'+p.id+'">Dar baixa</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'+
+  '<div class="m-list list" style="margin:0 -16px;border-left:0;border-right:0;border-radius:0;box-shadow:none">'+pageRows.map(p=>{const [c,l]=ST[stOf(p)];return '<div class="row" data-paydetail="'+p.id+'" style="cursor:pointer"><span class="grow"><b>'+esc(cust(p))+'</b><small>'+esc(plan(p))+'</small><small class="mono" style="margin-top:4px;color:var(--text-primary)">'+fmt(p.due_date)+' · <b style="display:inline">'+brl(p.amount_cents)+'</b></small></span><span class="chip '+c+'">'+l+'</span></div>'}).join('')+'</div>'+
   '<div class="pager"><span>'+(dashPage*per+1)+'–'+Math.min(rows.length,dashPage*per+per)+' de '+rows.length+'</span><div><button class="ghost btn-sm" data-dpage="-1"'+(dashPage?'':' disabled')+'>Anterior</button><button class="ghost btn-sm" data-dpage="1"'+(dashPage<pages-1?'':' disabled')+'>Próxima</button></div></div>'
   :'<div class="empty" style="margin-top:4px">Nenhuma movimentação'+(dashFilter==='all'?' lançada ainda.':' neste filtro.')+'</div>')+
  '</div>';
  $('dashNew').onclick=newPayment;
 }
+function openPayment(id){const p=biz.payments.find(x=>x.id===id);if(!p)return;const today=new Date().toISOString().slice(0,10),st=p.status==='paid'?'paid':(p.due_date&&p.due_date<today?'late':'pending'),[c,l]=PAYST[st];
+ const sb2=biz.subscriptions.find(x=>x.id===p.subscription_id),pl=sb2&&biz.plans.find(x=>x.id===sb2.plan_id);
+ const row=(k,v,m)=>'<div class="person"><span class="grow muted">'+k+'</span><b'+(m?' class="mono"':'')+' style="font-weight:600">'+v+'</b></div>';
+ const bg=sheet('Recebível '+'#FT-'+String(p.id).replace(/-/g,'').slice(0,6).toUpperCase(),'<div class="box"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px"><b class="money" style="font-size:28px;font-weight:600">'+brl(p.amount_cents)+'</b><span class="chip '+c+'">'+l+'</span></div>'+
+  row('Cliente',esc(sb2?custName(sb2.customer_id):'—'))+row('Plano',esc(pl?pl.name:'—'))+row('Vencimento',fmt(p.due_date)||'—',1)+row('Pago em',p.paid_at?fmtDT(p.paid_at):'—',1)+row('Forma',esc(p.provider==='manual'?'Manual':(p.provider||'—')))+'</div>'+
+  (p.status==='pending'&&p.provider==='manual'?'<div style="display:flex;justify-content:flex-end"><button data-pay="'+p.id+'">'+icon('check')+'Dar baixa</button></div>':''))}
+document.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=e.target.closest('[data-paydetail]');if(r)openPayment(r.dataset.paydetail)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-dmonths],[data-dgran],[data-dfilter],[data-dpage],[data-print]');if(!t)return;
  if(t.dataset.print!==undefined)return window.print();
  if(t.dataset.dmonths)dashMonths=+t.dataset.dmonths;if(t.dataset.dgran)dashGran=t.dataset.dgran;if(t.dataset.dfilter){dashFilter=t.dataset.dfilter;dashPage=0}if(t.dataset.dpage)dashPage+=+t.dataset.dpage;render()});

@@ -36,6 +36,7 @@ export function createClient(){return {auth:{getSession:async()=>({data:{session
  assert.equal(await p.locator('#sideNav .nav-label').count(),5);await p.waitForTimeout(300);await p.screenshot({path:out+'/ds-dashboard-desktop.png'});
  await p.click('[data-dfilter="paid"]');await p.click('[data-dgran="q"]');await p.click('[data-dmonths="12"]');
  await p.keyboard.press('Control+k');await p.locator('#cmdkInput').waitFor();await p.keyboard.type('cli');await p.waitForTimeout(150);await p.screenshot({path:out+'/ds-cmdk.png'});await p.keyboard.press('Escape');
+ await p.click('#newBtn');await p.locator('#newPop:not([hidden]) [data-new="pay"]').waitFor();await p.screenshot({path:out+'/ds-novo.png'});await p.click('#newBtn');await p.locator('.chart-box').hover({position:{x:200,y:120}});await p.locator('.chart-tip').waitFor();await p.screenshot({path:out+'/ds-tooltip.png'});await p.locator('[data-paydetail]').first().click();await p.locator('.sheet').waitFor();await p.waitForTimeout(300);await p.screenshot({path:out+'/ds-detalhe.png'});await p.locator('.sheet [data-close]').click();
  await p.click('#notifBtn');await p.locator('#notifPop:not([hidden])').waitFor();await p.screenshot({path:out+'/ds-notif.png'});await p.click('#notifBtn');
  await p.click('#sideNav [data-view="apps"]');
  await p.locator('.app-card').first().waitFor();assert.equal(await p.locator('.app-card:not(.locked)').count(),2);

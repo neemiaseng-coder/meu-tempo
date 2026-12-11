@@ -75,6 +75,12 @@ Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
 - Monograma LX entrelaçado em degradê roxo #9463F6 → #6C83EB → ciano #43BCF3; palavra LUNEX com L/X azul #4385F6 e UNE #354356 (tema escuro: #ECF2FA).
 - Arquivos: `central-lunex/brand/` (mark 128/256/512, palavra clara/escura, logo completo, ícones 192/512, apple-touch, favicon); abertura nos apps usa `public/brand/` (Meu Tempo) e `brand/` (Meu Financeiro, repo teste-tarefas1).
 - Abertura obrigatória 3,5 s (marca → L e X → LUNEX → slogan) na Central, Meu Tempo e Meu Financeiro (19.3.1, cache sw v66).
+- Tema **LUNEX** dentro dos apps (padrão; os outros temas continuam disponíveis):
+  - Meu Tempo: `src/lunex-theme.css` + `appearances.lunex` em `src/Appearance.jsx` (aplicado uma vez via `localStorage meu-tempo-lunex-v1-<user>`).
+  - Meu Financeiro 19.4.0: `styles/lunex.css`, `THEMES.lunex`; `finance_user_preferences.theme_key` aceita `lunex` (default). Temas anteriores salvos em `backup_20261210.finance_user_preferences_theme_20261211` (Neemias `ocean`, Anelisa `lavender`).
+- Ícones dos apps instalados: `icons/lx-*.png` (LX + selo: relógio no Meu Tempo, carteira no Meu Financeiro). Gerador: `lunex-brand/mkicons.py` (fora do repo).
+- **Baixar app**: Central › Meus apps tem "Baixar app" (abre o app com `?instalar=1`) e "Enviar link" (copiar, WhatsApp, compartilhar). Cada app carrega `lunex-install.js`, que mostra a instalação (Android/PC: botão nativo; iPhone: instruções do Safari). Eventos `install_app` e `install_link` em `central.access_log`.
+- **Atenção**: a troca da abertura em 10/12 removeu `<div id="root">` do `index.html` do Meu Tempo (app em branco por ~1h). Corrigido em `b8962fb`. Ao editar o `index.html`, conferir que `#root` existe.
 - Cores dos cartões em `central.products.color`: Financeiro #8b5cf6, Tempo #6c83eb, RH #4385f6, Odonto #2fb3e8.
 
 ## Meu Financeiro 19.3 (convites)

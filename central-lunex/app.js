@@ -14,6 +14,8 @@ const ICON={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" 
  chat:'<path d="M4 5h16v11H9l-5 4V5Z"/>',send:'<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
  more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',download:'<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>',check:'<path d="m5 12 5 5 9-10"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/>',
  alert:'<path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v5M12 18h.01"/>',login:'<path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H3"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const APP_IMG={'rh':1,'odonto':1,'meu-financeiro':1,'meu-tempo':1};
+const appIco=a=>APP_IMG[a?.slug]?'<img class="app-img" src="./brand/apps/'+a.slug+'-192.png" alt="">':icon(a?.icon);
 const icon=(n,c='i')=>'<svg class="'+c+'" viewBox="0 0 24 24">'+(ICON[n]||ICON.app)+'</svg>';
 const SRC={cortesia:'Cortesia',manual:'Pago',subscription:'Assinatura',trial:'Teste'};
 const fmt=d=>d?new Date(d).toLocaleDateString('pt-BR'):'';
@@ -46,7 +48,7 @@ function goClientApp(opts){
  showAuth('');$('loginBox').hidden=true;$('signupBox').hidden=true;$('pwBox').hidden=true;
  let box=$('launchBox');if(!box){box=document.createElement('div');box.id='launchBox';$('authMsg').before(box)}
  box.hidden=false;
- box.innerHTML=apps.length?'<h1>Seus aplicativos</h1><p class="muted small">Escolha qual deseja abrir.</p><div class="launch-list">'+apps.map(a=>'<a class="launch-app" href="'+esc(withInstall(a.url,opts.install))+'" style="--c:'+esc(a.color||'#5548E5')+'"><span class="app-icon">'+icon(a.icon)+'</span><b>'+esc(a.name)+'</b>'+icon('open')+'</a>').join('')+'</div><p class="auth-switch"><button type="button" class="link" data-logout>Sair</button></p>'
+ box.innerHTML=apps.length?'<h1>Seus aplicativos</h1><p class="muted small">Escolha qual deseja abrir.</p><div class="launch-list">'+apps.map(a=>'<a class="launch-app" href="'+esc(withInstall(a.url,opts.install))+'" style="--c:'+esc(a.color||'#5548E5')+'"><span class="app-icon">'+appIco(a)+'</span><b>'+esc(a.name)+'</b>'+icon('open')+'</a>').join('')+'</div><p class="auth-switch"><button type="button" class="link" data-logout>Sair</button></p>'
   :'<h1>Acesso em preparação</h1><p class="muted small">Sua conta foi criada, mas ainda não há aplicativo liberado. Fale com o responsável pela LUNEX.</p><p class="auth-switch"><button type="button" class="link" data-logout>Sair</button></p>';
 }
 
@@ -299,7 +301,7 @@ function appChip(a){
 function renderApps(){
  const apps=access.apps||[],first=(me.user_metadata?.full_name||'').split(' ')[0],mine=apps.filter(a=>a.unlocked);
  $('main').innerHTML='<div class="top"><div><h1>Olá'+(first?', <span class="grad-text">'+esc(first)+'</span>':'')+'</h1><p class="muted">'+(mine.length?'Seus aplicativos LUNEX em um só lugar.':'Nenhum aplicativo liberado ainda. Assim que a contratação for confirmada, ele aparece aqui.')+'</p></div><button class="ghost" data-install-link="central">'+icon('download')+'Baixar painel</button></div>'+
- '<div class="apps">'+apps.map(a=>{const live=a.unlocked&&a.url;return '<article class="app-card'+(live?'':' locked')+'" style="--c:'+esc(a.color||'#4385f6')+'"><div class="app-head"><span class="app-icon">'+icon(a.icon)+'</span><div><h3>'+esc(a.name)+'</h3><div class="chips" style="margin-top:6px">'+appChip(a)+'</div></div></div><p>'+esc(a.description||'')+'</p>'+
+ '<div class="apps">'+apps.map(a=>{const live=a.unlocked&&a.url;return '<article class="app-card'+(live?'':' locked')+'" style="--c:'+esc(a.color||'#4385f6')+'"><div class="app-head"><span class="app-icon">'+appIco(a)+'</span><div><h3>'+esc(a.name)+'</h3><div class="chips" style="margin-top:6px">'+appChip(a)+'</div></div></div><p>'+esc(a.description||'')+'</p>'+
   (a.modules?.length?'<div class="chips">'+a.modules.map(m=>'<span class="chip'+(m.unlocked?' ok':'')+'">'+esc(m.name)+'</span>').join('')+'</div>':'')+
   '<a class="open" '+(live?'href="'+esc(a.url)+'" target="_blank" rel="noopener" data-open-app="'+esc(a.slug)+'"':'aria-disabled="true"')+'>'+(live?icon('open')+'Abrir aplicativo':(a.unlocked?'Em desenvolvimento':icon('lock')+'Indisponível'))+'</a>'+
   (live?'<div class="app-install"><a href="'+esc(installUrl(a.url))+'" target="_blank" rel="noopener" data-install="'+esc(a.slug)+'">'+icon('download')+'Baixar app</a><button type="button" data-install-link="'+esc(a.slug)+'">'+icon('link')+'Enviar link</button></div>':'')+'</article>'}).join('')+'</div>';
@@ -313,7 +315,7 @@ function openInstallLink(slug){
  const a=slug==='central'?PANEL:(access.apps||[]).find(x=>x.slug===slug);if(!a?.url)return;
  const link=installUrl(a.url),msg='Baixe o app '+a.name+': '+link;
  const bg=document.createElement('div');bg.className='dlg-bg';
- bg.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-label="Link para baixar"><div class="dlg-head"><span class="app-icon" style="--c:'+esc(a.color||'#4385f6')+'">'+icon(a.icon)+'</span><div><small class="muted">'+(a.slug==='central'?'Link para baixar o painel':'Link para baixar')+'</small><h3>'+esc(a.name)+'</h3></div><button class="ghost icon-only" data-close aria-label="Fechar">'+icon('x')+'</button></div>'+
+ bg.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-label="Link para baixar"><div class="dlg-head"><span class="app-icon" style="--c:'+esc(a.color||'#4385f6')+'">'+appIco(a)+'</span><div><small class="muted">'+(a.slug==='central'?'Link para baixar o painel':'Link para baixar')+'</small><h3>'+esc(a.name)+'</h3></div><button class="ghost icon-only" data-close aria-label="Fechar">'+icon('x')+'</button></div>'+
   '<p class="muted small">Envie este link. Ao abrir no celular ou no computador, a pessoa vê como instalar '+(a.slug==='central'?'o painel. Para entrar, ela usa o próprio login LUNEX.':'o app. Para usar, ela precisa de login com acesso liberado na Central.')+'</p>'+
   '<div class="inline"><input readonly value="'+esc(link)+'" aria-label="Link de instalação"><button id="dCopy">'+icon('copy')+'Copiar</button></div>'+
   '<div class="dlg-actions"><a class="wa" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">'+icon('chat')+'Enviar no WhatsApp</a>'+(navigator.share?'<button class="ghost" id="dShare">'+icon('share')+'Compartilhar</button>':'')+'</div></div>';
@@ -346,7 +348,7 @@ function openClient(id){
  const people=id?admin.members.filter(m=>m.customer_id===id):[],notes=id?admin.notes.filter(n=>n.customer_id===id):[];
  const sysHtml=id?admin.products.map(p=>{
   const full=ents(id).find(e=>e.product_id===p.id&&!e.module_id),on=full&&full.status==='active',mods=admin.modules.filter(m=>m.product_id===p.id&&m.active);
-  return '<div class="ent" data-product="'+p.id+'"><div class="ent-top"><span class="app-icon" style="--c:'+esc(p.color||'#4385f6')+'">'+icon(p.icon)+'</span><span class="grow"><b>'+esc(p.name)+'</b><br><small class="muted">'+(on?(SRC[full.source]||'Liberado')+(full.ends_at?' · até '+fmt(full.ends_at):' · sem validade'):'Sistema completo bloqueado')+'</small></span><label class="switch" title="Liberar sistema completo"><input type="checkbox" data-full="'+p.id+'"'+(on?' checked':'')+'><span></span></label></div>'+
+  return '<div class="ent" data-product="'+p.id+'"><div class="ent-top"><span class="app-icon" style="--c:'+esc(p.color||'#4385f6')+'">'+appIco(p)+'</span><span class="grow"><b>'+esc(p.name)+'</b><br><small class="muted">'+(on?(SRC[full.source]||'Liberado')+(full.ends_at?' · até '+fmt(full.ends_at):' · sem validade'):'Sistema completo bloqueado')+'</small></span><label class="switch" title="Liberar sistema completo"><input type="checkbox" data-full="'+p.id+'"'+(on?' checked':'')+'><span></span></label></div>'+
   '<div class="ent-opts"><label>Tipo<select data-src="'+p.id+'">'+Object.entries(SRC).map(([k,v])=>'<option value="'+k+'"'+((full?.source||'manual')===k?' selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Validade (opcional)<input type="date" data-until="'+p.id+'" value="'+(full?.ends_at?full.ends_at.slice(0,10):'')+'"></label></div>'+
   (mods.length?'<div class="mods">'+mods.map(m=>{const e=ents(id).find(x=>x.module_id===m.id),mon=e&&e.status==='active';return '<label class="mod'+(on?' inc':'')+'"><input type="checkbox" data-mod="'+m.id+'" data-mod-product="'+p.id+'"'+(on||mon?' checked':'')+(on?' disabled':'')+'>'+esc(m.name)+'</label>'}).join('')+'</div><small class="muted">'+(on?'Sistema completo liberado: todos os módulos incluídos.':'Ou libere só os módulos contratados.')+'</small>':'')+'</div>'}).join(''):'';
  const bg=sheet(id?(c.full_name||c.email):'Novo cliente',
@@ -393,7 +395,7 @@ function openAccess(email,name){
 // ---------- sistemas ----------
 function renderSystems(){
  $('main').innerHTML=top('Sistemas','Aplicativos do ecossistema LUNEX, link de acesso, situação e módulos vendáveis.','<button id="newSystem">'+icon('plus')+' Novo sistema</button>')+
- '<div class="apps">'+admin.products.map(p=>{const mods=admin.modules.filter(m=>m.product_id===p.id);return '<article class="app-card" style="--c:'+esc(p.color||'#4385f6')+'"><div class="app-head"><span class="app-icon">'+icon(p.icon)+'</span><div><h3>'+esc(p.name)+'</h3><div class="chips" style="margin-top:6px"><span class="chip '+(p.release_status==='available'?'ok':p.release_status==='beta'?'warn':'soon')+'">'+({available:'Disponível',beta:'Beta',coming_soon:'Em breve'})[p.release_status]+'</span>'+(p.active?'':'<span class="chip off">Inativo</span>')+'</div></div></div><p>'+esc(p.description||'')+'</p>'+
+ '<div class="apps">'+admin.products.map(p=>{const mods=admin.modules.filter(m=>m.product_id===p.id);return '<article class="app-card" style="--c:'+esc(p.color||'#4385f6')+'"><div class="app-head"><span class="app-icon">'+appIco(p)+'</span><div><h3>'+esc(p.name)+'</h3><div class="chips" style="margin-top:6px"><span class="chip '+(p.release_status==='available'?'ok':p.release_status==='beta'?'warn':'soon')+'">'+({available:'Disponível',beta:'Beta',coming_soon:'Em breve'})[p.release_status]+'</span>'+(p.active?'':'<span class="chip off">Inativo</span>')+'</div></div></div><p>'+esc(p.description||'')+'</p>'+
   (mods.length?'<div class="chips">'+mods.map(m=>'<span class="chip">'+esc(m.name)+'</span>').join('')+'</div>':'<small class="muted">Vendido como sistema completo.</small>')+
   '<button class="ghost" data-system="'+p.id+'">Editar sistema e módulos</button></article>'}).join('')+'</div>';
  $('newSystem').onclick=()=>openSystem(null);

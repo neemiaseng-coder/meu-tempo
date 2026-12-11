@@ -144,7 +144,7 @@ function paintTab(tab) {
       + `<h4 class="lxa-h">Sistemas liberados</h4><div class="lxa-grid">${mine.map(p => {
           const full = p.access.some(x => !x.module); const mods = full ? p.modules : p.access.map(x => x.module).filter(Boolean);
           const until = p.access.map(x => x.ends_at).filter(Boolean).sort()[0];
-          return `<article class="lxa-prod" style="--pc:${esc(p.color || DEF1)}"><span class="lxa-pi">${ic(p.icon)}</span><div><b>${esc(p.name)}</b>
+          return `<article class="lxa-prod" style="--pc:${esc(p.color || DEF1)}"><span class="lxa-pi img"><img src="../central-lunex/brand/apps/${esc(p.slug)}-192.png" alt=""></span><div><b>${esc(p.name)}</b>
             <small>${full ? 'Sistema completo' : 'Módulos liberados'}${until ? ' · até ' + dt(until) : ' · sem validade'}</small>
             ${mods?.length ? `<ul>${mods.map(m => `<li>${ic('check')}${esc(m)}</li>`).join('')}</ul>` : ''}</div></article>`;
         }).join('') || '<div class="lxa-empty">Nenhum sistema liberado.</div>'}</div>`;
@@ -172,7 +172,7 @@ function paintTab(tab) {
   } else {
     body.innerHTML = `<p class="lxa-lead">Um ecossistema de sistemas que conversam entre si, com um único login.</p><div class="lxa-cat">${prods.map(p => {
       const mine = p.access?.length, soon = p.release === 'coming_soon';
-      return `<article class="lxa-pc" style="--pc:${esc(p.color || DEF1)}"><div class="lxa-pc-top"><span class="lxa-pi lg">${ic(p.icon)}</span>
+      return `<article class="lxa-pc" style="--pc:${esc(p.color || DEF1)}"><div class="lxa-pc-top"><span class="lxa-pi lg img"><img src="../central-lunex/brand/apps/${esc(p.slug)}-192.png" alt="" onerror="this.parentNode.innerHTML=''"></span>
           ${mine ? '<span class="lxa-st ok">Você já usa</span>' : soon ? '<span class="lxa-st">Em breve</span>' : p.release === 'beta' ? '<span class="lxa-st info">Novo</span>' : ''}</div>
         <b>${esc(p.name)}</b><p>${esc(p.description || '')}</p>
         ${p.modules?.length ? `<small>${p.modules.map(esc).join(' · ')}</small>` : ''}

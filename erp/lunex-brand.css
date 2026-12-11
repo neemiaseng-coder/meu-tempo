@@ -207,3 +207,6 @@ html:root[data-theme="dark"] .lxl { border-color: #2B3242; }
 .lxs-opt b { display: block; font-size: 14.5px; } .lxs-opt small { color: var(--x-muted); font-size: 12.5px; }
 .lxs-opt[aria-checked="true"] { border-color: var(--b1, #5548E5); background: color-mix(in srgb, var(--b1, #5548E5) 7%, var(--x-surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--b1, #5548E5) 16%, transparent); }
 .lxs-note { margin: 14px 0 0; font-size: 13px; }
+.lxa-pi.img { background: #fff !important; padding: 0; overflow: hidden; border: 1px solid var(--x-line); }
+.lxa-pi.img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lxa-pi.lg.img { width: 64px; height: 64px; border-radius: 18px; }

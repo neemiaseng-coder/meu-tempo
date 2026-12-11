@@ -121,7 +121,10 @@ function paintUser() {
   $('lx-wsname').textContent = w?.name || '';
   const sel = $('lx-ws'); sel.innerHTML = wsList.map(x => `<option value="${x.id}"${x.id === ws ? ' selected' : ''}>${x.name.replace(/[<>&]/g, '')}</option>`).join('');
   $('lx-ws-wrap').hidden = wsList.length < 2;
+  document.dispatchEvent(new CustomEvent('lx:paint'));
 }
+/* usado pela marca do cliente e pelo painel Minha conta (lunex-brand.js) */
+window.__lx = { sb, mock, get ws() { return ws; }, get wsList() { return wsList; }, get user() { return user; }, paint: () => paintUser(), squareImage: f => squareImage(f) };
 
 /* foto do cliente: cada empresa personaliza o sistema com a própria foto ou logo */
 async function changePhoto() {

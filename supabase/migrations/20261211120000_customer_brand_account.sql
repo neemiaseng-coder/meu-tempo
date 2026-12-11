@@ -1,0 +1,7 @@
+-- Aplicada no Core em 11/12/2026 (via MCP): lunex_customer_brand_account + lunex_update_status.
+-- Marca do cliente: central.customers.brand_primary/brand_secondary/brand_tagline; RPC lunex_customer_brand_set (titular/admin).
+-- rh_workspaces devolve brand1/brand2/tagline.
+-- Painel Minha conta: RPC lunex_my_account(customer) (plano, liberações, cobranças, pedidos, catálogo LUNEX)
+-- e lunex_account_request(customer, kind upgrade|produto|cobranca, product slug, message) -> central.support_tickets/support_messages.
+-- Status de atualização: lunex_update_status(product) -> release em draft/testing/approved (últimos 2 dias) = "Em atualização".
+-- Definições completas: consultar pg_get_functiondef no Core.

@@ -103,6 +103,14 @@ Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
 - **Foto do cliente**: `central.customers.photo_url`, bucket público `lunex-photos/<customer_id>/`, RPC `lunex_customer_photo_set`, `central.can_manage_customer()`. No ERP, clicar no avatar (titular/admin) troca a foto. `rh_workspaces` devolve `photo` e `can_manage`.
 - Dados: os 286 candidatos + 7 vagas continuam no artifact. Migração pelo próprio sistema: artifact › Importar e exportar › Backup completo (JSON) → ERP › Importar e exportar (mantém ids e todos os campos). Teste: `tests-erp/erp.browser.cjs`.
 
+## Marca do cliente, Minha conta e status de atualização (ERP, 11/12/2026)
+- `erp/lunex-brand.js` + `lunex-brand.css` (index e mapa). Cartão da marca no topo (logo, nome, frase, degradê com as cores da empresa; compacto fora do Dashboard e no Mapa). "Personalizar" (titular/admin): logo (contido em 512px, WebP, `lunex-photos`), nome, frase, 2 cores, "Usar cores do logo" (extração automática). RPC `lunex_customer_brand_set`; colunas `central.customers.brand_primary/brand_secondary/brand_tagline`.
+- Menu › Conta: **Minha conta** (abas Meu plano, Cobranças, Upgrade, Produtos LUNEX). RPC `lunex_my_account`; pedidos de upgrade/produto/cobrança viram chamado em `central.support_tickets` (aparecem na Central › Suporte) via `lunex_account_request`.
+- **Status de atualização** (pílula no cartão): "Sistema atualizado" / "Em atualização" / "Nova versão · clique para atualizar". O workflow grava `erp/version.json` (commit, data, mensagem); o app confere a cada 90 s e ao voltar para a aba. "Em atualização" = release do produto `rh` em `central.releases` com status draft/testing/approved criada depois da versão publicada (RPC `lunex_update_status`).
+- **Regra de trabalho**: ao começar qualquer mudança no ERP, inserir release `testing` em `central.releases` (produto `rh`, título do que está sendo feito); depois do push, marcar `published` com `published_at`.
+- Inputs fora da lógica original precisam de `data-keep` (o `core.js` converte para maiúsculas).
+- Teste: `tests-erp/brand.browser.cjs`.
+
 ## Primeiro acesso e redefinir senha (Central, 11/12/2026)
 - Central › Clientes › ficha: botão "Primeiro acesso / redefinir senha" (e-mail principal) e "Redefinir senha" em cada login. Abre diálogo: **Gerar link** (copiar/WhatsApp) ou **Enviar por e-mail**.
 - Edge Function `lunex-admin-auth` (só `lunex_role = admin`): `generateLink` invite (cria a conta; o gatilho `zz_link_customer_by_email` vincula ao cliente) ou recovery (se já existe); devolve `central-lunex/?acesso=invite|recovery#t=<hashed_token>`. Canal e-mail: `inviteUserByEmail` / `resetPasswordForEmail` (limite de envio do Supabase gratuito). Registra em `central.activity_log` via `public.lunex_auth_log` (só service_role).

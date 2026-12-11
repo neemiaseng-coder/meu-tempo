@@ -33,6 +33,7 @@ jobs:
           cp -R erp dist/
           mkdir -p dist/app && mv dist/index.html dist/app/index.html && cp deploy/root-redirect.html dist/index.html
           touch dist/.nojekyll
+          printf '{"version":"%s","at":"%s","message":%s}\n' "${GITHUB_SHA::7}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(git log -1 --pretty=%s | python3 -c 'import json,sys;print(json.dumps(sys.stdin.read().strip()))')" > dist/erp/version.json
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
       - name: Enviar artefato

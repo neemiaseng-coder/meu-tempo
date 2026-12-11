@@ -210,3 +210,43 @@ html:root[data-theme="dark"] .lxl { border-color: #2B3242; }
 .lxa-pi.img { background: #fff !important; padding: 0; overflow: hidden; border: 1px solid var(--x-line); }
 .lxa-pi.img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lxa-pi.lg.img { width: 64px; height: 64px; border-radius: 18px; }
+
+/* ===== telas do ERP com o mesmo cabeçalho em cartão (Agenda, Dashboard e demais com .head) ===== */
+main#view > .head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 20px 24px; margin: 0 0 16px; border-radius: 24px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--b1, #5548E5) 11%, var(--x-surface, #fff)) 0%, var(--x-surface, #fff) 60%);
+  border: 1px solid color-mix(in srgb, var(--b1, #5548E5) 20%, var(--x-line, #DCE1EB)); box-shadow: var(--x-shadow); }
+main#view > .head > div:first-child { flex: 1; min-width: 200px; }
+main#view > .head h1 { margin: 0 !important; font-size: clamp(22px, 2.4vw, 28px) !important; line-height: 1.15 !important; font-weight: 800 !important; letter-spacing: -.02em !important; text-transform: none !important; color: var(--x-ink) !important; }
+main#view > .head h1::first-letter { text-transform: uppercase; }
+main#view > .head p { margin: 4px 0 0 !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 14px !important; color: var(--x-muted) !important; }
+main#view > .head p::first-letter { text-transform: uppercase; }
+main#view > .head .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+main#view section.card > header h2 { text-transform: none !important; letter-spacing: -.01em !important; font-weight: 700 !important; font-size: 16px !important; color: var(--x-ink) !important; }
+main#view section.card > header h2::first-letter { text-transform: uppercase; }
+main#view section.card > header { align-items: center; gap: 10px; }
+/* agenda */
+.weekstrip { gap: 8px !important; }
+.weekstrip button { border: 1px solid var(--x-line) !important; border-radius: 18px !important; background: var(--x-surface) !important; padding: 12px 4px !important; color: var(--x-ink) !important; }
+.weekstrip button span { text-transform: uppercase; letter-spacing: .06em; color: var(--x-faint) !important; }
+.weekstrip button.today { border-color: color-mix(in srgb, var(--b1, #5548E5) 45%, transparent) !important; }
+.weekstrip button[aria-pressed="true"] { background: var(--b-bg, linear-gradient(135deg, #5548E5, #8B5CF6)) !important; border-color: transparent !important; color: var(--b-ink, #fff) !important; box-shadow: 0 10px 20px -12px var(--b1, #5548E5); }
+.weekstrip button[aria-pressed="true"] span, .weekstrip button[aria-pressed="true"] b { color: var(--b-ink, #fff) !important; }
+.weekstrip em.on { background: color-mix(in srgb, var(--b1, #5548E5) 14%, var(--x-surface, #fff)) !important; color: var(--b1, #5548E5) !important; }
+.weekstrip button[aria-pressed="true"] em.on { background: rgba(255,255,255,.25) !important; color: var(--b-ink, #fff) !important; }
+.daytitle { text-transform: none !important; font-size: 14px !important; font-weight: 700 !important; color: var(--x-ink) !important; letter-spacing: 0 !important; margin: 6px 0 8px !important; }
+.daytitle::first-letter { text-transform: uppercase; }
+.ag-list { display: grid; gap: 8px; }
+.ag-row { grid-template-columns: 84px minmax(0, 1fr) auto !important; padding: 14px 16px !important; border: 1px solid var(--x-line) !important; border-radius: 18px !important; background: var(--x-surface) !important;
+  box-shadow: inset 4px 0 0 var(--b1, #5548E5); margin: 0 !important; }
+.ag-row:not(:has(.ag-time)) { grid-template-columns: minmax(0, 1fr) auto !important; }
+.ag-row:hover { box-shadow: inset 4px 0 0 var(--b1, #5548E5), var(--x-shadow); }
+.ag-time { font-size: 20px !important; font-weight: 800 !important; color: var(--x-ink) !important; }
+.ag-who strong { font-size: 14.5px; font-weight: 700; }
+.ag-who .muted.small { margin-top: 2px; }
+main#view > p.muted.small { padding: 12px 16px; border-radius: 16px; background: var(--x-surface2, #F2F4FA); text-transform: none !important; }
+@media (max-width: 640px) {
+  .ag-row, .ag-row:not(:has(.ag-time)) { grid-template-columns: 64px minmax(0, 1fr) !important; }
+  .ag-row:not(:has(.ag-time)) { grid-template-columns: 1fr !important; }
+  .ag-act { grid-column: 1 / -1; justify-content: flex-start !important; }
+  main#view > .head { padding: 16px 18px; }
+}

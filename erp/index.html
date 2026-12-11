@@ -16,7 +16,7 @@ window.claude={use:function(n){return window.__lxReady.then(function(api){return
 <script src="./lunex-install.js?v=1" defer></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(){})});</script>
 <link rel="stylesheet" href="./topbar.css?v=1"><link rel="stylesheet" href="./app.css?v=1"><link rel="stylesheet" href="./lx.css?v=1"><link rel="stylesheet" href="./gg.css?v=1"><link rel="stylesheet" href="./tema.css?v=1">
-<link rel="stylesheet" href="./lunex-ds.css?v=6"><link rel="stylesheet" href="./lunex-brand.css?v=5">
+<link rel="stylesheet" href="./lunex-ds.css?v=6"><link rel="stylesheet" href="./lunex-brand.css?v=6">
 <style id="lunex-intro-styles">#lunex-intro{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:hidden;background:#070b18;transition:opacity .45s ease;pointer-events:all;--h:clamp(30px,6.4vw,58px)}
 #lunex-intro.lunex-done{opacity:0;pointer-events:none}
 #lunex-intro .lx-orb{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(70px);opacity:0;animation:lxOrb 3.5s ease-out both}
@@ -42,7 +42,7 @@ window.claude={use:function(n){return window.__lxReady.then(function(api){return
 </head>
 <body>
 <div id="lunex-intro" aria-label="Abertura LUNEX" role="status"><i class="lx-orb a"></i><i class="lx-orb b"></i><i class="lx-grid"></i><div class="lx-stage"><img class="lx-mark" src="./brand/lunex-mark-256.png" alt=""><div class="lx-word"><img class="lx-l" src="./brand/word-L-dark.png" alt="L"><span class="lx-mid"><img src="./brand/word-UNE-dark.png" alt="UNE"></span><img class="lx-x" src="./brand/word-X-dark.png" alt="X"></div><div class="lx-tag">Sistemas · Tecnologia · Gestão</div></div></div>
-<script>(function(){var i=document.getElementById('lunex-intro');setTimeout(function(){i.classList.add('lunex-done');setTimeout(function(){i.remove()},460)},3500)})()</script>
+<script>(function(){var i=document.getElementById('lunex-intro');var seen=false;try{seen=sessionStorage.getItem('lx-intro')==='1';sessionStorage.setItem('lx-intro','1')}catch(e){}if(seen){i.remove();return}setTimeout(function(){i.classList.add('lunex-done');setTimeout(function(){i.remove()},460)},3500)})()</script>
 
 <section id="lx-auth" class="lx-auth" hidden>
  <div class="lx-auth-card">

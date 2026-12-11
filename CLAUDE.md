@@ -18,7 +18,7 @@ Ecossistema LUNEX: uma Central de Aplicativos que administra vários sistemas e 
 - `auth`: login único para todos os apps
 - `central`: clientes, planos, assinaturas, módulos e liberações
 - `public`: tabelas atuais do Meu Financeiro (**não mover agora**, o app em produção usa)
-- `tempo`: Meu Tempo (migração em andamento)
+- `tempo`: Meu Tempo (em produção no Core desde 10/12/2026 22h)
 - `rh`: LUNEX RH (vazio)
 - `odonto`: LUNEX Odonto (vazio)
 
@@ -55,13 +55,13 @@ Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
 - Foto de perfil copiada (md5 conferido).
 - Tabelas vazias na origem: `day_logs`, `task_history`, `user_settings`, `message_templates`.
 - Edge Function `organize-meeting` publicada no Core com `db.schema = tempo`. Falta a chave de IA (`ANTHROPIC_API_KEY` ou `OPENAI_API_KEY`) nos Secrets do Core, cadastrada pelo usuário.
-- O app Meu Tempo ainda usa o projeto antigo (`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`). Antes de virar: sincronizar o que for lançado depois de 10/12 20:40 e conferir as contagens.
+- **VIRADA FEITA em 10/12/2026 ~22h**: schemas `tempo`, `rh`, `odonto` expostos na API via `alter role authenticator set pgrst.db_schemas = 'public, graphql_public, tempo, rh, odonto'` (se mudar no painel do Supabase, manter esses schemas). Projeto antigo congelado (sem insert/update/delete para authenticated/anon), sincronização final feita e removida (`tempo_sync_from_legacy`, `legacy_sync_config`, `tmp_export_tempo`). App publicado aponta para o Core (`db.schema = tempo`).
 
 ## Próximos passos
-1. Sincronização final: `select central.tempo_sync_from_legacy();` no Core (lê o projeto antigo via função `tmp_export_tempo` protegida por token e espelha tudo em `tempo.*`). **Nunca rodar depois da virada** (apagaria dados novos do Core); após a virada, remover a função e a `central.legacy_sync_config`.
-2. Em Settings › API › Exposed schemas, o usuário precisa adicionar `tempo`, `rh` e `odonto` (feito manualmente no painel).
-3. (Pronto no ramo `virada-core`, aguardando o passo 2) Ajustar o front-end do Meu Tempo (`src/main.jsx`) para apontar para o Core: trocar as variáveis `VITE_SUPABASE_*` (inclusive no workflow do GitHub Pages) e criar o client com `db: { schema: 'tempo' }`. Testar login e dados dos 2 usuários.
-4. Pausar o projeto Meu-Tempo depois de validar.
+1. (FEITO) Sincronização final e remoção da sincronização.
+2. (FEITO via SQL) Schemas expostos.
+3. (FEITO, publicado) Ajustar o front-end do Meu Tempo (`src/main.jsx`) para apontar para o Core: trocar as variáveis `VITE_SUPABASE_*` (inclusive no workflow do GitHub Pages) e criar o client com `db: { schema: 'tempo' }`. Testar login e dados dos 2 usuários.
+4. Pausar o projeto Meu-Tempo depois que o usuário validar o app (hoje está congelado, somente leitura).
 5. (FEITO 10/12) Central LUNEX nova em `central-lunex/index.html` (https://neemiaseng-coder.github.io/meu-tempo/central-lunex/): login/cadastro único, Meus apps (cartões com liberado/bloqueado e link), e para admin: Clientes (liberar sistema completo ou módulos, tipo Cortesia/Pago/Assinatura/Teste, validade, vincular/remover logins, anotações) e Sistemas (nome, descrição, link, situação, ícone, cor, módulos). Painel antigo preservado em `central-lunex/gestao.html` (planos, assinaturas, recebíveis, atualizações, suporte). Links dos apps em `central.product_links` (environment = production). `lunex_my_access()` vincula a conta ao cliente com o mesmo e-mail (`central.link_my_customer`).
 6. LUNEX RH: levar o sistema de recrutamento (hoje um artifact no Claude) para o schema `rh`, com `customer_id` e `central.has_access('rh','recrutamento')` no RLS.
 7. LUNEX Odonto (para a clínica da Anelisa) no schema `odonto`, no mesmo padrão.

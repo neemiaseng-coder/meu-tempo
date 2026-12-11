@@ -144,3 +144,43 @@ dialog.lxa.brand { width: min(760px, calc(100vw - 24px)); }
 .lxc .lxc-txt b, .lxc .lxc-txt small, .lxc .lxc-ini, .lxc .lxc-edit { color: var(--b-ink, #fff) !important; }
 html body.lx-branded .lx-top .x-btn.primary, html body.lx-branded .lx-tabs .lx-fab { background: var(--b-bg) !important; color: var(--b-ink) !important; box-shadow: 0 10px 20px -10px var(--b1) !important; }
 html body.lx-branded .lx-top .x-btn.primary svg, html body.lx-branded .lx-tabs .lx-fab svg { fill: var(--b-ink) !important; }
+
+/* ===== v3 (11/12 10h): parceria LUNEX / cliente, botões no bloco, barra de versão ===== */
+.lxc { gap: 12px; padding: 18px 16px 16px; }
+.lxc-duo { display: flex; align-items: center; gap: 12px; min-height: 64px; max-width: calc(100% - 34px); }
+.lxc-lx { width: 34px; height: 34px; flex: none; filter: brightness(0) invert(1); opacity: .95; }
+
+.lxc-sep { width: 1.5px; height: 40px; flex: none; border-radius: 2px; background: currentColor; opacity: .45; transform: skewX(-16deg); }
+.lxc-duo .lxc-img { height: auto; max-height: 64px; max-width: 150px; min-width: 0; border-radius: 0; filter: drop-shadow(0 4px 10px rgba(0,0,0,.18)); opacity: 0; transition: opacity .2s; }
+.lxc-duo .lxc-img.ready { opacity: 1; }
+.lxc-duo .lxc-ini { width: 48px; height: 48px; border-radius: 15px; font-size: 18px; }
+.lxc-txt { padding-right: 0; }
+.lxc-btns { display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; }
+.lxc-btns button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 9999px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--b-ink, #fff) 35%, transparent); background: color-mix(in srgb, var(--b-ink, #fff) 14%, transparent);
+  color: var(--b-ink, #fff) !important; font: 600 12.5px var(--font-ui); text-transform: none !important; white-space: nowrap; }
+.lxc-btns button:first-child { background: var(--b-ink, #fff); color: var(--b1, #5548E5) !important; border-color: transparent; }
+body.lx-branded .lxc-btns button:first-child { color: var(--b-deep, #4338CA) !important; }
+.lxc-btns button svg { width: 16px; height: 16px; fill: currentColor; }
+.lxc-btns button:hover { filter: brightness(1.06); }
+/* rodapé do menu: só a barra de versão na cor da marca */
+body.lx-branded .lx-side .lx-me, body.lx-branded .lx-side .lxc-lunex, body.lx-branded .lx-acc-grp { display: none !important; }
+.lxc-ver { flex: none !important; display: flex; align-items: center; gap: 8px; width: calc(100% + 24px); margin: 10px -12px -12px; padding: 11px 16px; border: 0; cursor: pointer; text-align: left;
+  border-radius: 0 0 28px 28px; background: var(--b-bg, linear-gradient(135deg, #5548E5, #8B5CF6)); color: var(--b-ink, #fff); font: 500 11.5px var(--font-ui); text-transform: none !important; }
+.lxc-ver b { font-weight: 800; letter-spacing: .06em; }
+.lxc-ver span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .92; }
+.lxc-ver .dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 3px rgba(255,255,255,.25); }
+.lxc-ver.working .dot { background: #FBBF24; animation: lxu-up 1.4s ease-in-out infinite; }
+.lxc-ver.new .dot { background: #fff; animation: lxu-pulse 1.8s ease-out infinite; }
+.lxc-ver.new span { font-weight: 700; opacity: 1; }
+html body .lx-side { padding-bottom: 12px !important; }
+/* topo: não deixar o conteúdo passar por baixo do texto ao rolar */
+html body .lx-top { background: color-mix(in srgb, var(--x-bg) 88%, transparent) !important; backdrop-filter: blur(14px) saturate(1.4) !important; -webkit-backdrop-filter: blur(14px) saturate(1.4) !important;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--x-line) 70%, transparent); z-index: 40 !important; }
+/* opção logo limpo */
+.lxp-chk { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--x-line); background: var(--x-surface2); cursor: pointer; }
+.lxp-chk input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--b1, #5548E5); flex: none; }
+.lxp-chk b { display: block; font-size: 13.5px; } .lxp-chk small { color: var(--x-muted); font-size: 12.5px; }
+.lxc-img.sm { opacity: 0; } .lxc-img.sm.ready, .lxc-img.md.ready { opacity: 1; } .lxc-img.md { opacity: 0; }
+.lx-ink-dark .lxc-lx { filter: brightness(0) !important; }
+#lx-mlogo .lxc-img.sm, #lx-mlogo .lxc-ini.sm { box-sizing: border-box; padding: 4px 7px; width: auto; max-width: 96px; height: 36px; object-fit: contain; border-radius: 12px; background: var(--b-bg); }

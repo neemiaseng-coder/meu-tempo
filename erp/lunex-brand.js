@@ -24,6 +24,7 @@ const ICON = {
   clock: 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',
   users: 'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',
   tooth: 'M12 2C9 2 7.5 3 6 3S3 2 3 6c0 3 1.5 5 2 8s1 8 3 8 2-5 4-5 2 5 4 5 2.5-5 3-8 2-5 2-8c0-4-1.5-3-3-3s-3-1-6-1z',
+  exit: 'M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 00-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 002 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z',
   open: 'M19 19H5V5h7V3H5a2 2 0 00-2 2v14a2 2 0 002 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
 };
 const ic = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k] || ICON.apps}"/></svg>`;
@@ -63,7 +64,7 @@ function applyBrand(w) {
   s.setProperty('--b-bg', solid ? c1 : `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)`);
   s.setProperty('--b-ink', (solid ? lum(c1) : (lum(c1) + lum(c2)) / 2) > .45 ? '#0B0D14' : '#FFFFFF');
   s.setProperty('--b-soft', mix(c1, '#FFFFFF', .88)); s.setProperty('--b-deep', mix(c1, '#000000', .25));
-  document.body.classList.add('lx-branded');
+  document.body.classList.add('lx-branded'); document.body.classList.toggle('lx-ink-dark', s.getPropertyValue('--b-ink') === '#0B0D14');
 }
 
 /* ---------- marca da empresa no alto do menu ---------- */
@@ -76,7 +77,54 @@ function planLabel() {
   const acc = account.products?.find(p => p.slug === 'rh')?.access?.[0];
   return acc ? (acc.source === 'cortesia' ? 'Cortesia LUNEX' : acc.source === 'trial' ? 'Período de teste' : 'Plano ativo') : '';
 }
-const logoHtml = (w, cls = '') => w.photo ? `<img class="lxc-img ${cls}" src="${esc(w.photo)}" alt="Logo ${esc(w.name)}">` : `<span class="lxc-ini ${cls}">${esc(initials(w.name))}</span>`;
+/* logo limpo: tira quadrados/molduras de fundo (cor uniforme encostada na borda) e recorta só o desenho e o nome */
+const CLEAN_V = 'v2';
+async function cleanLogo(src) {
+  const key = 'lx-logo:' + CLEAN_V + ':' + src;
+  try { const c = localStorage.getItem(key); if (c) return c; } catch {}
+  const img = new Image(); img.crossOrigin = 'anonymous'; img.src = src; await img.decode();
+  const k = Math.min(1, 512 / Math.max(img.width, img.height)), W = Math.round(img.width * k), H = Math.round(img.height * k);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0, W, H); const id = x.getImageData(0, 0, W, H), d = id.data;
+  const op = i => d[i * 4 + 3] > 24;
+  const bbox = () => { let x0 = W, y0 = H, x1 = -1, y1 = -1; for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) if (op(y * W + X)) { if (X < x0) x0 = X; if (X > x1) x1 = X; if (y < y0) y0 = y; if (y > y1) y1 = y; } return x1 < 0 ? null : [x0, y0, x1, y1]; };
+  const count = () => { let n = 0; for (let i = 0; i < W * H; i++) if (op(i)) n++; return n; };
+  const total0 = count(); if (!total0) return src;
+  const dist = (i, c) => Math.hypot(d[i * 4] - c[0], d[i * 4 + 1] - c[1], d[i * 4 + 2] - c[2]);
+  for (let pass = 0; pass < 5; pass++) {
+    const bb = bbox(); if (!bb) break; const [x0, y0, x1, y1] = bb; const edge = [];
+    for (let X = x0; X <= x1; X++) edge.push(y0 * W + X, y1 * W + X);
+    for (let y = y0; y <= y1; y++) edge.push(y * W + x0, y * W + x1);
+    const opq = edge.filter(op); if (opq.length < edge.length * .7) break;
+    const med = [0, 1, 2].map(c => { const v = opq.map(i => d[i * 4 + c]).sort((a, b) => a - b); return v[v.length >> 1]; });
+    const TOL = 70; if (opq.filter(i => dist(i, med) < TOL).length < opq.length * .85) break;
+    const backup = d.slice(); const seen = new Uint8Array(W * H); const q = [];
+    for (const i of opq) if (dist(i, med) < TOL && !seen[i]) { seen[i] = 1; q.push(i); }
+    const nb = i => { const X = i % W, y = (i / W) | 0; return [X > 0 ? i - 1 : -1, X < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]; };
+    while (q.length) { const i = q.pop(); d[i * 4 + 3] = 0;
+      for (const j of nb(i)) if (j >= 0 && !seen[j] && op(j) && dist(j, med) < TOL) { seen[j] = 1; q.push(j); } }
+    /* borda suavizada (mistura de cores) encostada no que saiu também sai */
+    for (let it = 0; it < 3; it++) { const rm = [];
+      for (let i = 0; i < W * H; i++) if (op(i) && dist(i, med) < 165 && nb(i).some(j => j >= 0 && seen[j])) rm.push(i);
+      for (const i of rm) { d[i * 4 + 3] = 0; seen[i] = 1; } if (!rm.length) break; }
+    if (count() < total0 * .03) { d.set(backup); break; }
+  }
+  const bb = bbox(); if (!bb) return src; x.putImageData(id, 0, 0);
+  const pad = 4, [x0, y0, x1, y1] = bb, out = document.createElement('canvas'); out.width = x1 - x0 + 1 + pad * 2; out.height = y1 - y0 + 1 + pad * 2;
+  out.getContext('2d').drawImage(cv, x0, y0, x1 - x0 + 1, y1 - y0 + 1, pad, pad, x1 - x0 + 1, y1 - y0 + 1);
+  const url = out.toDataURL('image/png'); try { localStorage.setItem(key, url); } catch {}
+  return url;
+}
+window.__lxClean = src => cleanLogo(src);
+function hydrateLogos(root = document) {
+  root.querySelectorAll('img[data-clean]').forEach(async im => {
+    const src = im.dataset.clean; im.removeAttribute('data-clean');
+    try { im.src = await cleanLogo(src); } catch { im.src = src; } im.classList.add('ready');
+  });
+}
+const logoHtml = (w, cls = '') => w.photo
+  ? (w.clean === false ? `<img class="lxc-img ready ${cls}" src="${esc(w.photo)}" alt="Logo ${esc(w.name)}">` : `<img class="lxc-img ${cls}" data-clean="${esc(w.photo)}" alt="Logo ${esc(w.name)}">`)
+  : `<span class="lxc-ini ${cls}">${esc(initials(w.name))}</span>`;
 function renderSide() {
   const lx = L(); if (!lx?.ws) return;
   const w = lx.wsList.find(x => x.id === lx.ws); if (!w) return;
@@ -85,8 +133,11 @@ function renderSide() {
   if (side) {
     let box = $('lx-cbrand');
     if (!box) { box = document.createElement('div'); box.id = 'lx-cbrand'; box.className = 'lxc'; side.prepend(box);
-      const foot = document.createElement('div'); foot.className = 'lxc-lunex'; foot.innerHTML = '<img src="./brand/lunex-mark-128.png" alt=""><span><b>LUNEX</b> ERP Gestão Empresarial</span>'; side.querySelector('.lx-me')?.before(foot); }
-    box.innerHTML = `${logoHtml(w)}<div class="lxc-txt"><b>${esc(w.name)}</b>${w.tagline ? `<small>${esc(w.tagline)}</small>` : ''}</div>
+      const ver = document.createElement('button'); ver.type = 'button'; ver.id = 'lx-ver'; ver.className = 'lxc-ver'; side.append(ver); }
+    box.innerHTML = `<div class="lxc-duo"><img class="lxc-lx" src="./brand/lunex-mark-128.png" alt="LUNEX" title="LUNEX"><i class="lxc-sep" aria-hidden="true"></i>${logoHtml(w)}</div>
+      <div class="lxc-txt"><b>${esc(w.name)}</b>${w.tagline ? `<small>${esc(w.tagline)}</small>` : ''}</div>
+      <div class="lxc-btns"><button type="button" data-lxb="account">${ic('account')}<span>Minha conta</span></button>
+        <button type="button" data-lx="logout">${ic('exit')}<span>Sair</span></button></div>
       ${w.can_manage ? `<button type="button" class="lxc-edit" data-lxb="brand" title="Personalizar marca" aria-label="Personalizar marca">${ic('brush')}</button>` : ''}`;
   }
   const mt = document.querySelector('.lx-mtop .lx-mtitle');
@@ -95,7 +146,7 @@ function renderSide() {
   if (act && !act.querySelector('.lxu')) { const u = document.createElement('button'); u.type = 'button'; u.className = 'lxu ok'; act.prepend(u); }
   const mact = document.querySelector('.lx-mtop .lx-mtitle');
   if (mact && !document.querySelector('.lx-mtop .lxu')) { const u = document.createElement('button'); u.type = 'button'; u.className = 'lxu ok'; mact.after(u); }
-  paintUpd();
+  hydrateLogos(); paintUpd();
 }
 function sideItem() {
   if ($('lx-acc-item')) return; const me = document.querySelector('.lx-side .lx-me'); if (!me) return;
@@ -131,6 +182,7 @@ async function openAccount(tab = 'plano') {
     <nav class="lxa-tabs" role="tablist">${TABS.map(([k, t, i]) => `<button type="button" role="tab" data-lxa-tab="${k}" aria-selected="${k === tab}">${ic(i)}<span>${t}</span></button>`).join('')}</nav>
     <div class="lxa-body" id="lxa-body"><div class="lxa-load">Carregando…</div></div>`;
   if (!d.open) d.showModal();
+  hydrateLogos(d);
   if (!account) await loadAccount();
   paintTab(tab);
 }
@@ -211,12 +263,13 @@ let draft = null;
 function openBrand() {
   const lx = L(); const w = lx.wsList.find(x => x.id === lx.ws); if (!w?.can_manage) return;
   $('lx-acc')?.open && $('lx-acc').close();
-  const [c1, c2] = pair(w); draft = { name: w.name, tagline: w.tagline || '', c1, c2, style: w.style || 'gradient', photo: w.photo, blob: null };
+  const [c1, c2] = pair(w); draft = { name: w.name, tagline: w.tagline || '', c1, c2, style: w.style || 'gradient', photo: w.photo, blob: null, clean: w.clean !== false };
   const d = dlg('lx-brand-dlg', 'brand');
   d.innerHTML = `<header class="lxa-plain"><div><small>Identidade visual</small><h2>Personalizar marca</h2></div><button type="button" class="lxa-x dark" data-lxa="close" aria-label="Fechar">${ic('close')}</button></header>
     <div class="lxa-body lxp-wrap"><div class="lxp-prev" id="lxp-prev"></div>
       <div class="lxp-form">
-        <div class="lxp-logo"><button type="button" class="lxa-cta sm ghost" id="lxp-up">${ic('image')}Enviar logo</button><small>PNG, JPG ou WebP até 3 MB. Logo com fundo transparente fica melhor.</small></div>
+        <div class="lxp-logo"><button type="button" class="lxa-cta sm ghost" id="lxp-up">${ic('image')}Enviar logo</button><small>PNG, JPG ou WebP até 3 MB.</small></div>
+        <label class="lxp-chk"><input type="checkbox" id="lxp-clean" ${draft.clean ? 'checked' : ''}><span><b>Usar só o desenho e o nome do logo</b><small>Tira o quadrado ou a moldura de fundo automaticamente.</small></span></label>
         <label class="lxa-field"><span>Nome da empresa</span><input data-keep id="lxp-name" maxlength="120" value="${esc(draft.name)}"></label>
         <label class="lxa-field"><span>Frase da marca (opcional)</span><input data-keep id="lxp-tag" maxlength="140" placeholder="Ex.: A pizza que reúne a família" value="${esc(draft.tagline)}"></label>
         <div class="lxa-field"><span>Fundo do menu</span><div class="lxp-seg" role="radiogroup">
@@ -230,6 +283,7 @@ function openBrand() {
   d.showModal(); prev();
   const sync = () => { draft.name = $('lxp-name').value; draft.tagline = $('lxp-tag').value; draft.c1 = $('lxp-c1').value.toUpperCase(); draft.c2 = $('lxp-c2').value.toUpperCase(); $('lxp-c1t').textContent = draft.c1; $('lxp-c2t').textContent = draft.c2; prev(); };
   d.querySelectorAll('input').forEach(i => i.addEventListener('input', sync));
+  $('lxp-clean').onchange = e => { draft.clean = e.target.checked; prev(); };
   d.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { draft.style = b.dataset.style; d.querySelectorAll('[data-style]').forEach(x => x.setAttribute('aria-checked', x === b)); prev(); });
   $('lxp-auto').onclick = async () => { const r = await colorsFromImage(draft.photo).catch(() => null); if (!r) return toast('Não encontrei cores marcantes no logo.', true); setColors(r[0], r[1] || pair({ brand1: r[0] })[1]); };
   $('lxp-reset').onclick = () => { draft.style = 'gradient'; d.querySelectorAll('[data-style]').forEach(x => x.setAttribute('aria-checked', x.dataset.style === 'gradient')); setColors(DEF1, DEF2); };
@@ -239,11 +293,13 @@ function setColors(a, b) { $('lxp-c1').value = a.toLowerCase(); $('lxp-c2').valu
 function prev() {
   const p = $('lxp-prev'); if (!p) return; const solid = draft.style === 'solid';
   const ink = (solid ? lum(draft.c1) : (lum(draft.c1) + lum(draft.c2)) / 2) > .45 ? '#0B0D14' : '#FFFFFF';
-  $('lxp-c2w').hidden = solid;
+  $('lxp-c2w').hidden = solid; p.classList.toggle('lx-ink-dark', ink === '#0B0D14');
   p.style.cssText = `--b1:${draft.c1};--b2:${solid ? draft.c1 : draft.c2};--b-ink:${ink};--b-bg:${solid ? draft.c1 : `linear-gradient(135deg, ${draft.c1} 0%, ${draft.c2} 100%)`}`;
-  const w = { name: draft.name || 'Sua empresa', photo: draft.photo };
-  p.innerHTML = `<small class="lxp-cap">Prévia do menu</small><div class="lxp-side"><div class="lxc">${logoHtml(w)}<div class="lxc-txt"><b>${esc(w.name)}</b>${draft.tagline ? `<small>${esc(draft.tagline)}</small>` : ''}</div></div>
+  const w = { name: draft.name || 'Sua empresa', photo: draft.photo, clean: draft.clean };
+  p.innerHTML = `<small class="lxp-cap">Prévia do menu</small><div class="lxp-side"><div class="lxc"><div class="lxc-duo"><img class="lxc-lx" src="./brand/lunex-mark-128.png" alt=""><i class="lxc-sep"></i>${logoHtml(w)}</div><div class="lxc-txt"><b>${esc(w.name)}</b>${draft.tagline ? `<small>${esc(draft.tagline)}</small>` : ''}</div>
+    <div class="lxc-btns"><button type="button" tabindex="-1">${ic('account')}<span>Minha conta</span></button><button type="button" tabindex="-1">${ic('exit')}<span>Sair</span></button></div></div>
     <div class="lxp-items"><span class="on">${ic('apps')}Dashboard</span><span>${ic('users')}Candidatos</span><span>${ic('clock')}Agenda</span></div></div>`;
+  hydrateLogos(p);
 }
 async function logoBlob(file) {
   const img = await createImageBitmap(file); const size = 512, k = Math.min(size / img.width, size / img.height) * .92;
@@ -275,8 +331,13 @@ async function saveBrand() {
         const r = await lx.sb.rpc('lunex_customer_photo_set', { p_customer: lx.ws, p_url: url }); if (r.error) throw r.error;
       }
     }
-    if (!lx.mock) { const { error } = await lx.sb.rpc('lunex_customer_brand_set', { p_customer: lx.ws, p_name: draft.name.trim(), p_tagline: draft.tagline, p_primary: draft.c1, p_secondary: draft.c2, p_style: draft.style }); if (error) throw error; }
-    Object.assign(w, { name: draft.name.trim(), tagline: draft.tagline.trim() || null, brand1: draft.c1, brand2: draft.c2, style: draft.style, photo: url });
+    if (!lx.mock) {
+      const base = { p_customer: lx.ws, p_name: draft.name.trim(), p_tagline: draft.tagline, p_primary: draft.c1, p_secondary: draft.c2, p_style: draft.style };
+      let r = await lx.sb.rpc('lunex_customer_brand_set', { ...base, p_logo_clean: draft.clean });
+      if (r.error && /function|schema cache|p_logo_clean/i.test(r.error.message || '')) r = await lx.sb.rpc('lunex_customer_brand_set', base);
+      if (r.error) throw r.error;
+    }
+    Object.assign(w, { name: draft.name.trim(), tagline: draft.tagline.trim() || null, brand1: draft.c1, brand2: draft.c2, style: draft.style, clean: draft.clean, photo: url });
     lx.paint(); $('lx-brand-dlg').close(); toast('Marca atualizada.');
   } catch (e) { toast('Não foi possível salvar: ' + (e.message || e), true); btn.disabled = false; btn.textContent = 'Salvar marca'; }
 }
@@ -300,12 +361,16 @@ function updState() {
   return 'ok';
 }
 function paintUpd() {
-  const st = updState(); const el = document.querySelectorAll('.lxu'); if (!el.length) return;
+  const st = updState(); const el = document.querySelectorAll('.lxu');
   const T = { ok: ['Sistema atualizado', 'check'], working: ['Em atualização', 'up'], new: ['Nova versão · atualizar', 'up'] };
   const tip = st === 'working' ? 'Estamos melhorando o sistema: ' + (UPD.working?.title || '') + '. Você pode continuar usando normalmente.'
     : st === 'new' ? 'Uma nova versão foi publicada' + (UPD.latest?.message ? ': ' + UPD.latest.message : '') + '. Clique para atualizar.'
     : 'Você está na versão mais recente' + (UPD.loaded?.at ? ' (publicada em ' + new Date(UPD.loaded.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + ')' : '') + '.';
   el.forEach(b => { b.className = 'lxu ' + st; b.title = tip; b.setAttribute('aria-label', tip); b.innerHTML = `${ic(T[st][1])}<span>${T[st][0]}</span>`; });
+  const vb = $('lx-ver');
+  if (vb) { const v = UPD.loaded; const when = v?.at ? new Date(v.at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '') : '';
+    vb.className = 'lxc-ver ' + st; vb.title = tip;
+    vb.innerHTML = `<i class="dot"></i><span><b>LUNEX ERP</b> · ${st === 'new' ? 'nova versão disponível · atualizar' : st === 'working' ? 'em atualização' : 'versão ' + esc(v?.version || '—') + (when ? ' · ' + when : '')}</span>`; }
   if (st === 'new' && !UPD.told) { UPD.told = true; toast('Nova versão do sistema disponível. Toque em "Nova versão" no topo para atualizar.'); }
 }
 async function applyUpdate() {
@@ -315,7 +380,7 @@ async function applyUpdate() {
   const u = new URL(location.href); u.searchParams.set('v', UPD.latest?.version || Date.now()); location.replace(u.href);
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('.lxu'); if (!b) return; e.preventDefault();
+  const b = e.target.closest('.lxu, #lx-ver'); if (!b) return; e.preventDefault();
   const st = updState(); if (st === 'new') applyUpdate(); else toast(b.title);
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
@@ -329,5 +394,5 @@ document.addEventListener('click', e => {
   const rq = e.target.closest('[data-lxa-req]'); if (rq) return request(rq.dataset.lxaReq, rq.dataset.prod, rq);
 });
 let first = true;
-document.addEventListener('lx:paint', () => { sideItem(); renderSide(); if (first) { first = false; loadAccount(); checkUpdate(); } });
+document.addEventListener('lx:paint', () => { renderSide(); if (first) { first = false; loadAccount(); checkUpdate(); } });
 if (L()?.ws) document.dispatchEvent(new CustomEvent('lx:paint'));

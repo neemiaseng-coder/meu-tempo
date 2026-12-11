@@ -41,7 +41,11 @@ Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
 ### Perfis de acesso (10/12/2026)
 - **Neemias**: master/desenvolvedor (`lunex_role = admin`, `lunex_profile = master`). Acessa tudo e administra a Central.
 - **Anelisa**: cliente de teste (`lunex_profile = cliente_teste`, sem `lunex_role`). Cadastrada em `central.customers` com cortesia total (`entitlements` com `source = cortesia`, sem validade) em todos os sistemas. Usar essa conta para testar acessos e funcionalidades como cliente. Ela mantém `meu_tempo_workspace = anelisa`.
-- **Meu Financeiro é compartilhado entre Neemias e Anelisa** (os dois em `public.finance_members` como master; RLS via `private.is_finance_member()`). Hoje é uma conta única: **qualquer usuário incluído em `finance_members` veria esses dados. Não incluir ninguém lá.** Antes de vender o Meu Financeiro: criar `household_id` por cliente em todas as tabelas `finance*` (default automático, RLS por household, revisar as funções SECURITY DEFINER), mantendo Neemias e Anelisa no mesmo household. Os outros sistemas já isolam os dados por usuário/cliente.
+- **Meu Financeiro (19.1, 10/12/2026): dados separados por grupo + compartilhamento por link.**
+  - `public.finance_households` (titular, `max_members` = 3: titular + 2). Todas as tabelas `finance*` têm `household_id` (default `private.my_household()`), RLS por grupo; escrita só com `access_level` `master`/`editor`. `viewer` só lê.
+  - Convites: `finance_invites` (hash do código, uso único, 7 dias). RPCs: `finance_invite_create`, `finance_invite_info` (anon), `finance_invite_accept`, `finance_sharing_list`, `finance_member_set_access`, `finance_member_remove`, `finance_invite_revoke`, `finance_bootstrap` (quem tem o produto liberado na Central e não tem grupo ganha um grupo próprio com os grupos de contas padrão).
+  - App: Ajustes › Compartilhar acesso (gerar link, copiar, WhatsApp, mudar permissão, remover, cancelar convite); link `?convite=` abre cadastro/login; modo somente visualizar com aviso e bloqueio de escrita (`js/sharing.js`, `styles/sharing.css`).
+  - Grupo atual: Neemias titular. Anelisa foi retirada para entrar pelo link (dados preservados). Backup antes da mudança: schema `backup_20261210`.
 - Testado: com cortesia ativa ela vê só os próprios dados; com o Meu Tempo suspenso o acesso a `tempo.*` é bloqueado e os outros sistemas continuam liberados.
 
 ## Migração do Meu Tempo → schema `tempo` (DADOS COPIADOS em 10/12/2026)

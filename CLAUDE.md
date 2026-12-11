@@ -71,6 +71,16 @@ Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
 7. LUNEX ERP Gestão Clínica (slug `odonto`, para a clínica da Anelisa) no schema `odonto`, no mesmo padrão.
 8. Antes de vender: ligar a proteção contra senhas vazadas (Auth) e planejar o Supabase Pro (o plano gratuito pausa por inatividade e não tem backup).
 
+## Identidade visual LUNEX (nova logo, 10/12/2026)
+- Monograma LX entrelaçado em degradê roxo #9463F6 → #6C83EB → ciano #43BCF3; palavra LUNEX com L/X azul #4385F6 e UNE #354356 (tema escuro: #ECF2FA).
+- Arquivos: `central-lunex/brand/` (mark 128/256/512, palavra clara/escura, logo completo, ícones 192/512, apple-touch, favicon); abertura nos apps usa `public/brand/` (Meu Tempo) e `brand/` (Meu Financeiro, repo teste-tarefas1).
+- Abertura obrigatória 3,5 s (marca → L e X → LUNEX → slogan) na Central, Meu Tempo e Meu Financeiro (19.3.1, cache sw v66).
+- Cores dos cartões em `central.products.color`: Financeiro #8b5cf6, Tempo #6c83eb, RH #4385f6, Odonto #2fb3e8.
+
+## Meu Financeiro 19.3 (convites)
+- Link de convite sem limite de uso e sem validade (até desativar). Quem entra pelo link cria conta e fica `pending`; o titular libera (`finance_member_approve`), recusa/bloqueia ou remove. Só membros `active` contam para acesso e limite.
+- RPC `finance_my_membership` informa o status ao app; "Grupos de contas" fica recolhido.
+
 ## Repositórios (GitHub: neemiaseng-coder)
 - `meu-tempo`: Meu Tempo (`src/`) + painel da Central (`central-lunex/`), que já aponta para o Core
 - `teste-tarefas1`: Meu Financeiro (já usa o Core)

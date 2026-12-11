@@ -37,6 +37,7 @@ export function createClient(){return {auth:{getSession:async()=>({data:{session
  assert.equal(await p.locator('[data-install]').count(),2);assert.match(await p.locator('[data-install]').first().getAttribute('href'),/instalar=1/);
  await p.locator('[data-install-link]').first().click();await p.locator('.dlg input').waitFor();assert.match(await p.locator('.dlg input').inputValue(),/instalar=1/);assert.match(await p.locator('.dlg .wa').getAttribute('href'),/wa\.me/);
  await p.waitForTimeout(400);await p.screenshot({path:out+'/central-link-baixar.png'});await p.locator('.dlg [data-close]').click();assert.equal(await p.locator('.dlg').count(),0);
+ await p.locator('[data-install-link="central"]').click();await p.locator('.dlg input').waitFor();assert.match(await p.locator('.dlg input').inputValue(),/instalar=1/);await p.waitForTimeout(400);await p.screenshot({path:out+'/central-painel-link.png'});await p.locator('.dlg [data-close]').click();
  await p.click('#sideNav [data-view="clients"]');await p.locator('[data-client="c1"]').waitFor();
  await p.click('[data-client="c1"]');await p.locator('.sheet [data-full="p2"]').waitFor({state:'attached'});
  await p.locator('.sheet .ent[data-product="p2"] .switch').click();await p.waitForTimeout(300);

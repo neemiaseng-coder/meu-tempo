@@ -92,7 +92,7 @@ function appChip(a){
 }
 function renderApps(){
  const apps=access.apps||[],first=(me.user_metadata?.full_name||'').split(' ')[0],mine=apps.filter(a=>a.unlocked);
- $('main').innerHTML='<div class="top"><div><h1>Olá'+(first?', <span class="grad-text">'+esc(first)+'</span>':'')+'</h1><p class="muted">'+(mine.length?'Seus aplicativos LUNEX em um só lugar.':'Nenhum aplicativo liberado ainda. Assim que a contratação for confirmada, ele aparece aqui.')+'</p></div></div>'+
+ $('main').innerHTML='<div class="top"><div><h1>Olá'+(first?', <span class="grad-text">'+esc(first)+'</span>':'')+'</h1><p class="muted">'+(mine.length?'Seus aplicativos LUNEX em um só lugar.':'Nenhum aplicativo liberado ainda. Assim que a contratação for confirmada, ele aparece aqui.')+'</p></div><button class="ghost" data-install-link="central">'+icon('download')+'Baixar painel</button></div>'+
  '<div class="apps">'+apps.map(a=>{const live=a.unlocked&&a.url;return '<article class="app-card'+(live?'':' locked')+'" style="--c:'+esc(a.color||'#4385f6')+'"><div class="app-head"><span class="app-icon">'+icon(a.icon)+'</span><div><h3>'+esc(a.name)+'</h3><div class="chips" style="margin-top:6px">'+appChip(a)+'</div></div></div><p>'+esc(a.description||'')+'</p>'+
   (a.modules?.length?'<div class="chips">'+a.modules.map(m=>'<span class="chip'+(m.unlocked?' ok':'')+'">'+esc(m.name)+'</span>').join('')+'</div>':'')+
   '<a class="open" '+(live?'href="'+esc(a.url)+'" target="_blank" rel="noopener" data-open-app="'+esc(a.slug)+'"':'aria-disabled="true"')+'>'+(live?icon('open')+'Abrir aplicativo':(a.unlocked?'Em desenvolvimento':icon('lock')+'Indisponível'))+'</a>'+
@@ -102,12 +102,13 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-open-app]'
 // ---------- baixar / instalar app ----------
 function installUrl(u){try{const x=new URL(u,location.href);x.searchParams.set('instalar','1');return x.href}catch{return u}}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{const i=document.createElement('textarea');i.value=t;i.style.cssText='position:fixed;opacity:0';document.body.append(i);i.select();let ok=false;try{ok=document.execCommand('copy')}catch{}i.remove();return ok}}
+const PANEL={slug:'central',name:'Central LUNEX',url:location.origin+location.pathname,icon:'grid',color:'#6c83eb'};
 function openInstallLink(slug){
- const a=(access.apps||[]).find(x=>x.slug===slug);if(!a?.url)return;
+ const a=slug==='central'?PANEL:(access.apps||[]).find(x=>x.slug===slug);if(!a?.url)return;
  const link=installUrl(a.url),msg='Baixe o app '+a.name+': '+link;
  const bg=document.createElement('div');bg.className='dlg-bg';
- bg.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-label="Link para baixar"><div class="dlg-head"><span class="app-icon" style="--c:'+esc(a.color||'#4385f6')+'">'+icon(a.icon)+'</span><div><small class="muted">Link para baixar</small><h3>'+esc(a.name)+'</h3></div><button class="ghost icon-only" data-close aria-label="Fechar">'+icon('x')+'</button></div>'+
-  '<p class="muted small">Envie este link. Ao abrir no celular ou no computador, a pessoa vê como instalar o app. Para usar, ela precisa de login com acesso liberado na Central.</p>'+
+ bg.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-label="Link para baixar"><div class="dlg-head"><span class="app-icon" style="--c:'+esc(a.color||'#4385f6')+'">'+icon(a.icon)+'</span><div><small class="muted">'+(a.slug==='central'?'Link para baixar o painel':'Link para baixar')+'</small><h3>'+esc(a.name)+'</h3></div><button class="ghost icon-only" data-close aria-label="Fechar">'+icon('x')+'</button></div>'+
+  '<p class="muted small">Envie este link. Ao abrir no celular ou no computador, a pessoa vê como instalar '+(a.slug==='central'?'o painel. Para entrar, ela usa o próprio login LUNEX.':'o app. Para usar, ela precisa de login com acesso liberado na Central.')+'</p>'+
   '<div class="inline"><input readonly value="'+esc(link)+'" aria-label="Link de instalação"><button id="dCopy">'+icon('copy')+'Copiar</button></div>'+
   '<div class="dlg-actions"><a class="wa" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">'+icon('chat')+'Enviar no WhatsApp</a>'+(navigator.share?'<button class="ghost" id="dShare">'+icon('share')+'Compartilhar</button>':'')+'</div></div>';
  document.body.append(bg);
@@ -115,7 +116,7 @@ function openInstallLink(slug){
  bg.querySelector('input').onfocus=e=>e.target.select();
  bg.querySelector('#dCopy').onclick=async()=>toast(await copyText(link)?'Link copiado.':'Não foi possível copiar. Selecione e copie o link.');
  const sh=bg.querySelector('#dShare');if(sh)sh.onclick=()=>navigator.share({title:a.name,text:'Baixe o app '+a.name,url:link}).catch(()=>{});
- log('install_link',slug);
+ log('install_link',slug==='central'?null:slug);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-install-link]');if(b){e.preventDefault();openInstallLink(b.dataset.installLink)}const i=e.target.closest('[data-install]');if(i)log('install_app',i.dataset.install)});
 

@@ -157,7 +157,7 @@
     return html`<article class="sx-card${pend ? ' pend' : ''}" style="--s:${pend ? '#b3261e' : s.c}">
       <header>${G.av(c.name)}<div class="sx-nm"><a href="#candidato-${c.id}"><strong>${c.name}</strong></a>
         <span class="sx-sub2">${age != null ? age + ' anos' : 'Idade —'}${age != null && age < 18 ? html` <b class="sx-warn">MENOR</b>` : ''}${c.city ? ' · ' + c.city : ''}</span></div>
-        <span class="sx-st" style="--k:${pend ? '#b3261e' : s.c}">${pend ? 'MOTIVO PENDENTE' : s.t}</span></header>
+        <span class="sx-st" style="--k:${pend ? '#b3261e' : s.c}">${pend ? 'MOTIVO PENDENTE' : s.t}</span>${G.appsBadge(c)}</header>
       <div class="sx-vg">${I('work')}<span>${c.vacancy || 'SEM VAGA'}</span></div>
       <div class="sx-exp" style="--k:${e.c}"><b>${I(e.i)}${e.t}</b>${resumo ? html`<p>${resumo}</p>` : ''}</div>
       ${c.stage === 'descl' ? (pend
@@ -175,7 +175,8 @@
   const screen = k => {
     const meta = k === 'todos' ? { t: 'TODOS OS CANDIDATOS', s: 'Visão geral de todas as situações', c: '#435a33', i: 'users' } : sit(k);
     const pool = base(k);
-    const list = apply(pool, k).sort((a, b) => b.createdAt - a.createdAt);
+    const seenCpf = new Set();
+    const list = apply(pool, k).sort((a, b) => b.createdAt - a.createdAt).filter(c => { const x = G.cpfKey(c); if (!x) return true; if (seenCpf.has(x)) return false; seenCpf.add(x); return true; });
     const tot = pool.length;
     const ne = x => pool.filter(c => G.expOf(c) === x).length;
     const ages = pool.map(G.ageOf).filter(a => a != null);

@@ -117,6 +117,7 @@
             <section class="card"><header><h2>Histórico</h2></header><div class="body">${(c.log || []).length ? html`<ul class="timeline">${c.log.map(l => html`<li><div><strong>${l.text}</strong><span class="muted small"> · ${G.ago(l.at)}</span></div></li>`)}</ul>` : html`<p class="muted">Sem registros.</p>`}</div></section>
           </div>
           <div class="stack">
+            ${G.appsOf(c).length > 1 ? html`<section class="card"><header><h2>Candidaturas</h2><span class="right">${G.appsBadge(c)}</span></header><div class="body"><ol class="apps-mini">${G.appsOf(c).map((a, i) => html`<li class="${a.id === c.id ? 'on' : ''}"><span class="apps-n">${i + 1}ª</span><a href="#candidato-${a.id}">${a.vacancy || 'Sem vaga'}</a>${G.chip(a)}</li>`)}</ol></div></section>` : ''}
             <section class="card"><header><h2>Dados</h2></header><div class="body"><dl class="kv">
               <dt>Vaga</dt><dd>${c.vacancy || '—'}</dd><dt>Nascimento</dt><dd>${f.nascimento ? G.fmtDateFull(f.nascimento) : '—'}${age != null ? html` · <strong${age < 18 ? ' class="cd-minor"' : ''}>${age} anos${age < 18 ? ' · MENOR' : ''}</strong>` : ''}</dd>
               ${ejSt ? html`<dt>Equipe Já</dt><dd>${ejSt}</dd>` : ''}

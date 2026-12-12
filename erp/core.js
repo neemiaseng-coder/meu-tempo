@@ -124,6 +124,23 @@
     G.log(c, 'Candidato adicionado' + (c.source && c.source !== 'MANUAL' ? ` (${c.source})` : ''));
     return c;
   };
+  /* ---- candidaturas do mesmo candidato (mesmo CPF) ---- */
+  G.cpfKey = c => { const d = G.digits(c?.cpf); return d.length === 11 ? d : ''; };
+  G.appsOf = c => { const k = G.cpfKey(c); if (!k) return c ? [c] : []; return S.candidates.filter(x => G.cpfKey(x) === k).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); };
+  G.appNo = c => G.appsOf(c).findIndex(x => x.id === c.id) + 1;
+  G.appsBadge = c => { const n = G.appsOf(c).length; return n > 1 ? html`<button type="button" class="apps-badge" data-act="appsHist" data-id="${c.id}" title="Ver as ${n} candidaturas"><b>${n}</b> candidaturas</button>` : ''; };
+  G.act.appsHist = btn => {
+    const c = G.byId(btn.dataset.id); if (!c) return;
+    const apps = G.appsOf(c);
+    G.modal(html`<div class="dh"><h2>Candidaturas de ${c.name}</h2></div>
+      <div class="db"><p class="muted small">CPF ${G.fmtCpf(c.cpf)} · ${apps.length} candidaturas, da mais antiga para a mais recente.</p>
+        <ol class="apps-hist">${apps.map((a, i) => html`<li class="${a.id === c.id ? 'on' : ''}"><span class="apps-n">${i + 1}ª</span>
+          <div><strong>${a.vacancy || 'Sem vaga'}</strong><span class="muted small">${a.createdAt ? G.fmtDateFull(new Date(a.createdAt).toISOString().slice(0, 10)) : '—'} · ${a.source || ''}</span>
+            <span>${G.chip(a)}${a.decision?.reason ? html` <span class="muted small">${a.decision.reason}</span>` : ''}</span>
+            ${(a.log || []).length ? html`<ul class="apps-log">${a.log.slice(0, 6).map(l => html`<li>${l.text}<span class="muted small"> · ${G.ago(l.at)}</span></li>`)}</ul>` : ''}</div>
+          <a class="x-btn sm" href="#candidato-${a.id}" data-act="close">Abrir</a></li>`)}</ol></div>
+      <div class="df"><button class="x-btn ghost" type="button" data-act="close">Fechar</button></div>`);
+  };
   G.run = async (fn, okMsg) => {
     try { const r = await fn(); if (okMsg) G.toast(okMsg); return r; }
     catch (e) { console.error(e); G.toast(e?.code === 'quota_exceeded' ? 'O banco atingiu o limite de armazenamento.' : (e?.message || 'Não foi possível salvar. Tente de novo.'), true); return null; }
@@ -272,14 +289,35 @@
           <label class="lb"><span>Origem</span><select class="input" id="cf-src">${options(G.SOURCES, c?.source || 'PRESENCIAL')}</select></label>
         </div>
         <label class="lb"><span>E-mail</span><input class="input" id="cf-email" type="email" value="${c?.email || ''}"></label>
+        <div class="dup-box" id="cf-dup" hidden></div>
         <p class="errtxt" id="cf-err" role="alert" hidden>Preencha nome, telefone e vaga.</p>
       </div>
       <div class="df">
         ${c ? html`<button class="x-btn danger" type="button" data-act="askDelete" data-id="${c.id}" style="margin-right:auto">Excluir</button>` : ''}
         <button class="x-btn ghost" type="button" data-act="close">Cancelar</button>
         <button class="x-btn primary" type="button" data-act="saveCandidate" data-id="${c?.id || ''}">${c ? 'Salvar' : 'Adicionar candidato'}</button>
-      </div>`, d => d.querySelector('#cf-name').focus());
+      </div>`, d => { d.querySelector('#cf-name').focus(); if (!c) { const inp = d.querySelector('#cf-cpf'); inp.addEventListener('input', () => G.checkDup(d)); inp.addEventListener('blur', () => G.checkDup(d)); } });
   };
+  /* CPF já cadastrado: puxa os dados; em triagem abre direto; senão pergunta (ver processo atual ou nova candidatura) */
+  G.checkDup = d => {
+    const cpf = G.digits(d.querySelector('#cf-cpf').value), box = d.querySelector('#cf-dup');
+    if (cpf.length !== 11) { box.hidden = true; d.dataset.dup = ''; return null; }
+    const apps = S.candidates.filter(x => G.cpfKey(x) === cpf).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!apps.length) { box.hidden = true; d.dataset.dup = ''; return null; }
+    if (d.dataset.dup === cpf) return apps;
+    d.dataset.dup = cpf; d.dataset.newApp = '';
+    const last = apps[0];
+    const fill = (sel, v) => { const n = d.querySelector(sel); if (n && !n.value.trim() && v) n.value = v; };
+    fill('#cf-name', last.name); fill('#cf-phone', G.fmtPhone(last.phone)); fill('#cf-email', last.email); fill('#cf-city', last.city);
+    const tri = apps.find(x => x.stage === 'novo');
+    if (tri) { d.close(); G.toast(`${tri.name} já está cadastrado e em triagem. Abrindo o cadastro.`); G.go('candidato-' + tri.id); return apps; }
+    box.innerHTML = html`<b>Este CPF já tem cadastro${apps.length > 1 ? ` (${apps.length} candidaturas)` : ''}.</b>
+      <p>${last.name} · ${last.vacancy || 'sem vaga'} · situação atual: <strong>${G.stage(last.stage).label}</strong>${last.decision?.reason ? ' · ' + last.decision.reason : ''}</p>
+      <div class="dup-acts"><a class="x-btn sm" href="#candidato-${last.id}" data-act="close">Ver processo atual</a><button class="x-btn primary sm" type="button" data-act="dupNewApp">Criar nova candidatura</button></div>`.s;
+    box.hidden = false;
+    return apps;
+  };
+  G.act.dupNewApp = btn => { const d = btn.closest('dialog'); d.dataset.newApp = '1'; const box = d.querySelector('#cf-dup'); box.innerHTML = '<b>Nova candidatura.</b><p>Ela fica junto das anteriores no mesmo card. Escolha a vaga e salve.</p>'; d.querySelector('#cf-vac').focus(); };
   G.act.saveCandidate = async btn => {
     const d = btn.closest('dialog');
     const ok = need(d, '#cf-name') & need(d, '#cf-vac') & (G.digits(d.querySelector('#cf-phone').value).length >= 10 ? 1 : (d.querySelector('#cf-phone').setAttribute('aria-invalid', 'true'), 0));
@@ -293,7 +331,10 @@
       const c = await G.run(() => G.patch(id, c => { Object.assign(c, { name: f.name.trim(), phone: G.digits(f.phone), cpf: G.digits(f.cpf), email: f.email.trim(), city: f.city.trim(), vacancy: f.vacancy, source: f.source }); G.log(c, 'Dados atualizados'); }), 'Dados salvos.');
       if (c) d.close(); else btn.disabled = false;
     } else {
+      const dup = G.checkDup(d);
+      if (dup && dup.length && d.dataset.newApp !== '1') { btn.disabled = false; d.querySelector('#cf-dup').scrollIntoView({ block: 'nearest' }); return; }
       const c = G.newCandidate(f);
+      if (dup && dup.length) G.log(c, `Nova candidatura (${dup.length + 1}ª) do mesmo candidato`);
       const ok2 = await G.run(() => G.save(c), 'Candidato adicionado.');
       if (ok2) { d.close(); G.openSchedule(c.id, { offer: true }); } else btn.disabled = false;
     }

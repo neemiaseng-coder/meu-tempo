@@ -119,6 +119,9 @@ Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
 - Inputs fora da lógica original precisam de `data-keep` (o `core.js` converte para maiúsculas).
 - Teste: `tests-erp/brand.browser.cjs`.
 
+## Trocar de conta na Central (15/12/2026)
+- A Central e os apps (ERP, Meu Tempo) compartilham a sessão no mesmo domínio. Logado como cliente (ex.: rh.dombelloni), a Central manda direto para o app. Para entrar como admin: `central-lunex/?trocar=1` (sai da conta atual e mostra o login).
+
 ## Primeiro acesso e redefinir senha (Central, 11/12/2026)
 - Central › Clientes › ficha: botão "Primeiro acesso / redefinir senha" (e-mail principal) e "Redefinir senha" em cada login. Abre diálogo: **Gerar link** (copiar/WhatsApp) ou **Enviar por e-mail**.
 - Edge Function `lunex-admin-auth` (só `lunex_role = admin`): `generateLink` invite (cria a conta; o gatilho `zz_link_customer_by_email` vincula ao cliente) ou recovery (se já existe); devolve `central-lunex/?acesso=invite|recovery#t=<hashed_token>`. Canal e-mail: `inviteUserByEmail` / `resetPasswordForEmail` (limite de envio do Supabase gratuito). Registra em `central.activity_log` via `public.lunex_auth_log` (só service_role).

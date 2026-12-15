@@ -561,6 +561,7 @@ const ACESSO=new URLSearchParams(location.search).get('acesso');
    return showPw(data.user,ACESSO)}
   const {data}=await sb.auth.getSession();if(data.session)return showPw(data.session.user,ACESSO);
   history.replaceState(null,'',CENTRAL_URL);return showAuth('Este link já foi usado ou venceu. Use "Esqueci minha senha" para receber outro.')}
+ if(new URLSearchParams(location.search).has('trocar')){await sb.auth.signOut({scope:'local'}).catch(()=>{});try{sessionStorage.removeItem('lx-logged')}catch(e){}history.replaceState(null,'',CENTRAL_URL);return showAuth('Entre com a conta que deseja usar.',true)}
  const {data}=await sb.auth.getSession();if(data.session)start(data.session.user).catch(e=>showAuth(e.message));else showAuth('')})();
 sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT'&&$('pwBox').hidden)showAuth('');if(ev==='PASSWORD_RECOVERY'&&ses)showPw(ses.user,'recovery')});
 let rzT,rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<40)return;rzW=innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>{if(view==='dashboard'&&!$('appView').hidden)render()},250)});

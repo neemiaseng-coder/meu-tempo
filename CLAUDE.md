@@ -119,6 +119,13 @@ Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
 - Inputs fora da lógica original precisam de `data-keep` (o `core.js` converte para maiúsculas).
 - Teste: `tests-erp/brand.browser.cjs`.
 
+## Modo simples do ERP (17/12/2026, teste interno)
+- Pedido do Neemias: sistema menos poluído e mais didático, para cliente leigo e uso no celular, sem perder funcionalidade. **Regra para todo o desenvolvimento novo: simples e funcional.**
+- `erp/simples.js` + `erp/simples.css` (body `lx-simple`). Liga só para quem tem `auth.users.raw_app_meta_data.lunex_ui = 'simples'` (hoje só neemias.eng). Para distribuir a um cliente: gravar essa marca no usuário dele.
+- Troca o **Início** (saudação, "Para fazer agora", próxima entrevista, resumo com frase e 4 números, caminho do candidato, vagas em andamento, origem, motivos) e **Candidatos/etapas** (chips com nomes simples, busca, filtro de vaga, lista com 1 botão de ação). Reaproveita as ações originais (`schedule`, `discard`, `G.primary`). Menu: Início, Agenda, Importar lista, Ajustes.
+- "Ver no modo completo" (`localStorage lx-ui-off`) e botão flutuante "Voltar ao modo simples". Nomes simples: Novos, Entrevista marcada, Esperando decisão, Em teste, Contratados, Banco de free, Não seguiram.
+- Teste: `tests-erp/simples.browser.cjs` (prints: `_shots.cjs` com `_mock.cjs`).
+
 ## Trocar de conta na Central (15/12/2026)
 - A Central e os apps (ERP, Meu Tempo) compartilham a sessão no mesmo domínio. Logado como cliente (ex.: rh.dombelloni), a Central manda direto para o app. Para entrar como admin: `central-lunex/?trocar=1` (sai da conta atual e mostra o login).
 

@@ -1,7 +1,7 @@
 /* LUNEX ERP · Modo simples
    Visual mais limpo e didático para quem não é da área e usa pelo celular.
    Liga só para quem tem app_metadata.lunex_ui = 'simples' (hoje: usuário master).
-   Não muda dados nem regras: só troca a forma de mostrar o Início e a lista de Candidatos
+   Não muda dados nem regras: só troca a forma de mostrar o Início, Candidatos, a ficha do candidato e a Agenda
    e reaproveita as ações que já existem (agendar, entrevistar, decidir, desclassificar). */
 (() => {
   'use strict';
@@ -191,11 +191,137 @@
   };
   G.act.lsMore = () => { st.lim += 40; G.render(); };
 
+  /* ------------------------------------------------------------ FICHA DO CANDIDATO
+     Mesmas ações da ficha completa (editar, agendar, entrevistar, decidir, contratar, desclassificar,
+     reabrir, equipe, documentos), organizadas em "O que fazer agora" + blocos curtos. */
+  const btnA = (label, act, id, cls = '', extra = '') => html`<button class="ls-btn ${cls}" type="button" data-act="${act}" data-id="${id}" ${G.raw(extra)}>${label}</button>`;
+  const btnH = (label, href, cls = '', blank) => html`<a class="ls-btn ${cls}" href="${href}" ${G.raw(blank ? 'target="_blank" rel="noopener"' : '')}>${label}</a>`;
+  const next = c => { // o que fazer agora, por etapa
+    const id = c.id, today = G.today(), s = c.schedule, pend = G.pendOf ? G.pendOf(c) : false;
+    if (c.stage === 'novo') return { k: 'amber', i: 'inbox', t: 'Avalie esta pessoa', d: 'Ela acabou de chegar. Se combina com a vaga, marque a entrevista. Se não, dispense.',
+      main: [btnA('Marcar entrevista', 'schedule', id, 'primary')], more: [btnA('Não vai seguir', 'discard', id), btnA('Contratar direto', 'hire', id)] };
+    if (c.stage === 'agendada' && s) { const late = s.date < today;
+      return { k: late ? 'red' : 'blue', i: 'cal', t: late ? 'A entrevista ficou para trás' : 'Entrevista marcada',
+        d: html`<b>${G.dayLabel(s.date)}${s.time ? ' às ' + s.time : ''}</b>${s.place ? html`<br>${tc(s.place)}` : ''}${s.by ? html`<br>Com ${tc(s.by)}` : ''}${late ? html`<br>Faça agora ou mude o dia.` : ''}`,
+        main: [btnH('Começar entrevista', '#entrevista-' + id, 'primary'), c.phone ? btnH(html`${I('phone')} Lembrar no WhatsApp`, G.waLink(c.phone, G.waText(c, s)), 'wa', true) : ''],
+        more: [btnA('Mudar dia ou hora', 'schedule', id), btnA('Desmarcar', 'cancelSchedule', id), btnA('Não vai seguir', 'discard', id), btnA('Contratar direto', 'hire', id)] }; }
+    if (c.stage === 'agendada') return { k: 'blue', i: 'cal', t: 'Falta marcar o dia', d: 'Escolha dia e hora da entrevista.', main: [btnA('Marcar entrevista', 'schedule', id, 'primary')], more: [btnA('Não vai seguir', 'discard', id), btnA('Contratar direto', 'hire', id)] };
+    if (c.stage === 'entrevistada') return { k: 'violet', i: 'hour', t: 'Falta você decidir', d: 'A entrevista já foi feita. Abra para ver as anotações e escolher: contratar, teste prático ou não seguir.',
+      main: [btnH('Decidir agora', '#entrevista-' + id, 'primary')], more: [btnA('Não vai seguir', 'discard', id), btnA('Contratar direto', 'hire', id)] };
+    if (c.stage === 'teste') return { k: 'orange', i: 'flask', t: 'Em teste prático', d: G.nextStep(c) || 'Acompanhe o teste e decida no fim.',
+      main: [btnA('Contratar', 'hire', id, 'primary'), btnA('Não vai seguir', 'discard', id)], more: [] };
+    if (c.stage === 'contratado') return { k: 'green', i: 'ok', t: 'Contratado' + (c.hireModel ? ' · ' + tc(c.hireModel) : ''), d: html`${c.hiredAt ? (c.hiredAt > today ? 'Começa em ' : 'Começou em ') + G.fmtDateFull(c.hiredAt) : 'Data de início não informada.'}${c.hireObs ? html`<br>${c.hireObs}` : ''}`,
+      main: [btnA('Adicionar à equipe', 'staffFrom', id, 'primary')], more: [btnA('Corrigir data ou modelo', 'hire', id)] };
+    if (c.stage === 'descl') return { k: 'red', i: 'alert', t: pend ? 'Falta informar o motivo' : 'Não seguiu no processo', d: pend ? 'Diga por que esta pessoa não seguiu. Isso ajuda a entender os resultados.' : html`<b>${tc(G.catOf ? G.catOf(c) : c.decision?.category)}</b>${c.decision?.reason && c.decision.reason !== '-' ? html`<br>${c.decision.reason}` : ''}`,
+      main: [btnA(c.decision?.category ? 'Corrigir motivo' : 'Informar motivo', 'discard', id, pend ? 'primary' : '')], more: [btnA('Voltar para Novos', 'reopen', id)] };
+    if (c.stage === 'free') return { k: 'gold', i: 'users', t: 'No banco de free', d: 'Disponível para trabalhar como extra quando precisar.',
+      main: [btnA('Contratar', 'hire', id, 'primary')], more: [btnA('Voltar para Novos', 'reopen', id), btnA('Não vai seguir', 'discard', id)] };
+    return { k: '', i: 'users', t: N1[c.stage] || c.stage, d: '', main: [], more: [] };
+  };
+  const ficha = r => {
+    const c = G.byId(r.id);
+    const back = html`<a class="ls-back" href="#candidatos">${G.raw('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>')} Candidatos</a>`;
+    if (!c) return html`<div class="ls">${back}<div class="ls-empty">${I('users')}<b>Candidato não encontrado</b><span>Ele pode ter sido excluído.</span></div></div>`;
+    const f = c.ficha || {}, n = next(c), age = G.ageOf ? G.ageOf(c) : null, docs = c.docs || [], apps = G.appsOf ? G.appsOf(c) : [c];
+    const ns = [1, 2, 3, 4, 5].map(i => +f['p' + i]).filter(Boolean), avg = ns.length ? (ns.reduce((a, b) => a + b, 0) / ns.length).toFixed(1) : '';
+    const hasFicha = !!(f.relato || ns.length || f.discD);
+    const exp = G.expOf ? G.expOf(c) : 'ni', EXT = { sim: ['Tem experiência', 'green'], nao: ['Sem experiência', 'amber'], ni: ['Experiência não informada', ''] }[exp];
+    const parts = (f.experiencia || '').split(' || ENTREVISTA: ').filter(Boolean);
+    const ejSt = (/STATUS NO EQUIPE JÁ:\s*([^\n]*)/.exec(f.ejInfo || f.notas || '') || [])[1] || '';
+    const extras = (f.ejInfo || G.splitEj?.(f.notas).ej || '').split('\n').filter(l => l && !/^EXPERIÊNCIA:|^STATUS NO EQUIPE JÁ:/.test(l));
+    const kv = (k, v) => v ? html`<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
+    const log = c.log || [];
+    return html`<div class="ls ls-fx">
+      <a class="ls-back" href="#etapa-${c.stage}">${G.raw('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>')} ${NM[c.stage] || 'Candidatos'}</a>
+      <header class="ls-fh ${TONE[c.stage] || ''}"><span class="ls-av lg">${ini(c.name)}</span>
+        <div class="ls-fw"><h1>${tc(c.name)}</h1><p>${tc(c.vacancy || 'Sem vaga')}${c.city ? ' · ' + tc(c.city) : ''}</p>
+          <p class="ls-ftags"><em class="ls-pill ${TONE[c.stage] || ''}">${N1[c.stage] || c.stage}</em>${age != null ? html`<em class="ls-pill ${age < 18 ? 'red' : ''}">${age} anos${age < 18 ? ' · menor' : ''}</em>` : ''}<em class="ls-pill ${EXT[1]}">${EXT[0]}</em>${apps.length > 1 ? html`<em class="ls-pill violet">${apps.length} candidaturas</em>` : ''}</p></div>
+        <span class="ls-fq">${c.phone ? html`<a class="ls-ico" title="Chamar no WhatsApp" aria-label="Chamar no WhatsApp" target="_blank" rel="noopener" href="${G.waLink(c.phone)}">${I('phone')}</a>` : ''}<button class="ls-btn sm" type="button" data-act="editCandidate" data-id="${c.id}">Editar dados</button></span></header>
+
+      <section class="ls-now ${n.k}"><span class="ls-ti">${I(n.i)}</span><div class="ls-nw"><small>O que fazer agora</small><h2>${n.t}</h2>${n.d ? html`<p>${n.d}</p>` : ''}
+        ${n.main.length ? html`<div class="ls-acts">${n.main}</div>` : ''}${n.more.length ? html`<div class="ls-acts more">${n.more}</div>` : ''}</div></section>
+
+      <div class="ls-two">
+        <section class="ls-sec"><h2>Contato</h2><div class="ls-card"><dl class="ls-kv">
+          ${kv('Telefone', c.phone ? html`${G.fmtPhone(c.phone)} <a class="ls-mini" href="tel:${G.digits(c.phone)}">Ligar</a> <a class="ls-mini wa" target="_blank" rel="noopener" href="${G.waLink(c.phone)}">WhatsApp</a>` : 'Não informado')}
+          ${kv('E-mail', c.email ? html`<span class="ls-nouc">${c.email}</span>` : 'Não informado')}
+          ${kv('Cidade', c.city ? tc(c.city) : 'Não informada')}
+          ${kv('CPF', G.fmtCpf(c.cpf) || 'Não informado')}</dl></div></section>
+        <section class="ls-sec"><h2>Sobre a candidatura</h2><div class="ls-card"><dl class="ls-kv">
+          ${kv('Vaga', tc(c.vacancy || 'Sem vaga'))}
+          ${kv('Chegou em', c.createdAt ? G.fmtDateFull(new Date(c.createdAt).toISOString().slice(0, 10)) + ' (' + G.ago(c.createdAt) + ')' : 'Não informado')}
+          ${kv('Veio de', c.source ? tc(c.source) : 'Não informado')}
+          ${kv('Nascimento', f.nascimento ? G.fmtDateFull(f.nascimento) : '')}
+          ${ejSt ? kv('Equipe Já', tc(ejSt)) : ''}</dl>${extras.length ? html`<p class="ls-help sm">${extras.map(tc).join(' · ')}</p>` : ''}</div></section>
+      </div>
+
+      <section class="ls-sec"><h2>Experiência</h2><div class="ls-card">
+        ${parts.length ? parts.map((t, i) => html`<div class="ls-xp"><small>${i ? 'Contou na entrevista' : (f.expFonte ? tc(f.expFonte) : 'Na inscrição')}</small><p>${t.charAt(0) + t.slice(1).toLowerCase()}</p></div>`)
+          : f.relato ? html`<p class="ls-help" id="cd-exp-txt">Preparando o resumo a partir da entrevista…</p>`
+          : html`<p class="ls-help" id="cd-exp-txt">Ainda sem descrição. O resumo aparece aqui depois da entrevista.</p>`}
+        ${!f.experiencia && f.relato ? (setTimeout(() => G.autoExp?.(c.id), 50), '') : ''}</div></section>
+
+      <section class="ls-sec"><div class="ls-sh"><h2>Entrevista</h2><a class="ls-btn sm" href="#entrevista-${c.id}">${hasFicha ? 'Abrir entrevista' : 'Começar entrevista'}</a></div><div class="ls-card">
+        ${hasFicha ? html`${avg ? html`<p class="ls-score"><b>${avg}</b><span>nota média de 0 a 5</span></p>` : ''}
+          ${f.relato ? html`<p class="ls-help sm">O que a pessoa contou</p><div class="ls-relato">${f.relato}</div>` : f.notas ? html`<p class="ls-help sm">Anotações</p><div class="ls-relato">${f.notas}</div>` : ''}
+          ${f.discD !== undefined && f.discD !== '' ? html`<details class="ls-det"><summary>Perfil comportamental (DISC)</summary><dl class="ls-kv row">${DISC.map(k => kv('DISC ' + k, f['disc' + k] !== undefined && f['disc' + k] !== '' ? f['disc' + k] + '%' : '—'))}</dl></details>` : ''}`
+          : html`<p class="ls-help">Ainda não há entrevista registrada.</p>`}</div></section>
+
+      ${apps.length > 1 ? html`<section class="ls-sec"><h2>Outras candidaturas desta pessoa</h2><div class="ls-card"><ol class="ls-apps">${apps.map((a, i) => html`<li class="${a.id === c.id ? 'on' : ''}"><span>${i + 1}ª</span><a href="#candidato-${a.id}">${tc(a.vacancy || 'Sem vaga')}</a><em class="ls-pill ${TONE[a.stage] || ''}">${N1[a.stage] || a.stage}</em></li>`)}</ol></div></section>` : ''}
+
+      <section class="ls-sec"><div class="ls-sh"><h2>Documentos</h2><label class="ls-btn sm">${I('plus')} Anexar<input type="file" id="doc-up" data-id="${c.id}" hidden multiple></label></div><div class="ls-card">
+        ${docs.length ? html`<ul class="ls-docs">${docs.map(d => html`<li><a href="${d.url}" target="_blank" rel="noopener">${d.name}</a><button class="ls-link" type="button" data-act="delDoc" data-id="${c.id}" data-doc="${d.id}">Remover</button></li>`)}</ul>` : html`<p class="ls-help">Currículo, documentos e testes. Toque em Anexar para enviar.</p>`}</div></section>
+
+      <section class="ls-sec"><h2>O que já aconteceu</h2><div class="ls-card">${log.length ? html`<ul class="ls-log">${log.slice(0, 5).map(l => html`<li><b>${l.text}</b><small>${G.ago(l.at)}</small></li>`)}</ul>
+        ${log.length > 5 ? html`<details class="ls-det"><summary>Ver tudo (${log.length})</summary><ul class="ls-log">${log.slice(5).map(l => html`<li><b>${l.text}</b><small>${G.ago(l.at)}</small></li>`)}</ul></details>` : ''}` : html`<p class="ls-help">Sem registros.</p>`}</div></section>
+      ${switcher()}</div>`;
+  };
+  const DISC = ['D', 'I', 'S', 'C'];
+
+  /* ------------------------------------------------------------ AGENDA
+     Mesma agenda (semana, dia, atrasadas, decisões); textos simples e cartões grandes. */
+  const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const monday = d => { const x = G.parseDate(d), k = (x.getDay() + 6) % 7; return G.addDays(d, -k); };
+  const agenda = () => {
+    const today = G.today(), sel = G.st.ag || today, mon = monday(sel), all = S.candidates;
+    const sched = all.filter(c => c.stage === 'agendada' && c.schedule);
+    const week = Array.from({ length: 7 }, (_, i) => G.addDays(mon, i));
+    const cnt = d => sched.filter(c => c.schedule.date === d).length;
+    const byTime = (a, b) => ((a.schedule.date || '') + (a.schedule.time || '')).localeCompare((b.schedule.date || '') + (b.schedule.time || ''));
+    const day = sched.filter(c => c.schedule.date === sel).sort(byTime);
+    const late = sched.filter(c => c.schedule.date < today).sort(byTime);
+    const done = all.filter(c => c.interviewedAt && new Date(c.interviewedAt).toISOString().slice(0, 10) === sel && c.stage !== 'agendada');
+    const decidir = all.filter(c => c.stage === 'entrevistada').sort((a, b) => b.updatedAt - a.updatedAt);
+    const waiting = all.filter(c => c.stage === 'novo').length;
+    const mm = G.parseDate(sel).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    const ev = (c, showDate) => html`<li class="ls-ev${showDate ? ' late' : ''}"><div class="ls-et">${showDate ? html`<small>${G.fmtDate(c.schedule.date)}</small>` : ''}<b>${c.schedule.time || '--:--'}</b></div>
+      <a class="ls-ew" href="#candidato-${c.id}"><b>${tc(c.name)}</b><span>${tc(c.vacancy || 'Sem vaga')}</span>${c.schedule.place || c.schedule.by ? html`<small>${[c.schedule.place && tc(c.schedule.place), c.schedule.by && 'Com ' + tc(c.schedule.by)].filter(Boolean).join(' · ')}</small>` : ''}</a>
+      <span class="ls-ract">${c.phone ? html`<a class="ls-ico" title="Lembrar no WhatsApp" aria-label="Lembrar no WhatsApp" target="_blank" rel="noopener" href="${G.waLink(c.phone, G.waText(c, c.schedule))}">${I('phone')}</a>` : ''}<button class="ls-btn sm" type="button" data-act="schedule" data-id="${c.id}">Mudar</button><a class="ls-btn sm primary" href="#entrevista-${c.id}">Começar</a></span></li>`;
+    return html`<div class="ls ls-ag">
+      <header class="ls-hello slim"><div><h1>Agenda</h1><p class="ls-sub">${sched.filter(c => c.schedule.date >= today).length ? html`Você tem <b>${plural(sched.filter(c => c.schedule.date >= today).length, 'entrevista marcada', 'entrevistas marcadas')}</b>.` : 'Nenhuma entrevista marcada.'}</p></div>
+        <button class="ls-btn primary" type="button" data-act="pickSchedule">${I('plus')} Marcar entrevista</button></header>
+
+      ${late.length ? html`<section class="ls-sec"><h2 class="ls-red">${I('alert')} Ficaram para trás <em class="ls-pill red">${late.length}</em></h2><p class="ls-help sm">Entrevistas com data que já passou. Faça agora ou mude o dia.</p><ul class="ls-evs">${late.map(c => ev(c, true))}</ul></section>` : ''}
+
+      <section class="ls-sec"><div class="ls-sh"><h2 class="ls-cap">${mm}</h2><span class="ls-nav"><button class="ls-btn sm ghost" type="button" data-act="agWeek" data-d="-7" aria-label="Semana anterior">‹</button><button class="ls-btn sm" type="button" data-act="agToday">Hoje</button><button class="ls-btn sm ghost" type="button" data-act="agWeek" data-d="7" aria-label="Próxima semana">›</button></span></div>
+        <div class="ls-week">${week.map(d => html`<button type="button" data-act="agDay" data-d="${d}" aria-pressed="${d === sel}" class="${d === today ? 'today' : ''}"><span>${WD[G.parseDate(d).getDay()]}</span><b>${d.slice(8)}</b><em class="${cnt(d) ? 'on' : ''}">${cnt(d) || ''}</em></button>`)}</div>
+        <h3 class="ls-dt">${G.dayLabel(sel)}</h3>
+        ${day.length ? html`<ul class="ls-evs">${day.map(c => ev(c))}</ul>` : html`<div class="ls-empty sm">${I('cal')}<b>Nenhuma entrevista neste dia</b>${waiting ? html`<button class="ls-btn sm primary" type="button" data-act="pickSchedule">Marcar entrevista</button>` : ''}</div>`}
+        ${done.length ? html`<h3 class="ls-dt">Feitas neste dia</h3><ul class="ls-evs">${done.map(c => html`<li class="ls-ev done"><div class="ls-et"><b>${c.schedule?.time || '✓'}</b></div><a class="ls-ew" href="#candidato-${c.id}"><b>${tc(c.name)}</b><span>${tc(c.vacancy || '')}</span></a><em class="ls-pill ${TONE[c.stage] || ''}">${N1[c.stage] || c.stage}</em></li>`)}</ul>` : ''}</section>
+
+      ${decidir.length ? html`<section class="ls-sec"><h2>Esperando sua decisão <em class="ls-pill violet">${decidir.length}</em></h2><ul class="ls-evs">${decidir.map(c => html`<li class="ls-ev"><a class="ls-ew" href="#candidato-${c.id}"><b>${tc(c.name)}</b><span>${tc(c.vacancy || 'Sem vaga')}</span></a><span class="ls-ract"><a class="ls-btn sm primary" href="#entrevista-${c.id}">Decidir</a></span></li>`)}</ul></section>` : ''}
+      ${waiting ? html`<a class="ls-one" href="#etapa-novo">${I('inbox')}<span><b>${plural(waiting, 'pessoa nova esperando', 'pessoas novas esperando')} entrevista</b><small>Avalie e marque a entrevista de quem combina com a vaga.</small></span>${I('arrow')}</a>` : ''}
+      ${switcher()}</div>`;
+  };
+
   /* ------------------------------------------------------------ troca das telas */
   const wrap = (view, simple, after) => { if (!view) return; const r0 = view.render, a0 = view.after; view.render = r => G.isSimple() ? simple(r) : r0(r); view.after = (r, same) => G.isSimple() ? after?.(r, same) : a0?.(r, same); };
   wrap(V.dashboard, home);
   wrap(V.candidatos, () => cands('todos'), bindC);
   wrap(V.etapa, r => cands(r.k), bindC);
+  const docAfter = V.candidato?.after; // anexar documentos usa o mesmo campo #doc-up da ficha completa
+  wrap(V.candidato, ficha, (r, same) => docAfter?.call(V.candidato, r, same));
+  wrap(V.entrevistas, agenda);
 
   /* ------------------------------------------------------------ menu mais simples */
   const RN = { dashboard: 'Início', entrevistas: 'Agenda', importar: 'Importar lista', 'config-vagas': 'Vagas' };

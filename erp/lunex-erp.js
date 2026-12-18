@@ -106,6 +106,7 @@ async function sample(prompt) {
 }
 
 /* ------------------------------------------------------------- acesso e tela */
+try { const box = $('lx-auth-login'); window.LunexAccess && LunexAccess.mount({ root: $('lx-auth'), box, form: $('lx-login'), app: 'ERP Gestão Empresarial', tagline: 'Use o mesmo login da Central LUNEX.', url: URL_, key: KEY, sb: () => sb, redirect: location.origin + location.pathname, footIn: document.querySelector('#lx-auth .lx-auth-card'), extras: [document.querySelector('#lx-auth .lx-auth-foot')], hide: [document.querySelector('#lx-auth .lx-auth-logo'), box.querySelector('h1'), box.querySelector('p.muted')] }); } catch (e) { console.warn('acesso', e); }
 const showAuth = (msg = '', ok = false) => { $('lx-auth').hidden = false; document.body.classList.add('lx-locked'); $('lx-auth-msg').textContent = msg; $('lx-auth-msg').className = 'lx-auth-msg' + (msg ? (ok ? ' ok' : ' err') : ''); };
 const hideAuth = () => { $('lx-auth').hidden = true; document.body.classList.remove('lx-locked'); };
 

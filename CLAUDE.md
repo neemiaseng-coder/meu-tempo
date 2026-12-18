@@ -126,6 +126,12 @@ Regra de liberação: `entitlements.module_id` nulo = sistema inteiro liberado.
 - "Ver no modo completo" (`localStorage lx-ui-off`) e botão flutuante "Voltar ao modo simples". Nomes simples: Novos, Entrevista marcada, Esperando decisão, Em teste, Contratados, Banco de free, Não seguiram.
 - Teste: `tests-erp/simples.browser.cjs` (prints: `_shots.cjs` com `_mock.cjs`).
 
+## Tela de acesso padrão LUNEX (17/12/2026)
+- Pedido (vídeo de referência): sem abas Entrar/Cadastrar, Google e Apple primeiro, e-mail vira botão "Continuar com e-mail" (abre o formulário original), menos texto e sem caixa, arte no topo (céu/montanhas no degradê LUNEX + marca), rodapé com Política de privacidade e Termos de uso, etiqueta "Último acesso" (`localStorage lunex-last-login`).
+- `central-lunex/access/lunex-access.js` + `.css` (`LunexAccess.mount({root, box, form, app, tagline, url, key, sb, extras, hide, footIn, legal})`): usado na Central, no ERP e no Meu Financeiro (cópia em `teste-tarefas1/access/`, manter igual). Meu Tempo: mesmo visual em `src/Login.jsx` (importa o CSS).
+- Google/Apple só aparecem se estiverem ligados no Supabase (lê `/auth/v1/settings`). Hoje: desligados. Para ligar: Supabase › Authentication › Providers (Google precisa de Client ID/Secret do Google Cloud; Apple precisa de conta Apple Developer) e incluir os endereços dos apps em Redirect URLs.
+- Páginas: `central-lunex/privacidade.html` e `central-lunex/termos.html` (versão inicial, revisar).
+
 ## Trocar de conta na Central (15/12/2026)
 - A Central e os apps (ERP, Meu Tempo) compartilham a sessão no mesmo domínio. Logado como cliente (ex.: rh.dombelloni), a Central manda direto para o app. Para entrar como admin: `central-lunex/?trocar=1` (sai da conta atual e mostra o login).
 

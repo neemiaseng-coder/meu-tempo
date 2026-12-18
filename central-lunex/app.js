@@ -28,6 +28,7 @@ const toast=t=>{const el=document.createElement('div');el.className='toast';el.t
 const log=(event,product)=>sb.rpc('lunex_log_access',{p_event:event,p_product:product||null,p_user_agent:navigator.userAgent}).then(()=>{},()=>{});
 
 // ---------- autenticação ----------
+try{const lb=$('loginBox');window.LunexAccess&&LunexAccess.mount({root:$('authView'),box:lb,form:$('loginForm'),app:'Central de Aplicativos',tagline:'Um login para todos os seus apps.',url:'https://yzlvpbaobgermogwuypx.supabase.co',key:'sb_publishable_g9qdkBJEazsQDLGJ_SZQ1g_s14H6yNI',sb,redirect:location.origin+location.pathname,footIn:document.querySelector('#authView .auth-card'),extras:[...lb.querySelectorAll('.auth-switch')],hide:[document.querySelector('#authView .auth-logo'),lb.querySelector('h1'),lb.querySelector('p.muted')]})}catch(e){console.warn('acesso',e)}
 function showAuth(msg='',ok=false){$('appView').hidden=true;const lb=$('launchBox');if(lb)lb.hidden=true;$('authView').hidden=false;$('authMsg').textContent=msg;$('authMsg').className='msg'+(msg?(ok?' ok':' err'):'');paintTheme()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;$('loginBox').hidden=b.dataset.mode!=='login';$('signupBox').hidden=b.dataset.mode!=='signup';$('authMsg').textContent=''});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('authMsg').textContent='Entrando…';$('authMsg').className='msg';
